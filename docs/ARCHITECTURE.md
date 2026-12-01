@@ -149,3 +149,9 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 
 
 - **운영 배포 2026-12-01:** Cloudflare Worker 버전 56 `3435c3b5-0f9b-4e41-9067-588381fd473f`의 100% rollout 재조회. 세 저장 키(native Groq `default`, Kilo/OpenRouter custom `ai4`) 및 Gateway `authentication=true`, `byok_only=true` 확인. 운영 플래그 `GROQ_FREE_ENABLED=1`, `KILO_FREE_ENABLED=1`, `OPENROUTER_FREE_ENABLED=1`, `BLOCKRUN_FREE_ENABLED=0`, `KEYLESS_FREE_ENABLED=0`. 기존 DB/KV/Google 로그인/음성 관련 바인딩 및 미연결 SQLite DO class export 보존. Kilo/OpenRouter 커스텀 공급자 키 검사 API는 `unsupported_provider`로 실 호출 성공을 입증하지 못함. 변경 이전 버전 55로 Worker deployments API에서 100% 되돌릴 수 있다.
+
+## 운영자 QA 한도 설정 (2026-12-01)
+
+- freeProxy/dailyFreeLimit: 무료 일반 계정 일일 20회(UTC), 운영자가 서버 환경 TEST_ACCOUNT_IDS에 특정 승인 계정을 지정한 경우만 TEST_DAILY_LIMIT=1000 적용. 사용자는 임의 요청 헤더로 예외 획득 불가.
+- 계정 429는 무료 제공자 quota/cooldown과 독립이다. 공급자의 502/503 오류와 구별해야 하며 계정 한도 소진은 모델 순환으로 풀 수 없다.
+- 버전 57 운영 100% 배포. 바인딩 계정 ID 원문은 코드나 저장소 문서에 남기지 않고 Cloudflare Worker 환경에서만 관리한다.
