@@ -23,6 +23,13 @@
 - Worker 105/105, Android 198/198 및 assembleDebug 통과. APK 설치 성공. native tool 응답/이력 쌍/allowlist·모델별 쿼터·다른 모델 failover·비용 보호·redirect 유출 방지 회귀 포함.
 - main은 사용자 승인대로 부모 없는 root 하나로 강제 푸시했고 이후 변경도 root amend로 유지한다. 이번 후속 변경의 원격 반영 여부는 종료 시 확인한다. GitHub 캐시·다른 clone·PR ref까지 삭제됐다는 주장은 하지 않는다.
 
+## 2026-12-01 추가 구현: 고성능 무료 모델 자동 순환 (소스만 반영)
+
+- `cloud-relay/free_provider_router.js`: 운영자가 승인한 **20B 이상 외부 무료 모델만** 후보 등록. 우선순위는 550B Kilo → 235B OpenRouter → 120B Groq/BlockRun → 70B OpenRouter → 30B BlockRun → 20B Groq. 크기 우선 정렬 후 공급자 공유 쿼터·쿨다운을 적용한다. 순서는 모델 호출 성공이나 현재 무료 제공을 증명하지 않는다.
+- `index.js`의 `dominion/free-auto`: 각 실패/429(공급자 한도)/502/503에 사용자는 중간 경고를 보지 않고 후순위 모델 시도. 단, 사용자 자신의 일간 한도 429, 전부 실패, 이미 보이는 SSE 출력 후 실패는 자동 복구 대상이 아니다. 최대 8개 후보, 공통 최대 45초 예산.
+- Gateway BYOK 별칭: native Groq=`default`, custom Kilo/OpenRouter=`ai4`. OpenRouter에서는 명시한 `:free` 2개 모델만, `cf-aig-no-wholesale: true`, 유료 자동 전환 없음. `wrangler.jsonc`에 다음 배포 시 Kilo/OpenRouter opt-in, BlockRun 0. BlockRun은 검증 전 실행 차단.
+- GitHub main 소스/회귀 테스트 추가와 제한된 JS 실행환경 모의 검증 완료. **실제 Node 전체 테스트·Gateway 라이브 응답·Cloudflare Worker 배포·모바일 실기기 자동 전환은 아직 검증/배포하지 않았음.** 실기기 테스트 중 운영 Worker 설정은 변경하지 않았음.
+
 ## 다음 작업과 남은 검증
 
 1. 사용자 최신 우선순위는 공급자 가입 확대보다 실제 에이전트 업무. 추가 가입은 중단했다. 위 두 읽기 업무 성공을 일반 외부 제출/전화/전체 제품 완료로 확대하지 않는다. 승인 쓰기/재계획·검색 실패 복구·음성/LiveKit·SIP·FCM 실제 전달을 이어서 검증한다.
