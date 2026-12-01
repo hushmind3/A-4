@@ -137,3 +137,12 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 - clock 영수증은 사람이 구분 가능한 한국어 오전/오후와 24시간·시간대·ISO를 함께 반환한다. 과거 ISO 단독 receipt도 저장 보존. 데이터 마이그레이션 없음. 기본 복구는 운영 플래그/버전 복원이며 실패한 익명/유료 경로 자동 활성화는 금지한다. 교체 검증은 동일 native proposal/receipt 과제·실기기 읽기 업무로 수행한다.
 
 - 채팅 IME: ChatRoomScreen의 동일 send 경로(전송 버튼/IME action 및 첨부)에 hide/clearFocus(force=true), ON_PAUSE/ON_RESUME에 동일 해제 적용. 초안·imePadding·adjustResize 유지. ON_STOP만으로는 빠른 복귀 때 보장되지 않아 사용하지 않음.
+
+
+## 2026-12-01 무료 대형 모델 자동 순환 소스 계약
+
+- `providerModels`는 운영 검토된 명시 모델과 `parametersB>=20` 메타데이터로만 라우트를 만들며 임의 모델 JSON/유료 fallback은 사용하지 않는다. 크기는 답변 품질 검증을 대체하지 않는다.
+- `orderProviders`: 쿨다운·요청 할당량을 통과한 모델 가운데 **파라미터 수 내림차순**으로 선택한다. 속도/최근 사용/스티키 대화는 동일 크기에서만 타이브레이커.
+- `routeCompletion`의 `dominion/free-auto`: 최대 8개 후보, 요청 전체 45초 예산, 공급자 오류/소진 시 다른 검증 무료 후보로 조용히 변경. 실제 사용자 한도 429는 전파; 모든 후보 실패 시 단일 오류; SSE 최초 토큰 이후 모델을 혼합하지 않음.
+- Cloudflare AI Gateway: native Groq `default` 및 custom Kilo/OpenRouter `ai4` alias; `cf-aig-no-wholesale` 강제. OpenRouter 모델 ID는 `:free` 접미사를 강제한다. 후보 선정은 공급자 요금제·프로덕션 사용 조건·실제 API 호출 허용을 자동 승인하지 않는다.
+- 변경은 우선 GitHub main 소스. Worker 배포 및 모바일 실기기 전환 실측은 별도 단계. 기본 복구는 Kilo/OpenRouter 운영 플래그 OFF, 기존 Groq ON.
