@@ -338,3 +338,7 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - `wrangler.jsonc`: 다음 배포를 위한 Kilo/OpenRouter ON, BlockRun OFF. **현재 실서비스 Worker 설정은 이전 상태(Groq만 ON) 유지.**
 - `free_provider_router.test.js`: 크기 하한, BYOK 별칭, 무료 모델 ID 거절, 고→저 정렬 및 쿨다운 회귀 추가. 제한된 JS 실행환경에서 7개 후보 구성 및 550B/235B 쿨다운 뒤 120/120/30/20B 순서 확인. Node 전체 단위 테스트·라이브 모델 호출·휴대폰 테스트는 이번 변경에 대해 미실행.
 - 브랜치 기록: `2e833e8`, `134c71f`, `bad6135`, `6f5d5e8`, `4bd1629`, `58e2d6c`, `8c0262f` (main 소스 업데이트). 배포 완료·실제 모델 제공 여부 주장 금지.
+
+
+- 2026-12-01 운영 배포: Cloudflare Workers versions API로 기존 운영 multipart의 JS 16개 모듈 중 `index.js`와 `free_provider_router.js`만 GitHub main 버전으로 교체해 버전 56 생성. 19개 기존 바인딩을 inherit로 보존하고 `OPENROUTER_FREE_ENABLED=1` 추가, `KILO_FREE_ENABLED=1` 변경, `GROQ_FREE_ENABLED=1`, `BLOCKRUN_FREE_ENABLED=0`, `KEYLESS_FREE_ENABLED=0` 유지. Worker `AssistantSocket` DO export, 호환일 2026-11-18, DB/KV/Browser/인증·LiveKit 비밀 키 보존 확인. 운영 deployment `74c0b919-495e-4f13-ac7e-68911209024e` 버전 56 `3435c3b5-0f9b-4e41-9067-588381fd473f` 트래픽 100%. 이전 버전 55 `ac5c72ff-917c-4c25-93e2-6ce08693d78f` 롤백 후보.
+- BYOK 자격 증명 검사: Groq native `default`는 valid HTTP200. Kilo `ai4`/OpenRouter `ai4`는 Cloudflare 검사 API에서 `unsupported_provider` 반환(키 유효/무효 판정 아님). 실제 Gateway 모델 응답·휴대폰에서 429 후 다른 모델 전환·전체 Node 테스트는 아직 미검증. 카드/키/결제 설정 변경 없음. 앱 로그인/암호화 데이터 삭제 없음.
