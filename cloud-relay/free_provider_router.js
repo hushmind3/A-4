@@ -121,12 +121,17 @@ export async function orderProviders(env,routes,stickyId){
       (r.id===stickyId&&headroom>0.1?1500:0);
     ready.push({r,headroom,score});
   }
-  const rotate=enabled(env.KEYLESS_FREE_ENABLED)||enabled(env.GROQ_FREE_ENABLED);
-  const anonymous=x=>x.r.backend==='free-provider'&&!x.r.key;
+  // Always exhaust the largest approved free model first, then descend to
+  // smaller models. Latency, sticky conversations and round-robin are only
+  // tie breakers: they must never promote a smaller model above a larger one.
+  const modelSize=x=>Number.isFinite(x.r.parametersB)?x.r.parametersB:0;
   return ready.sort((a,b)=>Number(b.r.backend==='free-provider')-Number(a.r.backend==='free-provider')||
-    (rotate?Number(anonymous(b))-Number(anonymous(a)):0)||
-    (rotate&&anonymous(a)&&anonymous(b)?(lastUsed.get(a.r.quotaPool||a.r.provider)||0)-(lastUsed.get(b.r.quotaPool||b.r.provider)||0):0)||
-    b.score-a.score||Number(b.r.priority||0)-Number(a.r.priority||0)||b.headroom-a.headroom).map(x=>x.r);
+    modelSize(b)-modelSize(a)||
+    Number(b.r.nativeTools===true)-Number(a.r.nativeTools===true)||
+    Number(b.r.priority||0)-Number(a.r.priority||0)||
+    b.score-a.score||b.headroom-a.headroom||
+    (lastUsed.get(a.r.quotaPool||a.r.provider)||0)-(lastUsed.get(b.r.quotaPool||b.r.provider)||0))
+    .map(x=>x.r);
 }
 export function cooldownSeconds(status,retryAfter,now=Date.now()){
   if(status===429){
