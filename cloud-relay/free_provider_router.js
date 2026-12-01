@@ -11,7 +11,9 @@ const ns='__dominion_provider__:';
 export function providerModels(env,now=Date.now()){
   if(!enabled(env.EXTERNAL_FREE_ENABLED))return [];
   const routes=[];
-  function add(provider,baseUrl,key,model,name,windowSeconds,maxRequests,priority=10,rpm=null){
+  function add(provider,baseUrl,key,model,name,windowSeconds,maxRequests,priority=10,rpm=null,{parametersB,byokAlias='default',quotaPool=null}={}){
+    // Model size is explicit and reviewed; never infer it from a vendor model ID.
+    if(!Number.isFinite(parametersB)||parametersB<20)return;
     if(!ID.test(provider)||!MODEL.test(model)||!integer(windowSeconds,60,86400)||!integer(maxRequests,1,100000))return;
     // Reject providers that cannot sustain consecutive agent turns.
     if(rpm!==null&&!integer(rpm,10,100000))return;
@@ -20,26 +22,37 @@ export function providerModels(env,now=Date.now()){
     let url;try{url=new URL(baseUrl)}catch{return}
     if(url.protocol!=='https:'||url.username||url.password||url.search||url.hash||url.port||!url.hostname.includes('.'))return;
     routes.push({id:'ext/'+provider+'/'+model,name,free:true,backend:'free-provider',provider,
-      baseUrl:url.href.replace(/\/$/,''),key,upstream_model:model,windowSeconds,maxRequests,priority,rpm});
+      baseUrl:url.href.replace(/\/$/,''),key,upstream_model:model,windowSeconds,maxRequests,priority,rpm,
+      parametersB,byokAlias,...(quotaPool?{quotaPool}:{})});
   }
   // Account console verified: Free plan, per-model 30 RPM / 1,000 RPD.
   // Keys live in Gateway BYOK; never supply them to the handset or Worker.
   if(enabled(env.GROQ_FREE_ENABLED)&&enabled(env.A4_GATEWAY_ONLY)&&configured(env,'A4_GATEWAY_TOKEN')){
     for(const model of ['openai/gpt-oss-120b','openai/gpt-oss-20b']){
-      add('groq','https://api.groq.com/openai/v1',null,model,'Groq '+model,86400,1000,20,30);
+      add('groq','https://api.groq.com/openai/v1',null,model,'Groq '+model,86400,1000,
+        model.endsWith('120b')?100:20,30,{parametersB:model.endsWith('120b')?120:20});
       Object.assign(routes[routes.length-1],{quotaPool:'groq:'+model,nativeTools:true});
     }
   }
   // Reviewed, exact free model selectors. No free-auto router, because it
   // could silently choose an unapproved model.
   if(enabled(env.KEYLESS_FREE_ENABLED)||enabled(env.KILO_FREE_ENABLED))
-    add('kilo','https://api.kilo.ai/api/gateway',null,'nvidia/nemotron-3-ultra-550b-a55b:free','Kilo Nemotron 3 Ultra 550B',3600,180,10);
+    add('kilo','https://api.kilo.ai/api/gateway',null,'nvidia/nemotron-3-ultra-550b-a55b:free','Kilo Nemotron 3 Ultra 550B',3600,180,80,null,{parametersB:550,byokAlias:'ai4'});
   if(enabled(env.KEYLESS_FREE_ENABLED)||enabled(env.BLOCKRUN_FREE_ENABLED)){
-    add('blockrun','https://blockrun.ai/api/v1',null,'nvidia/nemotron-3.5-lightning','BlockRun Nemotron 3.5 Lightning 30B',3600,270,10,27);
-    add('blockrun','https://blockrun.ai/api/v1',null,'nvidia/nemotron-3-super-120b','BlockRun Nemotron 3.5 Super VL 120B',3600,270,11,27);
+    add('blockrun','https://blockrun.ai/api/v1',null,'nvidia/nemotron-3.5-lightning','BlockRun Nemotron 3.5 Lightning 30B',3600,270,30,27,{parametersB:30});
+    add('blockrun','https://blockrun.ai/api/v1',null,'nvidia/nemotron-3-super-120b','BlockRun Nemotron 3.5 Super VL 120B',3600,270,75,27,{parametersB:120});
   }
-  // OpenRouter/free and arbitrary JSON routes deliberately disabled until an
-  // operator-reviewed exact-model allowlist is added in source.
+  // OpenRouter's :free models share an account-wide 50 RPD / 20 RPM allowance
+  // without purchased credits. Never use openrouter/free (arbitrary model).
+  if(enabled(env.OPENROUTER_FREE_ENABLED)&&enabled(env.A4_GATEWAY_ONLY)&&configured(env,'A4_GATEWAY_TOKEN')){
+    const quota={parametersB:235,byokAlias:'ai4',quotaPool:'openrouter-free'};
+    add('openrouter-aggregate','https://openrouter.ai/api/v1',null,
+      'qwen/qwen3-235b-a22b-2507:free','OpenRouter Qwen3 235B free',86400,50,70,20,quota);
+    add('openrouter-aggregate','https://openrouter.ai/api/v1',null,
+      'meta-llama/llama-3.3-70b-instruct:free','OpenRouter Llama 3.3 70B free',86400,50,60,20,
+      {...quota,parametersB:70});
+  }
+  // Arbitrary JSON routes and paid models are never accepted.
   return routes;
 }
 const canonicalModel=id=>typeof id==='string'?id.toLowerCase().replace(/:free$/,''):'';
@@ -212,12 +225,14 @@ export async function callFreeProvider(env,route,body,{fetcher=fetch,clock=Date.
       return {ok:false,status:503,reason:'gateway_not_configured'};
     // Only the reviewed free-provider registry can select a passthrough target.
     // Provider-native custom routes cannot choose Unified Billing models.
-    if(!['kilo','blockrun','groq'].includes(route.provider))return {ok:false,status:503,reason:'gateway_provider_not_approved'};
+    if(!['kilo','blockrun','groq','openrouter-aggregate'].includes(route.provider))return {ok:false,status:503,reason:'gateway_provider_not_approved'};
+    if(route.provider==='openrouter-aggregate'&&!route.upstream_model.endsWith(':free'))
+      return {ok:false,status:503,reason:'paid_model_not_approved'};
     endpoint='https://gateway.ai.cloudflare.com/v1/'+account+'/'+gateway+'/'+(route.provider==='groq'?'groq':'custom-'+route.provider)+'/chat/completions';
     Object.assign(gatewayHeaders,{
       'cf-aig-authorization':'Bearer '+env.A4_GATEWAY_TOKEN,
       'cf-aig-no-wholesale':'true',
-      'cf-aig-byok-alias':'default',
+      'cf-aig-byok-alias':route.byokAlias||'default',
       'cf-aig-skip-cache':'true',
       'cf-aig-collect-log':'false'
     });
