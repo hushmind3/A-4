@@ -680,18 +680,10 @@ export async function routeCompletion(request, env, user) {
     const key=await conversationKey(user,body);
     const previous=key?stickyRoutes.get(key):null;
     const ranked=await orderProviders(env,rankFreeCandidates(available,id=>!modelAvailable(id)).filter(x=>modelAvailable(x.id)),previous&&previous.until>Date.now()?previous.id:null);
-    // One attempt per real quota pool; Groq publishes independent model limits.
-    const seen=new Set();
-    const eligible=ranked.filter(x=>{
-      if(!modelAvailable(x.id))return false;
-      if(x.backend!=='free-provider')return false;
-      const pool=x.quotaPool||x.provider;
-      if(seen.has(pool))return false;
-      seen.add(pool);return true;
-    });
-    // Keep one candidate per provider quota pool, including low-volume free backup providers.
-    // A shared deadline below still limits worst-case latency; never try paid routes.
-    const candidates=eligible.slice(0,8);
+    // Preserve decreasing parameter order even when several models share a
+    // provider's quota pool. Shared quota/cooldown is checked atomically for
+    // every attempt, so a failed large model cannot mask a working small one.
+    const candidates=ranked.filter(x=>x.backend==='free-provider'&&modelAvailable(x.id)).slice(0,8);
     const deadline=Date.now()+45000;
     if (!candidates.length) return err('No healthy free models available', 503);
     let lastUnavailable = null;
