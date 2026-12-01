@@ -28,7 +28,7 @@
 - `cloud-relay/free_provider_router.js`: 운영자가 승인한 **20B 이상 외부 무료 모델만** 후보 등록. 우선순위는 550B Kilo → 235B OpenRouter → 120B Groq/BlockRun → 70B OpenRouter → 30B BlockRun → 20B Groq. 크기 우선 정렬 후 공급자 공유 쿼터·쿨다운을 적용한다. 순서는 모델 호출 성공이나 현재 무료 제공을 증명하지 않는다.
 - `index.js`의 `dominion/free-auto`: 각 실패/429(공급자 한도)/502/503에 사용자는 중간 경고를 보지 않고 후순위 모델 시도. 단, 사용자 자신의 일간 한도 429, 전부 실패, 이미 보이는 SSE 출력 후 실패는 자동 복구 대상이 아니다. 최대 8개 후보, 공통 최대 45초 예산.
 - Gateway BYOK 별칭: native Groq=`default`, custom Kilo/OpenRouter=`ai4`. OpenRouter에서는 명시한 `:free` 2개 모델만, `cf-aig-no-wholesale: true`, 유료 자동 전환 없음. `wrangler.jsonc`에 다음 배포 시 Kilo/OpenRouter opt-in, BlockRun 0. BlockRun은 검증 전 실행 차단.
-- GitHub main 소스/회귀 테스트 추가와 제한된 JS 실행환경 모의 검증 완료. **실제 Node 전체 테스트·Gateway 라이브 응답·Cloudflare Worker 배포·모바일 실기기 자동 전환은 아직 검증/배포하지 않았음.** 실기기 테스트 중 운영 Worker 설정은 변경하지 않았음.
+- GitHub main 소스/회귀 테스트 추가와 제한된 JS 실행환경 모의 검증 완료. **2026-12-01 Cloudflare Worker 버전 56(`3435c3b5-0f9b-4e41-9067-588381fd473f`) 100% 배포 완료**. 이전 버전 55(`ac5c72ff-917c-4c25-93e2-6ce08693d78f`) 롤백 가능. 전체 Node 테스트·Kilo/OpenRouter Gateway 실제 모델 응답·모바일 실기기 자동 전환은 미검증. 현재 운영 설정은 Groq=1, Kilo=1, OpenRouter=1, BlockRun=0, KEYLESS=0. 기존 비밀 키/DB/KV/Google 인증 바인딩 20개 보존. Groq BYOK 자격증명 검사 HTTP 200, Kilo/OpenRouter는 검사 API가 맞춤형 공급자(unsupported_provider)를 지원하지 않아 실제 호출 검증 필요.
 
 ## 다음 작업과 남은 검증
 
