@@ -255,3 +255,54 @@ test('invalid successful HTTP response opens temporary cooldown',async()=>{
 });
 
 test('unapproved fallback identity fails closed',async()=>{const {env,sql}=envFor();try{const route=providerModels(env)[0];const result=await callFreeProvider(env,route,{messages:[]},{fetcher:async()=>Response.json({model:'llama-3.2-3b',choices:[{message:{content:'wrong'},finish_reason:'stop'}]})});assert.equal(result.ok,false);}finally{sql.close()}});
+
+test('20B floor and explicit free provider models survive the shared routing registry',()=>{
+  const env={EXTERNAL_FREE_ENABLED:'1',A4_GATEWAY_ONLY:'1',A4_GATEWAY_TOKEN:'test',
+    KILO_FREE_ENABLED:'1',BLOCKRUN_FREE_ENABLED:'1',GROQ_FREE_ENABLED:'1',OPENROUTER_FREE_ENABLED:'1'};
+  const routes=providerModels(env);
+  assert.equal(routes.length,7);
+  assert.ok(routes.every(r=>r.parametersB>=20));
+  assert.ok(routes.every(r=>r.free===true&&r.backend==='free-provider'));
+  assert.deepEqual(routes.filter(r=>r.provider==='groq').map(r=>r.parametersB),[120,20]);
+  const openrouter=routes.filter(r=>r.provider==='openrouter-aggregate');
+  assert.equal(openrouter.length,2);
+  assert.ok(openrouter.every(r=>r.upstream_model.endsWith(':free')&&r.byokAlias==='ai4'));
+  assert.ok(openrouter.every(r=>r.maxRequests===50&&r.rpm===20&&r.quotaPool==='openrouter-free'));
+  assert.equal(routes.find(r=>r.provider==='kilo').byokAlias,'ai4');
+  assert.deepEqual(providerModels({...env,OPENROUTER_FREE_ENABLED:'0'}).filter(r=>r.provider==='openrouter-aggregate'),[]);
+});
+test('OpenRouter free-only BYOK uses stored ai4 key, never unified billing or a paid selector',async()=>{
+  const {env,sql}=envFor({...groqConfig,KILO_FREE_ENABLED:'0',OPENROUTER_FREE_ENABLED:'1'});
+  try{
+    const routes=providerModels(env).filter(r=>r.provider==='openrouter-aggregate');
+    const calls=[];
+    const fetcher=async(url,opts)=>{
+      calls.push(url);
+      assert.equal(url,'https://gateway.ai.cloudflare.com/v1/'+ 'a'.repeat(32)+'/dominion/custom-openrouter-aggregate/chat/completions');
+      assert.equal(opts.headers['cf-aig-byok-alias'],'ai4');
+      assert.equal(opts.headers['cf-aig-no-wholesale'],'true');
+      assert.equal(opts.headers.authorization,undefined);
+      assert.ok(JSON.parse(opts.body).model.endsWith(':free'));
+      return Response.json({model:JSON.parse(opts.body).model,choices:[{message:{content:'OK'}}]});
+    };
+    assert.equal((await callFreeProvider(env,routes[0],{messages:[]},{fetcher})).ok,true);
+    assert.equal(calls.length,1);
+    const charged=await callFreeProvider(env,{...routes[0],upstream_model:'qwen/qwen3-235b-a22b-2507'}, {messages:[]},{fetcher});
+    assert.equal(charged.reason,'paid_model_not_approved');
+    assert.equal(calls.length,1);
+    assert.equal(providerWindow(routes[0]),providerWindow(routes[1]));
+  }finally{sql.close()}
+});
+test('Kilo BYOK routing selects registered ai4 alias',async()=>{
+  const {env,sql}=envFor({...groqConfig,KILO_FREE_ENABLED:'1',GROQ_FREE_ENABLED:'0'});
+  try{
+    const route=providerModels(env).find(r=>r.provider==='kilo');
+    const result=await callFreeProvider(env,route,{messages:[]},{fetcher:async(url,opts)=>{
+      assert.match(url,/\/custom-kilo\/chat\/completions$/);
+      assert.equal(opts.headers['cf-aig-byok-alias'],'ai4');
+      assert.equal(opts.headers['cf-aig-no-wholesale'],'true');
+      return Response.json({model:route.upstream_model,choices:[{message:{content:'OK'}}]});
+    }});
+    assert.equal(result.ok,true);
+  }finally{sql.close()}
+});
