@@ -328,3 +328,13 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - 키패드 첫 실기기 검증: 전송 전 mInputShown=true→버튼 전송 후 false/채팅 전체 영역 실제 확인. 빠른 Home→복귀에서는 ON_STOP 이전에 재개되어 키패드가 남음. ON_PAUSE/ON_RESUME에서 강제 포커스 해제로 보완, 다시 assembleDebug 성공. 합성 Reply OK 요청은 실제 OK 답변 확인. 복귀 보완은 최종 APK 설치 후 재검증한다.
 
 - 최종 키패드 APK 설치/실기기 재검증 완료: 실제 UI label로 채팅→몽글→입력란 진입, mInputShown=true 확인 후 Home/복귀하여 false와 채팅 화면 직접 확인. 전송 후 숨김은 앞선 동일 send 경로에서 실제 확인했고 최종 보완은 pause/resume 강제 포커스 해제. 무관한 페이지에서 IME=false인 것을 성공 증거로 사용하지 않음. 최종 assembleDebug 성공, 서버105/Android198 테스트 결과 유지. 코드/관리 문서는 같은 부모 없는 main root amend로 반영한다.
+
+
+## 2026-12-01 — 고성능 무료 모델 크기순 자동 전환
+
+- 사용자 지시: 무료 제공자만 사용, 20B 미만 제외, 가장 큰 모델부터 시도하고 한도 초과 시 사용자 중간 경고 없이 순차 하향. 현재 모바일 실기기 검증 중인 서버는 그대로 유지.
+- `free_provider_router.js`: 각 route에 수동 검토 `parametersB`를 요구하고 20B 미만 차단. Groq 120/20B, Kilo 550B, BlockRun 120/30B, OpenRouter free 235/70B 고정 후보. 큰 모델 우선 정렬, Kilo/OpenRouter 저장된 BYOK 별칭 `ai4` 명시, OpenRouter `:free` 모델만 허용하고 유료 모델 차단.
+- `index.js`: 이전 공급자별 후보 중복 제거가 동일 업체의 대체 모델을 누락하는 문제를 수정. 전체 7개 승인 후보를 같은 공통 시한 내 순서대로 시도. 외부 429/502/503은 다음 후보로 넘어가고 사용자 한도 429는 종료.
+- `wrangler.jsonc`: 다음 배포를 위한 Kilo/OpenRouter ON, BlockRun OFF. **현재 실서비스 Worker 설정은 이전 상태(Groq만 ON) 유지.**
+- `free_provider_router.test.js`: 크기 하한, BYOK 별칭, 무료 모델 ID 거절, 고→저 정렬 및 쿨다운 회귀 추가. 제한된 JS 실행환경에서 7개 후보 구성 및 550B/235B 쿨다운 뒤 120/120/30/20B 순서 확인. Node 전체 단위 테스트·라이브 모델 호출·휴대폰 테스트는 이번 변경에 대해 미실행.
+- 브랜치 기록: `2e833e8`, `134c71f`, `bad6135`, `6f5d5e8`, `4bd1629`, `58e2d6c`, `8c0262f` (main 소스 업데이트). 배포 완료·실제 모델 제공 여부 주장 금지.
