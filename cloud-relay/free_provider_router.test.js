@@ -306,3 +306,22 @@ test('Kilo BYOK routing selects registered ai4 alias',async()=>{
     assert.equal(result.ok,true);
   }finally{sql.close()}
 });
+
+test('free-auto strictly descends 550B > 235B > 120B > 70B > 30B > 20B after provider limits',async()=>{
+  const {env,sql}=envFor({...groqConfig,KILO_FREE_ENABLED:'1',BLOCKRUN_FREE_ENABLED:'1',OPENROUTER_FREE_ENABLED:'1'});
+  try{
+    const models=providerModels(env);
+    const ordered=await orderProviders(env,models);
+    assert.deepEqual(ordered.map(x=>x.parametersB),[550,235,120,120,70,30,20]);
+    assert.equal(ordered[0].provider,'kilo');
+    assert.equal(ordered[1].provider,'openrouter-aggregate');
+    const unavailable=()=>new Response('',{status:429,headers:{'retry-after':'120'}});
+    assert.equal((await callFreeProvider(env,ordered[0],{messages:[]},{fetcher:unavailable})).ok,false);
+    const next=await orderProviders(env,models);
+    assert.equal(next[0].parametersB,235);
+    assert.equal((await callFreeProvider(env,next[0],{messages:[]},{fetcher:unavailable})).ok,false);
+    const remaining=await orderProviders(env,models);
+    assert.deepEqual(remaining.map(x=>x.parametersB),[120,120,30,20]);
+    assert.ok(remaining.every(x=>x.provider!=='openrouter-aggregate'));
+  }finally{sql.close()}
+});
