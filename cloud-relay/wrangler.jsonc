@@ -1,0 +1,31 @@
+{
+  "name": "dominion-cloud",
+  "main": "index.js",
+  "compatibility_date": "2026-11-18",
+  "account_id": "bd604f6db45093780e97293d54467da8",
+  "workers_dev": true,
+  "vars": {
+    "EXTERNAL_FREE_ENABLED": "1",
+    "KEYLESS_FREE_ENABLED": "0",
+    "GROQ_FREE_ENABLED": "1",
+    "A4_GATEWAY_ONLY": "1",
+    "A4_GATEWAY_ACCOUNT_ID": "bd604f6db45093780e97293d54467da8",
+    "A4_GATEWAY_ID": "dominion",
+    "LIVEKIT_URL": "wss://dominion-tjv7jntj.livekit.cloud"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "dominion-cloud",
+    "database_id": "edc9c387-310e-4660-aac7-db53f9da5d17"
+  }],
+  "kv_namespaces": [{
+    "binding": "A4_ASSETS",
+    "id": "d0292f09c4994efb87f81778f103b2c4"
+  }],
+  "browser": {"binding": "BROWSER"},
+  "triggers": {"crons": ["* * * * *"]},
+  // Retain the provisioned storage; no binding or executable device API exists.
+  "exports": {"AssistantSocket": {"type": "durable-object", "storage": "sqlite"}},
+  // Never erase remotely managed authentication/encryption secrets on deploy.
+  "unsafe": {"metadata": {"keep_bindings": ["secret_text", "secret_key"]}}
+}

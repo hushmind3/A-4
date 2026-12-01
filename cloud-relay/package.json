@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test voice.test.js agent_jobs.test.js worker_entry.test.js mobile_google_login.test.js cloud_jobs_sqlite.test.js free_models.test.js free_provider_router.test.js messenger.test.js realtime.test.js work_sessions.test.js browser_work.test.js",
+    "test:keyless": "node --test free_provider_router.test.js",
+    "probe:keyless": "node keyless_probe.js"
+  }
+}

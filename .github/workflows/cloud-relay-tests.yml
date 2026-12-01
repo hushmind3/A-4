@@ -1,0 +1,19 @@
+name: Cloud relay contract tests
+on:
+  push:
+    paths: ['cloud-relay/**','phone-bridge/**','voice-agent/**','.github/workflows/cloud-relay-tests.yml']
+  workflow_dispatch:
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix cloud-relay test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s phone-bridge -v
+      - run: python -m compileall -q phone-bridge voice-agent

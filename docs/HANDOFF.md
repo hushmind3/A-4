@@ -1,0 +1,31 @@
+# A-4 현재 상태와 다음 작업
+
+> 2026-12-01 KST. 최신 상태만 기록. 과거 실패·실험은 WORKLOG, 요구는 PRODUCT-REQUIREMENTS, 계약은 ARCHITECTURE.
+
+## 현재 운영 상태
+
+- 독립 Kotlin/Compose 앱. PC 페어링·원격 엔진·PC RPC/WebSocket API 없음. Cloudflare dominion-cloud는 사용자 승인으로 모바일 전용, 별도 dominion-website/도메인은 유지했다. 기존 DB·계정·대화·암호화 키·전화/LiveKit·FCM 보존. 미연결 DO 데이터는 410 export만 두고 binding/실행 경로 제거.
+- Google Android OAuth client를 실제 등록했고 native credential 반환/서버 승인 및 저장 계정의 메인 대화방 진입 확인. 승인 후 Room 전환은 IO, 로그인 gate callback 연결. release/Play 서명 등록은 별도 필요. 새로 로그아웃→로그인 전체 전환의 재검증은 남음.
+- 첫 화면 카카오→네이버→Google→Apple. 카카오·네이버·Apple은 사용자 확인상 개발자 앱 미등록이며 실인증 미완료. Apple 서버 검증 소스/서명 회귀 테스트를 실계정 성공과 혼동하지 않는다.
+- AI 경로: 앱 → 계정 인증된 Worker → dominion AI Gateway → Groq Free의 GPT-OSS 120B/20B만 운영 활성화. 공급자 키는 Gateway Secrets Store, Worker는 계정 한정 A4_GATEWAY_TOKEN만 보유. 소비자 키 입력/모델 선택 불필요. Workers AI 모델/유료/Unified Billing/direct fallback 금지.
+- Gateway 인증·byok_only 및 매 요청 no-wholesale 유지. native provider_slug=groq, alias=default의 실제 BYOK 등록/응답 200 확인. 기존 카탈로그 Groq는 groq-direct placeholder이므로 native groq와 구별한다. Kilo/BlockRun은 운영 플래그 0, 익명 Gateway 호출은 인증 필요 2044였음.
+- 실제 기존 Groq 계정 Free $0 확인, A-4 전용 키 발급. Inference APIs ZDR 활성화 확인, 기존 Batch/LoRA 설정 유지. 두 모델 각각 계정 화면 30 RPM/1,000 RPD/8,000 TPM/200,000 TPD. 전체 사용자 공유 한도이며 키 증식으로 늘어나지 않는다. 로컬 D1은 모델별 RPM/RPD/쿨다운 예약, token 한도는 공급자가 강제. 무료 플랜·허용 모델 변경 시 운영자 재검증 필요.
+- 최신 Worker 배포 cddb5af7-9c43-4dd9-b4b8-b0d4f996472c 100%. DB/KV/Browser/LiveKit/기존 secret 보존. 최신 Android debug APK도 Galaxy S25에 설치했다. 잘못된 Google 계정·모델·무료 한도 통합 토스트는 제거, 실제 새 AI 장애 안내 화면 확인.
+
+- 키패드 가림 수정 APK 설치 완료: 버튼/IME 공통 send 및 첨부 전송 후 숨김·강제 포커스 해제, ChatRoomScreen ON_PAUSE/ON_RESUME에도 해제. 전송 직후 mInputShown=false와 실제 화면, 입력란 재탭 true→Home→복귀 false/실제 대화 화면 재검증. 초안과 기존 IME inset 유지.
+
+## 이번 실제 검증
+
+- Gateway 합성 HTTP 200: GPT-OSS 120B/20B, native clock 제안→합성 receipt→한국어 최종 답변. 이는 실기기 실행 증거와 구분한다.
+- 운영 502의 원인: compatibility date 2026-11-18에서 redirect:error가 fetch 이전 TypeError를 일으킴. redirect:manual로 바꾸고 모든 3xx 거절 유지. Node mock 성공만으로 Cloudflare 성공을 주장했던 차이를 실제 tail과 공식 Request 문서로 확인했다.
+- 10:59 휴대폰 실제 한국어 일반 응답 복구. 11:00 battery.status와 clock 두 도구 실조회→영수증 저장→최종 응답, 작업 카드 완료 6초. 실제 receipt: 오전 11시 ISO +09:00, 배터리 96%/충전 중. 첫 답변의 오전/오후 오표현을 발견하여 clock 결과에 한국어 오전/오후·24시간·시간대·ISO를 함께 명시하는 코드와 회귀 추가, 새 APK 설치.
+- 11:03 실제 https://www.python.org/downloads/ web.read→원문 receipt→출처 URL 포함 한국어 최종 답변, 완료 4초. 실기기 receipt와 공식 페이지의 안정 버전 표기를 대조했다. 검색·전체 브라우저 업무 모두 완료했다는 의미가 아니다.
+- Worker 105/105, Android 198/198 및 assembleDebug 통과. APK 설치 성공. native tool 응답/이력 쌍/allowlist·모델별 쿼터·다른 모델 failover·비용 보호·redirect 유출 방지 회귀 포함.
+- main은 사용자 승인대로 부모 없는 root 하나로 강제 푸시했고 이후 변경도 root amend로 유지한다. 이번 후속 변경의 원격 반영 여부는 종료 시 확인한다. GitHub 캐시·다른 clone·PR ref까지 삭제됐다는 주장은 하지 않는다.
+
+## 다음 작업과 남은 검증
+
+1. 사용자 최신 우선순위는 공급자 가입 확대보다 실제 에이전트 업무. 추가 가입은 중단했다. 위 두 읽기 업무 성공을 일반 외부 제출/전화/전체 제품 완료로 확대하지 않는다. 승인 쓰기/재계획·검색 실패 복구·음성/LiveKit·SIP·FCM 실제 전달을 이어서 검증한다.
+2. 수정 clock은 11:04 실기기 재조회·오전 11시 최종 답변과 4초 완료를 확인했다. 실제 로그아웃→native Google 로그인 자동 진입 재검증. 카카오·네이버·Apple 운영 등록 필요.
+3. A-4 Gateway 토큰은 정상 Cloudflare UI에서 해당 계정 Run만 남기도록 축소 완료. 이후 Gateway 실제 HTTP200, 관리 GET403 대조. 공급자 키/관리 토큰 원문은 Git/로그/파일에 저장하지 않았고 임시 메모리 참조/브라우저 global을 해제했다.
+4. 디버그/인증 작업은 기존 client/build, .gradle, .kotlin 안만 허용. 새 폴더/clone/설치 임의 생성 금지. 사용자 데이터/백업/세션 삭제 금지. 임시 tail은 생성 ID별 종료, 사용한 ADB forward tcp:9227만 제거한다.

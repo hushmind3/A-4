@@ -1,0 +1,17 @@
+name: Live external free provider probe
+on:
+  push:
+    paths:
+      - 'cloud-relay/scripts/probe-free.mjs'
+      - '.github/workflows/free-provider-probe.yml'
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node cloud-relay/scripts/probe-free.mjs
