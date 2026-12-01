@@ -342,3 +342,11 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 
 - 2026-12-01 운영 배포: Cloudflare Workers versions API로 기존 운영 multipart의 JS 16개 모듈 중 `index.js`와 `free_provider_router.js`만 GitHub main 버전으로 교체해 버전 56 생성. 19개 기존 바인딩을 inherit로 보존하고 `OPENROUTER_FREE_ENABLED=1` 추가, `KILO_FREE_ENABLED=1` 변경, `GROQ_FREE_ENABLED=1`, `BLOCKRUN_FREE_ENABLED=0`, `KEYLESS_FREE_ENABLED=0` 유지. Worker `AssistantSocket` DO export, 호환일 2026-11-18, DB/KV/Browser/인증·LiveKit 비밀 키 보존 확인. 운영 deployment `74c0b919-495e-4f13-ac7e-68911209024e` 버전 56 `3435c3b5-0f9b-4e41-9067-588381fd473f` 트래픽 100%. 이전 버전 55 `ac5c72ff-917c-4c25-93e2-6ce08693d78f` 롤백 후보.
 - BYOK 자격 증명 검사: Groq native `default`는 valid HTTP200. Kilo `ai4`/OpenRouter `ai4`는 Cloudflare 검사 API에서 `unsupported_provider` 반환(키 유효/무효 판정 아님). 실제 Gateway 모델 응답·휴대폰에서 429 후 다른 모델 전환·전체 Node 테스트는 아직 미검증. 카드/키/결제 설정 변경 없음. 앱 로그인/암호화 데이터 삭제 없음.
+
+## 2026-12-01 — 운영 QA 한도 오류 원인 및 수정
+
+- 사용자 보고: 모바일에 '서비스 이용 한도에 도달했습니다' 표시. Android CloudInference.kt 의 HTTP 429 표현이었으며, Worker 기본 FREE_DAILY_LIMIT 미지정 시 freeProxy의 하루 20회 한도 도달과 정확히 부합했다. 공급자 모델 한도는 이 429와 별개이다.
+- Cloudflare D1 집계: 2026-12-01 계정 사용량 5행, 그중 3행이 20회; 승인 앱 세션과 운영자 이메일이 일치하는 단일 계정도 20회. 민감한 계정 식별자는 저장소에 기록하지 않았다.
+- 기존 라이브 Worker 버전 56의 16개 모듈 그대로 버전 57 업로드. 기존 바인딩 20개 상속; 테스트 계정 1개만 TEST_ACCOUNT_IDS, TEST_DAILY_LIMIT=1000 추가. 일반 사용자 한도 20 및 무료 모델 라우팅 설정 변경 없음.
+- 버전 57 d01c1c15-fd8b-4073-976d-d3390a45a85e 100% 배포 성공. 배포 ID b6f20602-f9c4-4106-bd20-29cb8ec7a43c. 버전 56은 롤백 가능.
+- 실제 휴대폰 추론 요청 및 외부 429 발생 후 모델 로테이션 성공까지 검증했다는 주장은 하지 않는다.
