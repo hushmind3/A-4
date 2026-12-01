@@ -689,7 +689,9 @@ export async function routeCompletion(request, env, user) {
       if(seen.has(pool))return false;
       seen.add(pool);return true;
     });
-    const candidates=eligible.slice(0,4);
+    // Keep one candidate per provider quota pool, including low-volume free backup providers.
+    // A shared deadline below still limits worst-case latency; never try paid routes.
+    const candidates=eligible.slice(0,8);
     const deadline=Date.now()+45000;
     if (!candidates.length) return err('No healthy free models available', 503);
     let lastUnavailable = null;
