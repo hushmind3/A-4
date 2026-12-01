@@ -30,6 +30,13 @@
 - Gateway BYOK 별칭: native Groq=`default`, custom Kilo/OpenRouter=`ai4`. OpenRouter에서는 명시한 `:free` 2개 모델만, `cf-aig-no-wholesale: true`, 유료 자동 전환 없음. `wrangler.jsonc`에 다음 배포 시 Kilo/OpenRouter opt-in, BlockRun 0. BlockRun은 검증 전 실행 차단.
 - GitHub main 소스/회귀 테스트 추가와 제한된 JS 실행환경 모의 검증 완료. **2026-12-01 Cloudflare Worker 버전 56(`3435c3b5-0f9b-4e41-9067-588381fd473f`) 100% 배포 완료**. 이전 버전 55(`ac5c72ff-917c-4c25-93e2-6ce08693d78f`) 롤백 가능. 전체 Node 테스트·Kilo/OpenRouter Gateway 실제 모델 응답·모바일 실기기 자동 전환은 미검증. 현재 운영 설정은 Groq=1, Kilo=1, OpenRouter=1, BlockRun=0, KEYLESS=0. 기존 비밀 키/DB/KV/Google 인증 바인딩 20개 보존. Groq BYOK 자격증명 검사 HTTP 200, Kilo/OpenRouter는 검사 API가 맞춤형 공급자(unsupported_provider)를 지원하지 않아 실제 호출 검증 필요.
 
+## 2026-12-01 운영 긴급 수정: QA 사용자 한도 도달
+
+- 모바일 CloudInference.kt의 429 문구와 Worker freeProxy의 일반 무료 계정 일일 상한 20회를 대조했다. D1에서 2026-12-01 사용 계정 5개 중 3개가 20회 도달. 운영자 이메일과 일치하는 승인 앱 계정 1개도 정확히 20회를 사용했다.
+- Worker 버전 57 d01c1c15-fd8b-4073-976d-d3390a45a85e 를 트래픽 100%에 배포했다. 테스트 계정 1개만 TEST_ACCOUNT_IDS 에 등록하고 TEST_DAILY_LIMIT=1000 을 부여했다. 일반 계정 기본 20회는 유지했다.
+- 기존 Worker 16개 JS 모듈 및 20개 기존 바인딩을 모두 보존하고 새 설정 2개만 추가했다. 기존 Groq/Kilo/OpenRouter 무료 모델 순환 플래그도 유지. 배포 b6f20602-f9c4-4106-bd20-29cb8ec7a43c; 직전 버전 56 으로 롤백 가능.
+- 저장 DB 카운터를 강제 리셋하지 않았고, 인증·대화 데이터·키를 변경하지 않았다. 실제 사용자 휴대폰의 다음 추론 호출 및 공급자별 라이브 전환은 미검증이다.
+
 ## 다음 작업과 남은 검증
 
 1. 사용자 최신 우선순위는 공급자 가입 확대보다 실제 에이전트 업무. 추가 가입은 중단했다. 위 두 읽기 업무 성공을 일반 외부 제출/전화/전체 제품 완료로 확대하지 않는다. 승인 쓰기/재계획·검색 실패 복구·음성/LiveKit·SIP·FCM 실제 전달을 이어서 검증한다.
