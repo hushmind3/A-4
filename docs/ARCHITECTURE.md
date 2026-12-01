@@ -146,3 +146,6 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 - `routeCompletion`의 `dominion/free-auto`: 최대 8개 후보, 요청 전체 45초 예산, 공급자 오류/소진 시 다른 검증 무료 후보로 조용히 변경. 실제 사용자 한도 429는 전파; 모든 후보 실패 시 단일 오류; SSE 최초 토큰 이후 모델을 혼합하지 않음.
 - Cloudflare AI Gateway: native Groq `default` 및 custom Kilo/OpenRouter `ai4` alias; `cf-aig-no-wholesale` 강제. OpenRouter 모델 ID는 `:free` 접미사를 강제한다. 후보 선정은 공급자 요금제·프로덕션 사용 조건·실제 API 호출 허용을 자동 승인하지 않는다.
 - 변경은 우선 GitHub main 소스. Worker 배포 및 모바일 실기기 전환 실측은 별도 단계. 기본 복구는 Kilo/OpenRouter 운영 플래그 OFF, 기존 Groq ON.
+
+
+- **운영 배포 2026-12-01:** Cloudflare Worker 버전 56 `3435c3b5-0f9b-4e41-9067-588381fd473f`의 100% rollout 재조회. 세 저장 키(native Groq `default`, Kilo/OpenRouter custom `ai4`) 및 Gateway `authentication=true`, `byok_only=true` 확인. 운영 플래그 `GROQ_FREE_ENABLED=1`, `KILO_FREE_ENABLED=1`, `OPENROUTER_FREE_ENABLED=1`, `BLOCKRUN_FREE_ENABLED=0`, `KEYLESS_FREE_ENABLED=0`. 기존 DB/KV/Google 로그인/음성 관련 바인딩 및 미연결 SQLite DO class export 보존. Kilo/OpenRouter 커스텀 공급자 키 검사 API는 `unsupported_provider`로 실 호출 성공을 입증하지 못함. 변경 이전 버전 55로 Worker deployments API에서 100% 되돌릴 수 있다.
