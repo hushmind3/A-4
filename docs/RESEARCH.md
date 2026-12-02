@@ -265,3 +265,9 @@ LangGraph checkpoint README https://github.com/langchain-ai/langgraph/blob/main/
 
 - 위 고정 server-sdk-go `pkg/cloudagents/logs.go`를 읽고 기존 agent의 지역 logs API를 짧게 조회(새 CLI 설치/폴더 없음). 원본 전사·RPC payload/credential은 출력하지 않고 오류 종류/운영 메시지만 확인. greeting `tool_choice=none` 무시 오류와 현행 router의 auto 강제 코드가 일치했다. 기존 SDK 정책을 보존하는 서버 수정이며 새로운 prompt/framework 도입 아님.
 - Android 실기기에서는 UiTemplate의 unescaped `}}`가 ICU PatternSyntaxException, JVM regex에서는 통과했다. 닫는 중괄호를 명시 escape하고 실제 기기 두 JSON 화면/자율성 저장 검증. 단위 테스트만으로 Android 렌더링 완료라고 판단하지 않는 근거다.
+
+
+### LiveKit 방/dispatch 조회와 실제 능력 안내 후속
+
+- [Agent dispatch 공식 문서](https://docs.livekit.io/agents/server/agent-dispatch/) 및 위 server-sdk-go 고정2f916ca8의 agent_dispatch_client.go/roomclient.go 열람. ListDispatch의 roomAdmin/room, ListRooms의 roomList 권한 확인. 현재 방0 조회만 실제 수행, 새 room/dispatch 생성 없음. SDK 설치/코드 복사 없음.
+- voice 현재 능력 안내는 새 성격 prompt가 아니라 기존 MobileHarness의 “tool access is provided by this app…” 계약 문구 재사용. trusted schema만으로 이번 허용 공개 도구 목록을 구성, 이전 오답 뒤 최신 user 앞에 전달하는 회귀 확인. 실제 공급자 응답/음성 인수와 구별한다.

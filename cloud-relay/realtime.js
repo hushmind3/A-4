@@ -128,7 +128,18 @@ export async function voiceCompletion(request,env,complete){
   if(body.tools!=null&&(!Array.isArray(names)||names.length>VOICE_TOOLS.length||new Set(names).size!==names.length||
     names.some(n=>!VOICE_TOOLS.some(t=>t.function.name===n))))return fail('Invalid voice tools',400);
   const tools=names?VOICE_TOOLS.filter(t=>names.includes(t.function.name)):[];
+  // Reuse the typed harness's app/model capability boundary after historical
+  // chat. Prior assistant claims are not the current tool registry.
+  const publicTools=tools.filter(t=>['search_web','read_web_page'].includes(t.function.name));
+  const messages=Array.isArray(body.messages)?body.messages.slice():body.messages;
+  if(publicTools.length&&Array.isArray(messages)){
+    const current={role:'system',content:'Available public read tools in this app: '+
+      publicTools.map(t=>t.function.name+': '+t.function.description).join('; ')+
+      '. Tool access is provided by this app, not by the underlying model. A failed lookup means that request failed; it does not mean internet search is unsupported.'};
+    const at=messages.findLastIndex(m=>m?.role==='user');
+    messages.splice(at<0?messages.length:at,0,current);
+  }
   const forwarded=new Request(request,{body:JSON.stringify({...body,tools:undefined,
-    max_tokens:Math.min(512,Number.isSafeInteger(body.max_tokens)&&body.max_tokens>0?body.max_tokens:512)})});
+    messages,max_tokens:Math.min(192,Number.isSafeInteger(body.max_tokens)&&body.max_tokens>0?body.max_tokens:192)})});
   return complete(forwarded,env,user,tools);
 }

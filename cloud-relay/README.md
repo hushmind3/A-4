@@ -25,7 +25,7 @@
 - Google/OS native와 cloud streaming, LiveKit 실시간 통화를 구분. cloud 기본은 기존 LiveKit 관리형 Deepgram nova-3/ko. `LIVEKIT_SPEECH_FREE_CONFIRMED=1`은 운영 Build 무료 hard cap 확인값이며 실제 결제 상한 자체가 아니다. direct Soniox/Deepgram은 별도 무료 확인/키 opt-in 전 비활성.
 - 관리형 STT WS encoding은 `pcm_s16le`, direct Deepgram은 `linear16`. managed finalize는 소켓 종료를 보장하지 않으므로 확정 전사 이후3초 inactivity로 끝내며 provisional을 성공으로 승격하지 않는다. 늦은 세션/계정 변경과 네트워크 취소를 검사한다.
 - `/v1/voice/presets` GET, `/v1/voice/preview` POST: stable 한국어3preset/고정 문장/동일 관리형 TTS 모델·화자의 bounded WAV, 계정60preview/day. 소비자 공급자/키/주소 선택 없음, system default fallback 차단.
-- `/v1/realtime/rooms`는 기존 hosted voice agent와 mobile 참가자 binding을 발급. voiceSession/SID/nonce/epoch 인가와 재연결 재인가, 원래 계정 철회/한도에 묶인 inferenceGrant는 private dispatch만 보유. `/v1/voice/inference/chat/completions`는 free-auto와 trusted 도구5개만 허용. `tool_choice=none`을 auto로 바꾸지 않는다. 실제 media/기억/업무 연결은 [voice-agent 운영](../voice-agent/README.md) 참조.
+- `/v1/realtime/rooms`는 기존 hosted voice agent와 mobile 참가자 binding을 발급. voiceSession/SID/nonce/epoch 인가와 재연결 재인가, 원래 계정 철회/한도에 묶인 inferenceGrant는 private dispatch만 보유. `/v1/realtime/chat/completions`는 free-auto와 trusted 도구5개만 허용. `tool_choice=none`을 auto로 바꾸지 않는다. 현재 공개 도구의 trusted 안내는 이전 이력 뒤/최신 user 앞에 넣어 과거 능력 부정 답변과 구분하며 음성 max_tokens는192다. 실제 media/기억/업무 연결은 [voice-agent 운영](../voice-agent/README.md) 참조.
 - 기존 `/v1/voice/transcriptions`, `/v1/voice/speech`, `/v1/voice/capabilities`는 호환 소비자용 별도 계약이다. 기본 통화는 Android TTS로 채팅을 읽는 순차 dialog가 아니며 LiveKit 원격 audio다. 이들 레거시 API가 전체 음성 인수 완료를 뜻하지 않는다.
 
 ## 업무·데이터·배포

@@ -229,3 +229,9 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 - freeProxy/dailyFreeLimit: 무료 일반 계정 일일 20회(UTC), 운영자가 서버 환경 TEST_ACCOUNT_IDS에 특정 승인 계정을 지정한 경우만 TEST_DAILY_LIMIT=1000 적용. 사용자는 임의 요청 헤더로 예외 획득 불가.
 - 계정 429는 무료 제공자 quota/cooldown과 독립이다. 공급자의 502/503 오류와 구별해야 하며 계정 한도 소진은 모델 순환으로 풀 수 없다.
 - 버전 57 운영 100% 배포. 바인딩 계정 ID 원문은 코드나 저장소 문서에 남기지 않고 Cloudflare Worker 환경에서만 관리한다.
+
+
+### 음성 현재 능력·응답 길이 후속 계약
+
+- `voice_config.py`의 실제 LLM base는 `/v1/realtime`, route는 `/v1/realtime/chat/completions`다. SDK tool_choice none을 provider까지 보존한다. 이전 문서에서 잘못 적은 /v1/voice/inference 표기를 정정했다.
+- 실통화에서 검색 도구를 선언했는데도 이전 검색 불가 답변을 반복하는 실패를 관찰했다. trusted VOICE_TOOLS의 이번 요청 허용 search/read 설명과 기존 MobileHarness의 app/model 능력 구분 문구를 이전 이력 뒤/최신 user 앞에 전달한다. 이전 사용자 대화는 보존하고 provider/model 자의적인 비지원 주장을 현재 권한으로 취급하지 않는다. max_tokens192 상한, 기존 비용/인증/도구 검증 유지. 이 서버 변경은 회귀127개/배포까지이며 마지막 실제 발화 성공 인수는 별도다.

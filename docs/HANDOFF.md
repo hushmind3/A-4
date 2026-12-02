@@ -12,7 +12,7 @@
 
 ## 현재 소스와 실제 배포
 
-- 서버: Worker `34651608-b7cd-4ef7-b44c-56fb0cad5800` 100%. 처음 대체 배포0677de4b에서 기존16모듈 중3개 수정+8개 추가/나머지13개 byte 보존. 받아쓰기 후속은 dictation.js만, 마지막은 free_provider_router.js만 교체했다. 기존22설정/secret과 공급자 flags·QA 한도 보존, speech free 확인flag만 추가하여23바인딩. 이전0677/90bd4e54 및 후속버전으로 복구 가능.
+- 서버: Worker `2518e43a-eec9-423f-898b-541b9186ad62` 100%. 처음 대체 배포0677de4b에서 기존16모듈 중3개 수정+8개 추가/나머지13개 byte 보존. 받아쓰기 후속은 dictation.js만, 그다음 free_provider_router.js만, 마지막 realtime.js만 교체했다. 기존22설정/secret과 공급자 flags·QA 한도 보존, speech free 확인flag만 추가하여23바인딩. 이전0677/90bd4e54 및 후속버전으로 복구 가능.
 - D1:0013 dictation_sessions,0014 service_connections/service_connection_requests와 index를 CREATE IF NOT EXISTS로 실제 적용. 기존 계정/대화/암호화/저장값 초기화 없음. 마이그레이션 파일 추가와 원격 적용을 구별한다.
 - 음성 agent: 기존 `CA_8MCgsUzzd8qg` / dominion-voice / ap-south / **iMQNZd5URtQr Running**. 이전 dbMDgFJWLcbo/UEETpX86QS4w 복구 가능. 기존 secrets metadata 보존, Dockerfile/requirements/agent/voice_protocol/voice_config 5파일만 메모리 tar로 업로드. CLI 자동 ~/.livekit 생성은 사용하지 않았다.
 - Agents/plugin1.9.0/OpenAI SDK3.28.0. LLM은 기존 free-auto와 통화 한정 grant, 관리형 STT nova-3/ko, TTS sonic-3/ko, record=False. Build 무료 hard cap 조건을 유지하며 무제한 서비스로 간주하지 않는다.
@@ -35,14 +35,14 @@
 - 실제 자율성 화면은 JVM 통과와 달리 ICU PatternSyntaxException으로 열리지 않았음. template 닫는 중괄호 escape 수정, 새 APK 설치. 수정 뒤 S25에서 최소/중간/자율 설명·버튼·저장·연결 화면을 확인. 자율 저장 후 원래 중간으로 복원하고 뒤로가기/재진입 보존 확인. Gmail 공통 JSON 화면도 정상 표시, 서비스 구성 대기 상태와 계정 동의 성공을 구별한다.
 - Google 로그인 기존 Android/Web OAuth 등록은 유지. 서비스용 GOOGLE_CLIENT_SECRET는 운영에서 없음을 확인했으나 최신 사용자 정정에 따라 추가 등록을 중단. 기존 저장 위치/등록 재사용을 확인해야 한다. 기존 client에 추가했던 미사용 secret1개는 중복 지적 후 해당 신규 항목만 사용 중지됨을 실제 확인(기존11월19일 항목 유지). 신규secret을 서버/앱에 저장·사용하지 않았다. 원문/식별값은 문서에 기록하지 않는다. 민감 scope/API 활성화·public 승인·실제 연결 성공은 미검증.
 
-- 실제 신규 통화 로그에서 greeting tool_choice=none을 router가 auto로 강제하여 도구 제안이 SDK에서 무시되는 결함 확인. none 전달을 보존하고 실제 route 회귀1개 추가,32/32 관련·127/127 전체 통과 후34651608 배포. 수정 뒤34초 통화에서 실제 assistant 전사 반환 확인. 다만 연결 시 과거 검색 불가 오답을 다시 장문으로 이어 말한 실패 관찰→history는 보존하고 연결 인사는 기존 짧은 인사 지시만 쓰도록 변경, 새 iMQNZd5URtQr 배포/Running 확인.5/5 재통과, 후속 새 발화/음질·검색 성공 인수 남음.
+- 실제 신규 통화 로그에서 greeting tool_choice=none을 router가 auto로 강제하여 도구 제안이 SDK에서 무시되는 결함 확인. none 전달을 보존하고 실제 route 회귀1개 추가,32/32 관련·127/127 전체 통과 후34651608 배포. 수정 뒤34초 통화에서 실제 assistant 전사 반환 확인. 다만 연결 시 과거 검색 불가 오답을 다시 장문으로 이어 말한 실패 관찰→history는 보존하고 연결 인사는 기존 짧은 인사 지시만 쓰도록 변경, 새 iMQNZd5URtQr 배포/Running 확인.5/5 재통과, 후속35초 실제 통화에서도 검색 불가 오답/장황한 반복이 남았음. 이를 해결 완료로 기록하지 않는다. 마지막 Worker2518e43a는 기존 typed harness의 현재 도구 안내를 trusted schema에서 만들어 이전 이력 뒤/최신 user 앞에 전달하고 음성 출력 상한을512→192token으로 줄였다.127/127 재통과, 마지막 수정 뒤 실제 음성/검색 인수는 남음.
 
 ## 바로 이어갈 작업
 
-1. 연결된 S25에서 수정 자율성 JSON 렌더링/선택/저장/연결 화면, 같은 비서의 목소리/실통화/스피커/mute/끼어들기/검색/동일 발화 기록을 한 흐름으로 확인. 사용자가 기기에서 진행 중인 통화/인증을 끊거나 대신 동의하지 않는다.
+1. 연결된 S25에서 수정 자율성 JSON 렌더링/선택/저장/연결 화면, 같은 비서의 실통화/mute/끼어들기/실제 검색/동일 발화 기록을 한 흐름으로 확인. 스피커는 실제 OS route의 speaker/earpiece 전환 및 종료 후 clear를 관찰했고 청감과 구별한다. 사용자가 기기에서 진행 중인 통화/인증을 끊거나 대신 동의하지 않는다.
 2. 기존 Google 서비스용 자격 저장/등록 확인 후 재사용. 소비자 계정 로그인과 서비스 권한·AI 장애를 분리. 카카오·네이버·Apple 개발자 앱 미등록/실인증 미완료, release/Play 서명 별도.
 3. 지속 업무 OAuth 재개·복구, 원본 서버 mirror/ACK/seq·Bubbles 대응, 일반 서버 화면 대체, 실외부발신/SIP/FCM/보관함 파일 열기 인수는 남음. 기존 요구를 문서에서 지우거나 모의 성공으로 대체하지 않는다.
-4. origin/main9940e0b의7커밋(문서4개)을 작업 파일에 병합 보존했다. HEAD를 origin/main9940e0b의 정상 ancestry에 맞춰 기존 index/working 변경을 보존한 채 코드·문서를 같은 후속 커밋으로 정리 중. 과거 root reset/강제 푸시를 다시 하지 않는다.
+4. origin/main9940e0b의7커밋(문서4개)을 작업 파일에 병합 보존했다. origin/main9940e0b의 정상 ancestry 위에 코드/문서115파일을7f567ae6c1c1bd8a06348560f158bbff8c00f319로 커밋·정상 푸시 완료. 해당 서버 CI success, Android CI 진행 중(전체 emulator 대기로 개발 지연하지 않음). 이후 realtime capability/192token·문서 보충은 같은 ancestry의 후속 커밋으로 남긴다. root reset/강제 푸시 재실행 없음.
 
 ## 운영·작업 제약
 

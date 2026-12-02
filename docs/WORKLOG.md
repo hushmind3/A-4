@@ -432,3 +432,14 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - tool_choice 수정 뒤 실제34초 통화에서 assistant 전사가 반환됐지만, 연결 인사의 “이전 주제 이어가기” 때문에 예전 검색 불가 오답을 장문으로 재생성했다. 대화/기억을 지우지 않고 연결 인사만 기존 짧은 인사 지시로 고정하여 과거 질문 자동 응답을 제거. 실제 사용자 발화는 같은 history를 계속 사용한다. Python5/5 재통과, 기존 agent를 iMQNZd5URtQr로 갱신/Running 확인, 직전dbMDgFJWLcbo 복구 가능. 실제 검색/청감 인수를 완료로 바꾸지 않는다.
 - cloud-relay/voice-agent 운영 README의 과거 유료 OpenAI/alloy·Workers AI·순차 dialog·폐기된 설정을 현재 실제 조립/비용/인증/배포 계약으로 정정. 과거 원문은 ARCHIVE-INDEX의9940e0b 고정 참조에 보존. 원래 실패 사건은 WORKLOG에서 삭제하지 않았다.
 - origin/main9940e0b의7문서 커밋을 보존한 정상 ancestry로 HEAD를 정렬하고, 기존 사용자 staged/unstaged·새 소스/관련 문서를 하나의 후속 커밋으로 준비. root reset/강제 푸시 재실행 없음. 빌드 산출물·운영 helper·비밀값은 추가하지 않음.
+
+
+## 2026-12-02 — GitHub 저장 및 마지막 음성 반복 실패 보정
+
+- 코드·문서115파일을7f567ae6c1c1bd8a06348560f158bbff8c00f319로 커밋, origin/main9940e0b→7f567ae 정상 푸시 완료. 기존 원격7문서 커밋 유지, 강제 푸시 없음. 해당 Cloud relay CI46824423930 success, Android CI46824423938은 확인 시 진행 중. 로컬 Android214/214·Node127/127·Python5/5와 구별한다.
+- 마지막 iMQNZd5URtQr 실제35초 통화에서도 “검색 못 한다” 오답과 사용자의 “짧게/했던 말 또 하지 말라” 피드백이 대화에 남는 실패를 관찰. 인사 변경/도구 none 수정만으로 전체 대화 문제가 해결되지 않았다. 과거 이력 영향은 가설이며 단일 원인으로 단정하지 않는다.
+- 기존 typed harness의 app/model 능력 구분 문구를 재사용, 서버 trusted VOICE_TOOLS의 이번 허용 search/read 설명만 과거 이력 뒤/최신 user 앞에 삽입. 요청자가 임의로 준 schema/description을 신뢰하지 않는다. 과거 대화는 삭제하지 않고 none도 보존, 음성 max_tokens512→192 상한. 실제 최신 질문 위치/이전 오답 보존/허위 도구 설명 제외/권한 목록/출력 상한 회귀를 기존 realtime 테스트에 보강, 전체127/127 재통과.
+- Worker2518e43a-eec9-423f-898b-541b9186ad62 100%: realtime.js만 변경, 나머지23모듈/23바인딩/무료 공급자·기존 키·QA 한도 보존. APK/agent 재설치·새 계정·키 등록은 하지 않았다. 마지막 변경 뒤 한국어 음성 실제 검색 성공은 미검증이다.
+- 합성 voice inference를 기존 프로젝트 관리 자격으로 제한 조회하려던 시도는401 Unauthorized, 모델 답변 검증까지 도달하지 않았다. 인증을 완화하거나 새 키/계정을 만들지 않음. 공식 권한으로 현재 LiveKit 방 수0을 확인하고 추가 통화/dispatch를 만들지 않았다. raw credential을 출력·기록하지 않았다.
+- 실제 Android audio route 이벤트에서 A-4 uid의 speaker↔earpiece 변경, 통화 종료 뒤 clear를 확인했다. 마지막 조회 시 mode0로 복원. 이 기록은 청감·mic mute/끼어들기 전체 성공을 증명하지 않는다.
+- 신규 미사용 Google secret은 사용자 중복 지적 뒤 사용 중지됨을 실제 확인, 기존 항목/서버 자격/계정 로그인 유지. 서비스 OAuth 자격 재사용과 인증 후 업무 자동 재개는 다음 실제 기능 과제다.

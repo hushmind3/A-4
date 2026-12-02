@@ -6,7 +6,7 @@ Android LiveKitMediaAdapter와 같은 영속 대화/비서에 연결되는 양�
 
 - Python3.12, LiveKit Agents/plugin1.9.0, openai3.28.0 호환 SDK. Dockerfile의5파일 빌드 context와 requirements 고정 사용. 유료 OpenAI 공급자 기본값 없음.
 - 기존 `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`는 hosted project secrets다. 모바일 앱/대화/모델에 전달하지 않는다. key/account를 매 통화 재등록하지 않는다.
-- `DOMINION_VOICE_MODEL_URL`은 A-4 Worker `/v1/voice/inference` 호환 base, model은 `dominion/free-auto`. dispatch의 짧은 inferenceGrant로 원래 앱 세션/계정 한도·철회를 검증한다. 모델 소비자 설정·Workers AI·유료 fallback 없음. `voice_config.py`가 조립/지원/오류 경계를 검사한다.
+- `DOMINION_VOICE_MODEL_URL`은 A-4 Worker `/v1/realtime` 호환 base, model은 `dominion/free-auto`. dispatch의 짧은 inferenceGrant로 원래 앱 세션/계정 한도·철회를 검증한다. 모델 소비자 설정·Workers AI·유료 fallback 없음. `voice_config.py`가 조립/지원/오류 경계를 검사한다.
 - STT `deepgram/nova-3`, TTS `cartesia/sonic-3`, 한국어. 기존 LiveKit Build 관리형 inference 무료 hard cap 조건을 운영자가 확인한다. 별도 direct Deepgram/Cartesia/OpenAI 키를 기본 요구하지 않음. 공급자/모델 변경은 비용/능력 검증 후 조립에서 선택한다.
 - 서버의 stable voice preset/공개 UUID 매핑을 trusted dispatch binding으로 전달하고 Character.voicePreset을 매 turn 해석한다. 말투와 화자는 별도다. 기본 fallback도 trusted mapping만 사용, TTS system default fallback 금지. 앱 preview와 같은 음색/모델을 사용한다.
 
