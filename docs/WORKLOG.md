@@ -330,6 +330,28 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - 최종 키패드 APK 설치/실기기 재검증 완료: 실제 UI label로 채팅→몽글→입력란 진입, mInputShown=true 확인 후 Home/복귀하여 false와 채팅 화면 직접 확인. 전송 후 숨김은 앞선 동일 send 경로에서 실제 확인했고 최종 보완은 pause/resume 강제 포커스 해제. 무관한 페이지에서 IME=false인 것을 성공 증거로 사용하지 않음. 최종 assembleDebug 성공, 서버105/Android198 테스트 결과 유지. 코드/관리 문서는 같은 부모 없는 main root amend로 반영한다.
 
 
+## 2026-12-01 KST 후속 — 자료 확인→문서 생성→보관함 경로
+
+- 사용자 “하던 것 이어서/무엇을 했는지” 요청. main root c4d9c1323864b847cdada3069f5d7a84552040a6 로컬/원격 일치·부모없음·작업트리clean 확인. GitHub API로 HANDOFF 키패드/실기기 실행 기록 실제 반영, 해당 HEAD Android CI success 확인.
+- 다음 실제 기능으로 읽기→문서 생성→승인→보관함 저장 점검. 앱에 공개 Python 다운로드 페이지 기반 짧은 한국어 검증 문서 요청. 기존 native flow는 실제 web.read 없이 document.create 승인부터 요청함. 후속 실제 생성된 v1에는 근거 없는 예시 출시일(2026-11-15), 성능12%/기능/설치 안내 등 확장 내용 관찰. 사용자/테스트 생성 파일 및 대화는 삭제하지 않음.
+- 같은 요청의 원문 읽기를 host가 강제하고 성공 receipt만 후속 문서로 전달하는 MobileCore helper/교정 guard 추가. 읽기 전 거절된 제안이 seen에 남아 읽기 후 같은 제안을 중복으로 막던 문제 정정. 원본 요청과 sourceEvidence를 승인된 작업 metadata에 전달, 최대3발췌/개별1800자/JSON6000자. worker는 original request 우선·근거 외 날짜/기능 추정 금지, source 누락은 waiting. metadata는 새 서버 조회를 주장하지 않는 비신뢰 기기 자료. 기존 증거 원문과 데이터 형식 보존.
+- 문서 추론 도중 취소 후 늦게 도착한 결과가 파일을 생성하던 경로에 owns 재확인. 취소 중 put/commit 전체 원자성은 후속 과제, 완료로 과장하지 않음. 테스트는 source 전달/원래 지시 우선/실제 asset 바이트·계정 격리/자료 누락/추론 중 취소를 확인.
+- Worker108/108, Android199/199 및 assembleDebug 성공. 기존 OAuth 만료 갱신 후 Worker 1a11ec22-5545-45b2-9737-d36d0254e30e 100% 배포, 기존 secret/DB/KV/LiveKit 보존. 새 APK Galaxy S25 update 설치 성공. 같은 공개 출처/짧은 문서 과제로 v2 실제 비교 인수를 이어감. 새 가입/과금/모델/디렉터리/마이그레이션 추가 없음.
+
+
+### 2026-12-01 후속 사용자 피드백과 재연결
+
+- 사용자는 중간 자율성도 일반 작업을 매번 묻지 말 것, 인증·결제·모호한 결정만 한국어로 물을 것, 이미 연결한 계정 재사용을 재확정. 원본 ZIP의 자율성 4174/4176/4178 및 통화 4134/4154를 직접 확인. macOS Vision accurate OCR로 후보를 찾았고 통화/권한 원본만 기존 client/build에 추출, Git 제외. 사용자 원본 이미지/전화번호는 문서에 복제하지 않음.
+- 기존에 자율성 저장값/실행 정책이 없었음을 확인. 3단계 UI/적용, 이전 설정 호환, 기존 호스트 승인/실행 경로의 조건부 연결, 한국어 검토 문구를 추가. 원본 요구에 따라 새 화면을 연결했으며 외부 SDK나 새 하네스를 설치한 것이 아님. 정책 회귀 포함 Android202/202 및 assembleDebug 성공(후속 최종 빌드도 종료 전 확인).
+- 문서 비교 v2는 실제 자료 read receipt→검토한 테스트 요청의 승인→완료/산출물1개/원래 대화 보고 확인. 내용은 버전/공식 URL만 보존됐으며 첫 v1의 근거 없는 예시 날짜/기능/설치법 문제를 성공으로 고치지 않음. 3:07 완료는 수동 승인 대기 포함이며 생성 지연 측정값 아님. v2 보관함 직접 열기/다운로드는 추가 확인 필요.
+- 전화 검증 중 자동화가 검증 문서 업무방을 열어 사용자에게 파일 안내가 보이는 혼선을 만들었음. 이후 기존 몽글 DIRECT 대화로 돌아가 기본 채팅에서 TASK 기록 분리, 호출 진입/캐릭터 화면/단일 전역 음성 표면 연결. 사용자 데이터/업무 기록 삭제 없음.
+- 기존 목소리 선택은 미리듣기에만 연결, 기본 전화 버튼은 작은 LiveKit 패널, 일반 음성 출력 버튼은 소리 끄기였음을 확인. 기존 모듈을 연결해 수화부/스피커 실제 전환과 마이크만 mute로 수정. 최초 새 큰 화면은 원본 참조 배치와 달랐고 원본 통화 이미지 확인 후 상단 비서/하단3버튼 배치 및 시스템 하단 inset으로 정정.
+- 16:34 Galaxy S25 기존 몽글 대화에서 TTS 첫 인사 started/completed, 실제 speaker route/MODE_IN_COMMUNICATION 확인. 이후 사용자 음성 전사/모델 응답과 여러 재생 시작을 확인했으나 사용자는 장황한 파이썬 예시/불필요한 후속 질문을 지적. 이는 성공으로 간주하지 않는다. 새로운 장문 persona 규칙을 먼저 작성한 판단도 사용자에게 지적받아 제거. 기존 voice-agent/agent.py INSTRUCTIONS·연속 대화 정책을 찾아 native 음성 경로에 연결했으며 현재 실제 짧은 답변 재검증을 이어감.
+- 기존 Groq Free/Gateway BYOK에 Whisper turbo STT를 연결하여 AEC 끼어들기 후 전사를 기존 hosted 계약으로 처리. 새 키/결제/WorkersAI 모델 없음. D1 운영 집계에서 실제3회/20audio seconds STT 예약 확인(개별 응답200/인식 정확도 증거와 구별). Worker113/113, 운영 ac5c72ff-917c-4c25-93e2-6ce08693d78f 100%, 기존 DB/KV/secret6개 보존 확인.
+- 계정 연동 방식 조사: Composio의 채팅 Connect Link/서버 credential 주입, Browser Use secret isolation의 실제 한계, Google 재동의 없이 권한 재사용 확인. 기존 WebView 인증 snapshot이 value를 읽던 문제를 보완. 전체 OAuth 카드/실서비스 연동 완료로 기록하지 않는다.
+- 조사/구현/운영/실기기/남은 검증을 분리한다. 기본 전화의 한국어 발화 품질·연속 복귀·끼어들기·mute 중 재생 유지, 외부 실제 SIP 통화, 모든 연결 서비스 완주는 계속 검증 대상이다.
+
+
 ## 2026-12-01 — 고성능 무료 모델 크기순 자동 전환
 
 - 사용자 지시: 무료 제공자만 사용, 20B 미만 제외, 가장 큰 모델부터 시도하고 한도 초과 시 사용자 중간 경고 없이 순차 하향. 현재 모바일 실기기 검증 중인 서버는 그대로 유지.
@@ -338,6 +360,7 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - `wrangler.jsonc`: 다음 배포를 위한 Kilo/OpenRouter ON, BlockRun OFF. **현재 실서비스 Worker 설정은 이전 상태(Groq만 ON) 유지.**
 - `free_provider_router.test.js`: 크기 하한, BYOK 별칭, 무료 모델 ID 거절, 고→저 정렬 및 쿨다운 회귀 추가. 제한된 JS 실행환경에서 7개 후보 구성 및 550B/235B 쿨다운 뒤 120/120/30/20B 순서 확인. Node 전체 단위 테스트·라이브 모델 호출·휴대폰 테스트는 이번 변경에 대해 미실행.
 - 브랜치 기록: `2e833e8`, `134c71f`, `bad6135`, `6f5d5e8`, `4bd1629`, `58e2d6c`, `8c0262f` (main 소스 업데이트). 배포 완료·실제 모델 제공 여부 주장 금지.
+
 
 
 - 2026-12-01 운영 배포: Cloudflare Workers versions API로 기존 운영 multipart의 JS 16개 모듈 중 `index.js`와 `free_provider_router.js`만 GitHub main 버전으로 교체해 버전 56 생성. 19개 기존 바인딩을 inherit로 보존하고 `OPENROUTER_FREE_ENABLED=1` 추가, `KILO_FREE_ENABLED=1` 변경, `GROQ_FREE_ENABLED=1`, `BLOCKRUN_FREE_ENABLED=0`, `KEYLESS_FREE_ENABLED=0` 유지. Worker `AssistantSocket` DO export, 호환일 2026-11-18, DB/KV/Browser/인증·LiveKit 비밀 키 보존 확인. 운영 deployment `74c0b919-495e-4f13-ac7e-68911209024e` 버전 56 `3435c3b5-0f9b-4e41-9067-588381fd473f` 트래픽 100%. 이전 버전 55 `ac5c72ff-917c-4c25-93e2-6ce08693d78f` 롤백 후보.
@@ -350,3 +373,62 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - 기존 라이브 Worker 버전 56의 16개 모듈 그대로 버전 57 업로드. 기존 바인딩 20개 상속; 테스트 계정 1개만 TEST_ACCOUNT_IDS, TEST_DAILY_LIMIT=1000 추가. 일반 사용자 한도 20 및 무료 모델 라우팅 설정 변경 없음.
 - 버전 57 d01c1c15-fd8b-4073-976d-d3390a45a85e 100% 배포 성공. 배포 ID b6f20602-f9c4-4106-bd20-29cb8ec7a43c. 버전 56은 롤백 가능.
 - 실제 휴대폰 추론 요청 및 외부 429 발생 후 모델 로테이션 성공까지 검증했다는 주장은 하지 않는다.
+
+## 2026-12-02 — 원본 구성 정합화 진행 상태 보존
+
+- 사용자: 동일 기능 유지, 다른 구성은 원본 기준, 미확보 서버 내부는 자체 Cloudflare 사용. 기존 A-4 mobile 키와 LiveKit Cloud Build 사용. 키가 현재 없다는 이유로 기능을 축소하지 않는다. 후속 지시 이후 중간 빌드·설치·실통화 검증을 중단했다.
+- 지시 전 배포: Worker90bd4e54-085b-4d31-b527-467edbb22deb 100%, 16개 중3모듈 교체·22바인딩 보존, 직전d01c1c15 복구 가능. LiveKit CA_8MCgsUzzd8qg / UEETpX86QS4w / ap-south Running. 세션/SID/nonce/epoch 인가·재연결 재인가, 통화 전용 추론 grant, 기존 무료 공급자 경로와 trusted voice tools 연결. record=False.
+- 클라우드 빌드 실패2회: openai<3과 agents1.9의 >=3.19 충돌, 3.19 고정과 plugin-openai1.9의 >=3.28 충돌. 공식 메타데이터 확인 후3.28.0 고정으로 빌드 성공. Build 단일 agent 슬롯을 재사용했다. 유료 OpenAI 모델 기본값을 제거하고 기존 free-auto와 관리형 nova-3/sonic-3 ko를 사용한다. 한국어 음색 품질 인수는 별도다.
+- 지시 전 검증: Android210/210+assembleDebug, Node120/120, Python 계약/설정5/5, APK 설치. 실제 agent job과 약40초 통화 기록 관찰. 음질·중단·speaker/mute 전체 인수 미완료이며 외부인에게 전화하지 않았다. 전사와 업무 요청의 별도 기록 문제를 관찰했다.
+- 지시 후 소스만: NativeUiExpressions/Screen/Runtime, NativeUiContent, MobileUiActionHost, 계정 암호화 화면 캐시/ETag/seed, AppContainer 조립과 실제 자율성 설정 저장 연결. 서버 데이터 정의를 APK seed에도 사용한다. 10 atoms/최대17 실행 역할의 첫 어댑터로, 원본72/65/145 전체 구현이 아니다. 화면에 연결된 범위와 준비된 room handler를 구별한다.
+- 지시 후 소스만: Google 우선 OS dictation과 명시적 on-device 계약 분리, 공유 인식 세션 정리. AssistantCallSurface로 참조 전화 UI 연결, 기존 통화 서비스로 단일화하며 병렬 MobileVoiceConversationDialog/voiceRoom 제거. Soniox/Deepgram dictation grant/streaming 미완료.
+- 지시 후 소스만: 발화별 기존 방 맥락 갱신, stable utterance/task 식별자와 VoiceTaskOrigin 중복 제거. 원래 발화를 기존 하네스로 전달. 취소 경계와 turn_ctx 순서는 후속 확인 필요. 이 소스는 앞의 테스트/배포 수치에 포함되지 않는다.
+- CLI 인증 중 선택 설치된44파일/28스킬 경로(351464바이트)와 추가 MCP 항목은 생성 시각·열린 핸들0 확인 후 신규 항목만 원복, 기존 설정 보존. 자동 생성된 인증 파일은 기존 ~/.config/livekit/a4-cli-config.yaml 및 a4-cli-banner.json으로 옮겨 보존하고 빈 신규 디렉터리만 제거. 사용자 계정/대화/DB/백업 삭제 없음.
+- HEAD653c773, origin/main9940e0b의 문서4개와 기존 수정 병합 보존. 새 커밋/푸시 없음. 범용 액션 실행기와 AI 하네스 구분을 설명했으며 전체 이식 완료로 기록하지 않는다.
+
+## 2026-12-02 — 검색 품질/음성 검색 연결 및 이식 범위 정정
+
+- 사용자: 음성은 이전보다 나아졌으나 인터넷 검색 불가라고 답함, 전체 원본을 이식했는지 질문. 전체 이식 미완료를 명시하고 ARCHITECTURE에10영역의 현재 범위/남은 일을 기록했다. 사용자 체감을 측정된 품질 인수로 변경하지 않는다.
+- 코드에서 확인한 원인: public.search의 web이 Lite 강제라 snippet 미수집. voice agent에는 직접 검색/읽기 도구가 없고 업무 위임만 가능. 캐주얼 chat 정책은 실제 검색 능력 정보가 부족했다. 최종 발화의 원인을 운영 로그로 재현한 것은 아니며 코드상 확인된 결함이다.
+- 소스 수정: 공통 PublicWebModule, 음성 search_web/read_web_page와 trusted schema5개, 인가 data 경로→기존 하네스 public read 검증/저장된 영수증→음성 결과. 동일 발화 원문/nonce·소유권·6회/발화·시간/크기 한도·실패/취소 구별. 별도 가짜 업무나 새 비서를 생성하지 않는다.
+- 소스 수정: HTML snippet 우선·Lite fallback, 광고 제외/차단과0건 구별/20초/실제 HTTP cancel, 공개 본문 main/article 우선·URL/조회 시각. DDG 의존과 뉴스 redirect 한계는 남는다. 공급자를 교체해 품질 향상을 입증한 상태가 아니다.
+- SDK 소스 확인 후 맥락 보정: turn_ctx는 임시이므로 imported native rows를 agent context에도 저장. preemptive 경로가 message ID 대신 extra를 복사하는 점에 맞춰 확정 발화 ID를 전사에 유지. 업무 저장과 앱 소유 dispatcher 시작을 NonCancellable로 묶음. 프로세스 종료/저장 실패 복구 완료를 주장하지 않는다.
+- 검색 후보는 SearXNG/Brave 공식 문서로 확인하고 RESEARCH에 기록. SearXNG 설치/새 공개 인스턴스 전송/Brave 결제·키 등록 없음. 이번은 소스 읽기/수정/문서 반영만 수행, 사용자 지시대로 빌드·테스트·설치·배포 없음. 커밋/푸시도 아직 없음. 후속 통합 검증에는 검색 snippet/CAPTCHA/429/취소, 음성 실제 결과·출처/receipt·동일 발화 중복, 계정 전환 및 같은 방 맥락 유지를 포함한다.
+
+## 2026-12-02 — 사용자 정정: 이식이 아닌 대체
+
+- 사용자는 원본 파일의 전체 이식이 아니라 원본 구성을 기준으로 다른 A-4 구현을 대체하는 작업이라고 명확히 정정했다. 직전 에이전트가 이를 전체 이식 요구로 표현한 것은 잘못된 해석이다. 앞선 사건 기록은 삭제하지 않고 이 정정으로 판단을 갱신한다.
+- 같은 역할·동작을 하는 기존 기능은 유지하고 다른 실제 활성 경로는 원본 기준으로 교체한다. 미확보 서버 내부는 사용자 소유 서버로 구현한다. 병렬 구현/명칭 변경/파일 개수를 완료 기준으로 삼지 않는다. 기능·사용자 데이터 보존과 실제 연결·교체 검증을 기준으로 이어간다.
+- PRODUCT-REQUIREMENTS/HANDOFF/ARCHITECTURE/DESIGN-NOTES의 현행 표현과 판단 기준을 바로잡았다. 이번 정정에서는 앱 소스·빌드·테스트·설치·배포·커밋·푸시 변경 없음. 기존 소스 수정과 마지막 운영 상태는 유지된다.
+
+## 2026-12-02 — 대체 작업 계속: 받아쓰기·음색·화면 캐시·통화 제어
+
+- 사용자 재촉/계속 지시에 따라 설명만 갱신하지 않고 실제 소스를 변경 중. ChatRoomScreen의 기존 batch recorder 분기를 SessionDictationInput/서버 grant/종료 report 경로로 교체. CloudStreamingDictation은16kHz PCM 메모리 캡처, 확정 coverage 이후 재전송, 부분/확정 텍스트·종료·취소를 분리한다. dictation.js와0013 migration은 계정/토큰 hash/세션 lease/업로드 예산을 보존하며 raw PCM/전사를 DB에 기록하지 않는다. LiveKit 관리형 nova-3 기본과 Soniox/Deepgram direct 어댑터 소스 추가, 직접 공급자 무료 정책 opt-in 유지.
+- NativeScreenRepository cache/seed 우선·백그라운드 refresh, 편집 보존과 content hash, 자격 snapshot/network mutex 분리. Character.voicePreset과 VoiceTone 분리, 공식 한국어 voice ID의 자체 catalog·cloud WAV preview·실제 agent 선택에 연결. call session 별 UI 제어 보강.
+- 초기 큰 apply_patch가 native_ui_screens의 예상 문자열 불일치로 실패하여 전체 미적용됐고, 실제 파일을 읽은 뒤 분리하여 적용했다. 이 실패를 빌드/테스트 실패로 기록하지 않는다.
+- 현재까지 소스 읽기/수정만 했고 빌드·테스트·기기 설치·새 배포·migration 적용·새 커밋/푸시 없음. 새 음색은 공식 공개 library에서 ID/한국어 표기를 확인한 수준이며 LiveKit 수락/음질·원본과 동등한 동작은 검증 전이다.
+
+
+## 2026-12-02 — 대체 묶음 구현·통합 검증·운영 반영
+
+- 공통 NativeUiRoute로 자율성/서비스 계정 두 화면의 캐시/seed→refresh/입력보존/취소를 공유. Google AuthorizationClient22.0.0 어댑터와 원래 app session에 묶인 single-use code 교환, AES-GCM 저장/refresh 재사용, 서비스 읽기 receipt를 연결했다. Gmail/캘린더/Drive는 읽기 범위이며 원본 SecureProgram 전체/동의 뒤 업무 자동 재개 완료 아님. 계정·발화·기억 범위는 기존 호스트가 유지한다.
+- typed chat와 같은 character별 허용 기억 ranker를 voice per-turn context에 연결(최대4건×420자, 전체14KB). 선택된 목소리는 trusted binding에서만 공급자 UUID로 해석하고 LLM 성격 prompt에서 제거. QuickAssistantScreen에 남은 삭제 dialog 참조도 단일 LiveKit 통화로 교체.
+- 통합 검증: Node126/126, Python 계약5/5 및 모든 agent 소스 AST, Android214/214와 assembleDebug 성공. 첫 compile의 Lang import 누락, 다음 compile의 QuickAssistantScreen 구 dialog 참조 실패를 수정한 뒤 통과. 기존210/120 수치와 구별한다.
+- Worker0677de4b-4a3e-47e5-91c6-f8ada27cb825 100% 배포: 기존16모듈 중3개 변경·13개 byte 보존+새8개. 기존22바인딩/값/secret과 무료 공급자/QA 한도 보존, LIVEKIT_SPEECH_FREE_CONFIRMED=1 하나 추가. D1 0013/0014 CREATE IF NOT EXISTS만 실제 적용, 기존 사용자 데이터 변경/삭제 없음. 만료된 Wrangler OAuth는 기존 refresh 자격으로 갱신했고 값을 기록하지 않음.
+- LiveKit 기존 CA_8MCgsUzzd8qg의 새 dbMDgFJWLcbo 빌드/배포 성공, ap-south Running 재확인.5소스만 메모리 tar로 업로드하고 기존 secrets metadata 동일 확인. 로컬 CLI가 승인되지 않은 ~/.livekit을 생성하므로 공식 API를 사용했다. UEETpX86QS4w 복구 가능.
+- 실제 관리형 TTS 호출: 예지93622/태현98082/유나118144 PCM bytes 수신, sonic-3/ko/fallback 차단. 청감/휴대폰 output 인수와 구분한다. STT 첫 실호출은 encoding linear16 validation2004 실패→SDK의 pcm_s16le로 수정. 확정 전사는 오지만 소켓 종료 이벤트가 오지 않아 검증 스크립트 timeout 발생→SDK와 같은 확정 전사 후3초 inactivity 경계 적용. 합성 한국어 음성→nova-3 최종 “안녕하세요 오늘 날씨를 알려주세요.” 수신/검증 통과. 고정된 테스트 문장만 사용, 오디오 원본 파일 저장 없음.
+- dictation.js만 두 차례 후속 배포(bec14bdb 이후77033d77-a302-49a6-a773-9b2ce65e2e32 100%), 나머지23모듈/23바인딩 보존. 관련 Node6/6 재통과. 새source 전체 재배포나 키/한도 초기화 없음.
+- USB 재연결 뒤 APK -r 설치 성공, 기존 로그인/대화 목록 유지 확인. 실제 자율성 화면에서 Android ICU PatternSyntaxException 발견(JVM 단위는 통과): template 닫는 중괄호를 명시 escape하여 수정. 디버그 진단은 예외 종류/앱 stack 위치만 기록하고 자격값/화면 원문은 로그하지 않음. 후속214/214+assembleDebug 성공, 새 APK 설치 중/실화면 재확인 필요.
+- Google 서비스용 GOOGLE_CLIENT_SECRET가 운영에 없어 기존 웹 client에서 추가 secret 연결을 진행 중. 이전 secret·로그인 설정은 유지. 새 민감 scope의 API 활성화/동의/검증 및 실제 서비스 읽기는 아직 성공으로 기록하지 않는다.
+
+
+## 2026-12-02 — 실기기 화면 후속·기존 등록 재사용 정정·음성 무응답 원인
+
+- ICU regex 수정 APK 설치 후 자율성 JSON 화면 실제 표시/최소·중간·자율 설명·선택·저장 확인. 자율 적용 성공 후 사용자 원래 중간으로 복원, 연결 화면/뒤로가기 재진입 저장 보존. Gmail settings/service-account도 실제 렌더링, 서버 자격 미구성은 준비 상태로 표시. 이를 계정 동의/서비스 읽기 성공으로 기록하지 않음.
+- 사용자 “저번에 했는데 또 하냐” 지적: 기존 Google 로그인/LiveKit 등록 유지, 신규 등록 중단. 기존 Google Web client에서 별도 secret 추가1개가 성공했지만 미사용 상태였다. 원래11월19일secret은 건드리지 않고 이번12월2일 신규 항목만 콘솔 사용 중지. 첫 요청 실패/재시도 뒤 상태 ‘사용 중지됨’ 실제 확인. 해당 secret을 Worker/앱에 저장하거나 사용하지 않았다. 진단 중 복사 버튼 aria-label에 신규secret 값이 포함되는 함정을 발견, 이후 모든 label/DOM를 마스킹했고 노출된 신규 자격은 위 사용 중지로 폐기했다. 원문/접미사는 Git/문서에 저장하지 않음.
+- 새 통화19초/14초에서 STT 사용자 전사만 남고 답변이 없는 현상을 관찰. dbMDgFJWLcbo 실제 runtime 로그의 received-tool-with-tool_choice-none 오류와 interrupt timeout 확인. 코드에서 free_provider_router가 요청 none을 auto로 덮어씀을 확정. 초기 인사에서 실행 금지 설정을 보존하도록 수정. 실제 routeCompletion→freeProxy→provider 요청의 회귀1개 추가, 관련32/32 및 전체127/127 통과.
+- Worker34651608-b7cd-4ef7-b44c-56fb0cad5800 100% 배포, free_provider_router.js만 교체하고 나머지23모듈/23바인딩/기존secret 보존. LiveKit 재가입/agent 재생성/키 발급 없음. 수정 후 같은 몽글 방의 실제 통화를 열어 확인 중. API 합성/단위 통과를 음성 출력 인수로 대신하지 않는다.
+
+- tool_choice 수정 뒤 실제34초 통화에서 assistant 전사가 반환됐지만, 연결 인사의 “이전 주제 이어가기” 때문에 예전 검색 불가 오답을 장문으로 재생성했다. 대화/기억을 지우지 않고 연결 인사만 기존 짧은 인사 지시로 고정하여 과거 질문 자동 응답을 제거. 실제 사용자 발화는 같은 history를 계속 사용한다. Python5/5 재통과, 기존 agent를 iMQNZd5URtQr로 갱신/Running 확인, 직전dbMDgFJWLcbo 복구 가능. 실제 검색/청감 인수를 완료로 바꾸지 않는다.
+- cloud-relay/voice-agent 운영 README의 과거 유료 OpenAI/alloy·Workers AI·순차 dialog·폐기된 설정을 현재 실제 조립/비용/인증/배포 계약으로 정정. 과거 원문은 ARCHIVE-INDEX의9940e0b 고정 참조에 보존. 원래 실패 사건은 WORKLOG에서 삭제하지 않았다.
+- origin/main9940e0b의7문서 커밋을 보존한 정상 ancestry로 HEAD를 정렬하고, 기존 사용자 staged/unstaged·새 소스/관련 문서를 하나의 후속 커밋으로 준비. root reset/강제 푸시 재실행 없음. 빌드 산출물·운영 helper·비밀값은 추가하지 않음.

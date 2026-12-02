@@ -164,6 +164,25 @@ private interface CloudApi {
         @Body body:Map<String,String>):CloudPushAck
     @POST("v1/realtime/rooms") suspend fun openRealtime(@Header("Authorization") auth:String,
         @Body request:RealtimeCallRequest):RealtimeCallGrant
+    @POST("v1/voice/dictation/sessions") suspend fun beginDictation(@Header("Authorization") auth:String,
+        @Body request:DictationStart):DictationGrant
+    @PUT("v1/voice/dictation/sessions/{id}") suspend fun finishDictation(@Header("Authorization") auth:String,
+        @Path("id") id:String,@Body request:DictationFinish):Map<String,String>
+    @GET("v1/voice/presets") suspend fun voicePresets(@Header("Authorization") auth:String):VoicePresetCatalog
+    @GET("v1/connections") suspend fun serviceConnections(@Header("Authorization") auth:String):ServiceConnectionCatalog
+    @POST("v1/connections/google/requests") suspend fun beginServiceAuthorization(@Header("Authorization") auth:String,
+        @Body request:Map<String,String>):ServiceAuthorizationRequest
+    @POST("v1/connections/google/requests/{id}") suspend fun finishServiceAuthorization(@Header("Authorization") auth:String,
+        @Path("id") id:String,@Body request:ServiceAuthorizationCode):ServiceAuthorizationStatus
+    @DELETE("v1/connections/{service}") suspend fun disconnectService(@Header("Authorization") auth:String,
+        @Path("service") service:String):ServiceAuthorizationStatus
+    @POST("v1/connections/read") suspend fun readService(@Header("Authorization") auth:String,
+        @Body request:Map<String,String>):retrofit2.Response<com.google.gson.JsonObject>
+    @retrofit2.http.Streaming
+    @POST("v1/voice/preview") suspend fun voicePreview(@Header("Authorization") auth:String,
+        @Body request:Map<String,String>):ResponseBody
+    @GET("v1/ui/screens/{route}") suspend fun nativeScreen(@Header("Authorization") auth:String,
+        @Path(value="route", encoded=true) route:String, @Header("If-None-Match") etag:String?):retrofit2.Response<ResponseBody>
     @POST("v1/work") suspend fun createWork(@Header("Authorization") auth:String,
         @Body body:CloudWorkCreate):CloudWork
     @GET("v1/work") suspend fun works(@Header("Authorization") auth:String):CloudWorks
@@ -379,22 +398,96 @@ class CloudAccountRepository(context: Context) {
     /** Internal bearer handoff for account-scoped clients in this process. The
      * token is never returned to UI state, logs, exports or notifications. */
     internal suspend fun <T> withSessionToken(block:suspend (String)->T):T =
-        withContext(Dispatchers.IO){lock.withLock{
-            val pair=if(savedAccountId()==null)approved().first
-                else requireNotNull(loadSession()){"DOMINION Cloud login required"}
-            block(pair.token)
-        }}
+        withContext(Dispatchers.IO){
+            val snapshot=lock.withLock{
+                if(savedAccountId()==null)approved()
+                val pair=requireNotNull(loadSession()){"DOMINION Cloud login required"}
+                require(!pair.verifiedAccountId.isNullOrBlank())
+                pair
+            }
+            val result=block(snapshot.token)
+            lock.withLock{check(loadSession()==snapshot){"Account session changed during request"}}
+            result
+        }
+
+    internal suspend fun beginDictation(language:String,nativeAvailable:Boolean):DictationGrant = withSessionToken { token ->
+        require(language in setOf("ko","en"))
+        api.beginDictation("Bearer "+token,DictationStart(language,nativeAvailable)).checked()
+    }
+    suspend fun serviceConnections():ServiceConnectionCatalog=withSessionToken{token->
+        api.serviceConnections("Bearer "+token).also{catalog->
+            require(catalog.services.size<=24&&catalog.services.map{it.service}.distinct().size==catalog.services.size)
+            catalog.services.forEach{require(it.service in ServiceAuthorizationRequest.GOOGLE_SERVICES&&it.name.length<=100&&it.account.orEmpty().length<=320)}
+        }
+    }
+    suspend fun beginServiceAuthorization(service:String):ServiceAuthorizationRequest=withSessionToken{token->
+        require(service in ServiceAuthorizationRequest.GOOGLE_SERVICES)
+        api.beginServiceAuthorization("Bearer "+token,mapOf("service" to service)).checked().also{check(it.service==service)}
+    }
+    suspend fun finishServiceAuthorization(id:String,code:String)=withSessionToken{token->
+        require(java.util.UUID.fromString(id).toString()==id&&code.length in 8..4096)
+        check(api.finishServiceAuthorization("Bearer "+token,id,ServiceAuthorizationCode(code)).status=="connected")
+    }
+    suspend fun disconnectService(service:String)=withSessionToken{token->
+        require(service in ServiceAuthorizationRequest.GOOGLE_SERVICES)
+        check(api.disconnectService("Bearer "+token,service).status=="disconnected")
+    }
+    internal suspend fun readService(service:String,query:String):String=withSessionToken{token->
+        require(service in ServiceAuthorizationRequest.GOOGLE_SERVICES&&query.length<=300)
+        val response=api.readService("Bearer "+token,mapOf("service" to service,"query" to query))
+        if(response.code()==409)return@withSessionToken com.google.gson.JsonObject().apply{
+            addProperty("status","authentication_required");addProperty("service",service)
+        }.toString()
+        if(!response.isSuccessful)throw retrofit2.HttpException(response)
+        requireNotNull(response.body()).also{check(it["status"]?.asString=="completed"&&it["service"]?.asString==service)}.toString()
+    }
+    suspend fun voicePresets():VoicePresetCatalog=withSessionToken{token->api.voicePresets("Bearer "+token).checked()}
+    suspend fun previewVoice(preset:String,language:String):ByteArray=kotlinx.coroutines.withTimeout(20_000){withSessionToken{token->
+        require(preset.matches(Regex("[a-z][a-z0-9-]{0,63}"))&&language in setOf("ko","en"))
+        api.voicePreview("Bearer "+token,mapOf("preset" to preset,"language" to language)).use{body->
+            require(body.contentLength()<=480044&&body.contentType()?.toString()?.startsWith("audio/wav")==true)
+            val bytes=body.byteStream().use{input->
+                val output=java.io.ByteArrayOutputStream();val chunk=ByteArray(8192)
+                while(true){val count=input.read(chunk);if(count<0)break;require(output.size()+count<=480044);output.write(chunk,0,count)}
+                output.toByteArray()
+            }
+            require(bytes.size>=44&&String(bytes,0,4,Charsets.US_ASCII)=="RIFF"&&String(bytes,8,4,Charsets.US_ASCII)=="WAVE")
+            bytes
+        }
+    }}
+    internal suspend fun finishDictation(grant:DictationGrant,seconds:Double,outcome:String) = withSessionToken { token ->
+        require(seconds.isFinite()&&seconds in 0.0..grant.max_seconds.toDouble())
+        require(outcome in setOf("completed","cancelled","no_speech","failed"))
+        check(api.finishDictation("Bearer "+token,grant.session_id,
+            DictationFinish(grant.session_token,seconds,outcome))["status"]=="ended")
+    }
+
+    internal suspend fun nativeScreen(route:String,etag:String?):NativeScreenReply = withSessionToken { token ->
+        require(route.matches(Regex("[a-z][a-z0-9_/-]{0,119}")) && !route.contains(".."))
+        val owner=requireNotNull(savedAccountId())
+        val response=api.nativeScreen("Bearer "+token,route,etag?.takeIf{it.length<=96})
+        val body=response.body()?.use { data ->
+            require(data.contentLength()<=96000)
+            data.byteStream().use{input->
+                val bytes=java.io.ByteArrayOutputStream()
+                val chunk=ByteArray(8192)
+                while(true){val count=input.read(chunk);if(count<0)break;require(bytes.size()+count<=96000);bytes.write(chunk,0,count)}
+                bytes.toString("UTF-8")
+            }
+        }
+        response.errorBody()?.close()
+        check(savedAccountId()==owner)
+        NativeScreenReply(response.code(),response.headers()["etag"]?.takeIf{it.length<=96},body)
+    }
 
     /** A previously verified inference grant is authorized by the Worker on
      * every completion. Do not perform redundant status/me/catalog requests per
      * model step; refresh/selection still check the real account and model list. */
     suspend fun completeForMobile(model:String,messages:List<CloudChatMessage>,maxTokens:Int=512,nativeTools:List<String>?=null):CloudCompletion =
-        withContext(Dispatchers.IO){lock.withLock{
-            val saved=requireNotNull(loadSession()){"Account sign-in required"}
-            val pair=if(saved.verifiedAccountId.isNullOrBlank())approved().first else saved
+        withSessionToken{token->
             val request=CloudCompletionRequest("dominion/free-auto",messages,max_tokens=maxTokens,native_tools=nativeTools).validated()
-            api.complete("Bearer "+pair.token,request).verified(request.model)
-        }}
+            api.complete("Bearer "+token,request).verified(request.model)
+        }
 
     /** The phone transmits only bounded microphone PCM. STT/TTS models run in
      * DOMINION Cloud and cannot receive the mobile session token from callers. */

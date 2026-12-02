@@ -216,22 +216,20 @@ fun RoomExecutionControls(vm: AppViewModel, roomId: String,
     }
     review?.let { item ->
         AlertDialog(onDismissRequest = { review = null },
-            title = { Text(tr(lang, "도구 실행 승인", "Approve tool execution")) },
+            title = { Text(com.dominion.mobile.data.harness.MobilePermissionPolicy.title(item.tool.orEmpty())) },
             text = {
                 Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-                    Text(item.tool.orEmpty(), style = MaterialTheme.typography.titleMedium)
                     if (item.status == "interrupted") Text(tr(lang, "중단된 실행의 승인 기록입니다. 즉시 실행이 재개되지 않을 수 있습니다.", "Interrupted approval; execution may not resume immediately."))
-                    SelectionContainer { Text(item.args?.toString().orEmpty()) }
+                    SelectionContainer { Text(com.dominion.mobile.data.harness.MobilePermissionPolicy.details(item.tool.orEmpty(),item.args?.takeIf{it.isJsonObject}?.asJsonObject)) }
                 }
             },
             confirmButton = { TextButton(enabled = !busy && !failure, onClick = {
                 review = null
                 action {
                     val response = vm.decideApproval(roomId, item, true)
-                    resultNotice = if (response.resumed) tr(lang, "승인 전달됨", "Approval delivered")
-                        else tr(lang, "승인 저장됨 · 재개 여부는 작업 상태 확인", "Approval stored · check job status")
+                    resultNotice = if(response.resolved) tr(lang,"확인했어요.","Confirmed.") else tr(lang,"진행 상태를 확인해 주세요.","Please check the task status.")
                 }
-            }) { Text(tr(lang, "실행 허용", "Allow")) } },
+            }) { Text(tr(lang, "진행", "Continue")) } },
             dismissButton = {
                 Row {
                     TextButton(onClick = { review = null }) { Text(tr(lang, "닫기", "Close")) }

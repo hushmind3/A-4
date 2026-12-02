@@ -13,6 +13,16 @@ enum class Lang(val code: String) {
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+enum class AutonomyLevel(val code:String,val ko:String,val en:String) {
+    MINIMUM("minimum","최소 자율성","Minimum"),
+    MIDDLE("middle","중간 자율성","Balanced"),
+    MAXIMUM("maximum","최고 자율성","Maximum");
+    fun label(lang:Lang)=if(lang==Lang.KO)ko else en
+    companion object {
+        fun from(code:String?):AutonomyLevel = if(code==null)MIDDLE else entries.firstOrNull{it.code==code}?:MINIMUM
+    }
+}
+
 enum class TabId(val ko: String, val en: String) {
     CHATS("채팅", "Chats"),
     EXPLORE("탐색", "Explore"),
@@ -57,18 +67,21 @@ data class Character(
     val online: Boolean = false,
     val voice: VoiceTone = VoiceTone.SOFT,
     val relation: String? = null,
-    val avatarPhoto: String? = null
+    val avatarPhoto: String? = null,
+    val voicePreset:String?=null
 )
 
 data class CharacterPreference(
     val name: String? = null, val color: Long? = null,
     val shape: CharacterShape? = null, val voice: VoiceTone? = null, val bio: String? = null,
-    val avatarPhoto: String? = null
+    val avatarPhoto: String? = null,
+    val voicePreset:String?=null
 ) {
     fun applyTo(character: Character) = character.copy(
         name = name ?: character.name, color = color ?: character.color,
         shape = shape ?: character.shape, voice = voice ?: character.voice,
-        bio = bio ?: character.bio, avatarPhoto = avatarPhoto?.takeIf { it.isNotBlank() }
+        bio = bio ?: character.bio, avatarPhoto = avatarPhoto?.takeIf { it.isNotBlank() },
+        voicePreset=voicePreset?:character.voicePreset
     )
 }
 
@@ -390,7 +403,8 @@ data class SettingsState(
     val tabOrder: List<TabId> = listOf(TabId.CHATS, TabId.FRIENDS, TabId.EXPLORE, TabId.ARCHIVE, TabId.PROFILE),
     val blockedUserIds: List<String> = emptyList(),
     val legalVersion: String = "2026.11",
-    val mobileModel:String?=null
+    val mobileModel:String?=null,
+    val autonomyLevel:String?=null
 )
 
 enum class CallPhase { PERMISSION, CONNECTING, WAITING_PEER, PEER_PRESENT, RECONNECTING, FAILED }

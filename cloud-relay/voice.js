@@ -1,3 +1,4 @@
+import {voicePresetRoute} from './voice_preview.js';
 // Account-bound speech inference only. Never store or log raw microphone samples.
 const json=(payload,status=200)=>new Response(JSON.stringify(payload),{
   status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}
@@ -7,14 +8,32 @@ const nowDay=()=>new Date().toISOString().slice(0,10);
 const limited=(value,defaultValue,max)=>Number.isSafeInteger(Number(value))?
   Math.max(1,Math.min(max,Number(value))):defaultValue;
 const voiceAllowed=user=>Boolean(user?.id && (user.scope!=='app'||user.capability==='inference'));
+const groqVoiceReady=env=>env.GROQ_VOICE_FREE_ENABLED==='1'&&env.GROQ_FREE_ENABLED==='1'&&
+  env.A4_GATEWAY_ONLY==='1'&&typeof env.A4_GATEWAY_TOKEN==='string'&&env.A4_GATEWAY_TOKEN.length>0&&
+  /^[a-f0-9]{32}$/.test(env.A4_GATEWAY_ACCOUNT_ID||'')&&/^[a-zA-Z0-9_-]{1,64}$/.test(env.A4_GATEWAY_ID||'');
 const voiceCap=env=>({
-  stt:false,
+  stt:groqVoiceReady(env),
   tts_en:false,
   tts_ko:Boolean(env.GOOGLE_CLOUD_TTS_API_KEY),
-  mode:'cloud_only',
+  mode:'device_first',
   retention:'no_audio_persistence',
   max_audio_seconds:20
 });
+async function reserveSpeech(env,account,seconds){
+  const time=Date.now(),day=new Date(time).toISOString().slice(0,10),hour=new Date(time).toISOString().slice(0,13);
+  const windows=[['groq:voice:rpm:'+Math.floor(time/60000),20,1],['groq:voice:rpd:'+day,2000,1],
+    ['groq:voice:ash:'+hour,7200,seconds],['groq:voice:asd:'+day,28800,seconds],
+    [account+':voice-stt:'+day,limited(env.FREE_VOICE_STT_DAILY,200,400),1]];
+  const held=[];
+  for(const [key,limit,amount] of windows){
+    let row;
+    try{row=await env.DB.prepare('INSERT INTO free_quota(account_day,used) VALUES(?,?) ON CONFLICT(account_day) DO UPDATE SET used=used+? WHERE used+?<=? RETURNING used').bind(key,amount,amount,amount,limit).first()}
+    catch(error){for(const [k,n] of held)await env.DB.prepare('UPDATE free_quota SET used=MAX(0,used-?) WHERE account_day=?').bind(n,k).run();throw error}
+    if(!row){for(const [k,n] of held)await env.DB.prepare('UPDATE free_quota SET used=MAX(0,used-?) WHERE account_day=?').bind(n,k).run();return false}
+    held.push([key,amount]);
+  }
+  return true;
+}
 async function reserve(env,account,kind,limit){
   const key=account+':voice-'+kind+':'+nowDay();
   const row=await env.DB.prepare('INSERT INTO free_quota(account_day,used) VALUES(?,1) ON CONFLICT(account_day) DO UPDATE SET used=used+1 WHERE used<? RETURNING used')
@@ -51,6 +70,7 @@ function audioReply(data,remaining){
 }
 export async function voiceRoute(request,env,user,path){
   if(!voiceAllowed(user))return fail('Voice permission required',403);
+  if(path==='/v1/voice/presets'||path==='/v1/voice/preview')return voicePresetRoute(request,env,user,path);
   if(path==='/v1/voice/capabilities'&&request.method==='GET')
     return json(voiceCap(env));
   if(request.method!=='POST')return fail('Method not allowed',405);
@@ -62,7 +82,24 @@ export async function voiceRoute(request,env,user,path){
     const buffer=await request.arrayBuffer();
     const audio=new Uint8Array(buffer);
     if(!validWave(audio))return fail('Invalid or oversized mono PCM WAV',400);
-    return fail('Cloudflare speech inference disabled; use device recognition',503);
+    if(!groqVoiceReady(env))return fail('Free speech recognition unavailable; use device recognition',503);
+    const language=request.headers.get('x-dominion-language')||'ko';
+    if(!['ko','en'].includes(language))return fail('Unsupported speech language',400);
+    const seconds=Math.max(1,Math.ceil((audio.length-44)/32000));
+    if(!await reserveSpeech(env,user.id,seconds))return fail('Free speech recognition capacity reached',429);
+    try{
+      const form=new FormData();form.append('file',new Blob([audio],{type:'audio/wav'}),'speech.wav');
+      form.append('model','whisper-large-v3-turbo');form.append('language',language);form.append('response_format','json');
+      const response=await fetch('https://gateway.ai.cloudflare.com/v1/'+env.A4_GATEWAY_ACCOUNT_ID+'/'+env.A4_GATEWAY_ID+'/groq/audio/transcriptions',{
+        method:'POST',headers:{'cf-aig-authorization':'Bearer '+env.A4_GATEWAY_TOKEN,'cf-aig-no-wholesale':'true',
+          'cf-aig-byok-alias':'default','cf-aig-skip-cache':'true','cf-aig-collect-log':'false'},body:form,
+        redirect:'manual',signal:AbortSignal.timeout(20000)
+      });
+      if(!response.ok)return fail('Free speech recognition temporarily unavailable',response.status===429?429:502);
+      const data=await response.json();const text=typeof data?.text==='string'?data.text.trim():'';
+      if(!text||text.length>5000)return fail('No usable speech recognized',422);
+      return json({text,language});
+    }catch{return fail('Free speech recognition temporarily unavailable',502)}
   }
   if(path==='/v1/voice/speech'){
     const limit=Number(request.headers.get('content-length'));

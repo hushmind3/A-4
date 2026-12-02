@@ -168,20 +168,21 @@ async function* frames(reader){
     }
   }finally{try{await reader.cancel()}catch{}}
 }
-function parseFrame(frame){
+function parseFrame(frame,toolStreaming=false){
   const raw=frame.split(/\r?\n/).filter(x=>x.startsWith('data:')).map(x=>x.slice(5).trimStart()).join('\n');
   if(!raw)return null;
   if(raw==='[DONE]')return {done:true};
   const data=JSON.parse(raw);
   if(data?.error||data?.choices?.some(c=>c.finish_reason==='error'))throw Error('Upstream stream error');
-  return {data,content:data?.choices?.some(c=>typeof c.delta?.content==='string'&&c.delta.content.length>0)};
+  return {data,content:data?.choices?.some(c=>typeof c.delta?.content==='string'&&c.delta.content.length>0||
+    toolStreaming&&Array.isArray(c.delta?.tool_calls)&&c.delta.tool_calls.length>0)};
 }
 const encode=new TextEncoder();
 function deadlineNext(iterator,ms,abort){
   let timer;
   return Promise.race([iterator.next(),new Promise((_,reject)=>{timer=setTimeout(()=>{abort.abort();reject(Error('First token timeout'))},ms)})]).finally(()=>clearTimeout(timer));
 }
-async function openStream(response,route,clock,started,firstTimeout,abort){
+async function openStream(response,route,clock,started,firstTimeout,abort,toolStreaming=false){
   if(!response.body)throw Error('Missing stream');
   const iterator=frames(response.body.getReader());
   let prefix=[],first=null,firstParsed=null;
@@ -191,7 +192,7 @@ async function openStream(response,route,clock,started,firstTimeout,abort){
       if(left<=0)throw Error('First token timeout');
       const item=await deadlineNext(iterator,left,abort);
       if(item.done)throw Error('Empty stream');
-      const parsed=parseFrame(item.value);
+      const parsed=parseFrame(item.value,toolStreaming);
       if(parsed?.done)throw Error('Empty stream');
       // Discard pre-token keepalive/role/reasoning frames; only publish valid content.
       if(parsed?.data?.model&&!approvedResponseModel(route,parsed.data.model))throw Error('Unapproved upstream model');
@@ -208,7 +209,7 @@ async function openStream(response,route,clock,started,firstTimeout,abort){
         if(prefix.length){controller.enqueue(encode.encode(prefix.shift()+'\n\n'));return;}
         const item=await iterator.next();
         if(item.done){if(!finished)throw Error('Stream ended without completion');closed=true;controller.close();return;}
-        const parsed=parseFrame(item.value);
+        const parsed=parseFrame(item.value,toolStreaming);
         if(parsed?.data?.model&&!approvedResponseModel(route,parsed.data.model))throw Error('Upstream model changed');
         if(Number.isFinite(parsed?.data?.usage?.completion_tokens))tokens=parsed.data.usage.completion_tokens;
         if(parsed?.data?.choices?.some(c=>c.finish_reason&&c.finish_reason!=='error'))finished=true;
@@ -257,7 +258,7 @@ export async function callFreeProvider(env,route,body,{fetcher=fetch,clock=Date.
       body:JSON.stringify({model:route.upstream_model,messages:body.messages,
         max_tokens:Math.min(2048,body.max_tokens||1024),stream:body.stream===true,
         ...(route.provider==='groq'?{reasoning_effort:'low',include_reasoning:false}:{}),
-        ...(route.nativeTools&&body.tools?.length?{tools:body.tools,tool_choice:'auto',parallel_tool_calls:false}:{})})
+        ...(route.nativeTools&&body.tools?.length?{tools:body.tools,tool_choice:body.tool_choice==='none'?'none':'auto',parallel_tool_calls:false}:{})})
     });
     if(!response.ok){
       await recordCooldown(env,route,response.status,response.headers.get('retry-after'),clock());
@@ -267,7 +268,7 @@ export async function callFreeProvider(env,route,body,{fetcher=fetch,clock=Date.
     }
     const type=response.headers.get('content-type')||'';
     if(body.stream===true&&type.includes('text/event-stream')){
-      const stream=await openStream(response,route,clock,started,firstTimeout,abort);
+      const stream=await openStream(response,route,clock,started,firstTimeout,abort,route.nativeTools&&body.tools?.length>0);
       clearTimeout(firstTimer);
       return {ok:true,stream};
     }

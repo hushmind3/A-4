@@ -378,7 +378,8 @@ fun AppTextField(
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     isPassword: Boolean = false,
-    maxLines: Int = if (singleLine) 1 else 5
+    maxLines: Int = if (singleLine) 1 else 5,
+    enabled: Boolean = true
 ) {
     val p = LocalDominionPalette.current
     Column(modifier = modifier) {
@@ -398,6 +399,7 @@ fun AppTextField(
             label = null,
             singleLine = singleLine,
             maxLines = maxLines,
+            enabled = enabled,
             textStyle = MaterialTheme.typography.bodyLarge.copy(color = p.textPrimary),
             shape = RoundedCornerShape(14.dp),
             visualTransformation = if (isPassword) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,

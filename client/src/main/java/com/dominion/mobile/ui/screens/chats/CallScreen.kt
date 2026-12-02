@@ -115,7 +115,7 @@ fun CallScreen(
         } else context.toast("화면 공유가 시작되지 않았습니다.")
     }
     val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted && mediaReady) runCatching { CallForegroundService.camera(context, true) }
+        if (granted && mediaReady) runCatching { CallForegroundService.camera(context, true,call.sessionId) }
             .onFailure { context.toast("카메라 전환 실패") }
         else if (!granted) context.toast("카메라 권한이 필요합니다.")
     }
@@ -129,13 +129,13 @@ fun CallScreen(
     }
 
     fun end() {
-        vm.endCall()
-        CallForegroundService.stop(context)
+        vm.endCall(call.sessionId)
+        CallForegroundService.end(context,call.sessionId)
         if(!embedded) onBack()
     }
     fun minimize() {
         if (call.phase != CallPhase.FAILED) {
-            vm.minimizeCall(true)
+            vm.minimizeCall(true,call.sessionId)
             onBack()
         } else end()
     }
@@ -161,6 +161,7 @@ fun CallScreen(
     }
 
     var requestInstruction by remember(call.sessionId) { mutableStateOf(false) }
+    var showCallMenu by remember(call.sessionId) { mutableStateOf(false) }
     var reviewTextWork by remember(call.sessionId) { mutableStateOf(false) }
     var frameSource by remember(call.sessionId) { mutableStateOf<String?>(null) }
     var lastInstruction by remember(call.sessionId) { mutableStateOf<String?>(null) }
@@ -168,7 +169,7 @@ fun CallScreen(
     val instruction = state.conversation(call.conversationId)?.messages?.firstOrNull {
         it.id == lastInstruction || (lastInstruction != null && it.clientMessageId == lastInstruction)
     }
-    LaunchedEffect(call.sessionId) { vm.minimizeCall(false) }
+    LaunchedEffect(call.sessionId, embedded) { if (!embedded) vm.minimizeCall(false) }
     val accent = Color(character.color)
     if(embedded){
         // Same session, permissions and media service as the expanded screen.
@@ -189,7 +190,7 @@ fun CallScreen(
             Row(Modifier.fillMaxWidth().padding(top=8.dp),horizontalArrangement=Arrangement.SpaceEvenly,
                 verticalAlignment=Alignment.CenterVertically){
                 CallControl(if(media.speaker)Glyph.SPEAKER else Glyph.SPEAKER_OFF,tr(lang,"스피커","Speaker"),mediaReady&&media.speaker){
-                    if(mediaReady)runCatching{CallForegroundService.speaker(context,!media.speaker)}.onFailure{context.toast("스피커 전환 실패")}
+                    if(mediaReady)runCatching{CallForegroundService.speaker(context,!media.speaker,call.sessionId)}.onFailure{context.toast("스피커 전환 실패")}
                 }
                 Column(horizontalAlignment=Alignment.CenterHorizontally){
                     Box(Modifier.size(58.dp).clip(CircleShape).background(p.callEnd).clickable{end()},contentAlignment=Alignment.Center){
@@ -198,13 +199,21 @@ fun CallScreen(
                     Text(tr(lang,"종료","End"),style=MaterialTheme.typography.labelSmall,color=p.textSecondary)
                 }
                 CallControl(Glyph.MIC,if(call.muted)tr(lang,"음소거 해제","Unmute")else tr(lang,"음소거","Mute"),call.muted){
-                    if(mediaReady)vm.toggleCallMute()
+                    if(mediaReady)vm.toggleCallMute(call.sessionId)
                 }
             }
         }
         return
     }
-    Box(
+    if (!call.video && !(mediaReady && (media.remoteVideo != null || media.remoteScreen != null))) {
+        com.dominion.mobile.ui.components.AssistantCallSurface(character=character,
+            status=if(call.phase==CallPhase.FAILED)call.error ?: label else label,
+            elapsed=if(call.connectedAt!=null)formatDuration(elapsed) else null,
+            speaker=media.speaker,muted=call.muted,controlsEnabled=mediaReady,speechLevel=speechLevel,
+            onMenu={showCallMenu=true},onMinimize={minimize()},
+            onSpeaker={runCatching{CallForegroundService.speaker(context,!media.speaker,call.sessionId)}.onFailure{context.toast("스피커 전환 실패")}},
+            onMute={vm.toggleCallMute(call.sessionId)},onEnd={end()})
+    } else Box(
         Modifier
             .fillMaxSize()
             .background(
@@ -340,11 +349,6 @@ fun CallScreen(
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-                if(call.phase==CallPhase.FAILED&&call.realtimeAgent)
-                    Text(tr(lang,"통화를 종료한 뒤 대화 메뉴의 턴 방식 음성 대화를 사용할 수 있습니다.",
-                        "End the call to try turn-based voice from the chat menu."),
-                        style=MaterialTheme.typography.bodySmall,color=p.textSecondary,
-                        modifier=Modifier.padding(vertical=12.dp),textAlign=TextAlign.Center)
             }
 
             if (!call.video) {
@@ -390,7 +394,7 @@ fun CallScreen(
                         Text(tr(lang, "작업 요청", "Assign work"), color = p.textPrimary)
                     }
                     androidx.compose.material3.TextButton(onClick = {
-                        vm.minimizeCall(true)
+                        vm.minimizeCall(true,call.sessionId)
                         onOpenChat(call.conversationId)
                     }) { Text(tr(lang, "대화·결과 확인", "Chat and results"), color = p.textPrimary) }
                     androidx.compose.material3.TextButton(onClick = { reviewTextWork = true }) {
@@ -416,6 +420,16 @@ fun CallScreen(
                 }
             }
             }
+            if (call.requestVideo || call.hadVideo) {
+                androidx.compose.material3.TextButton(onClick = {
+                    if (mediaReady && !media.cameraBusy) {
+                        if (!call.video && ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
+                            cameraPermission.launch(Manifest.permission.CAMERA)
+                        else runCatching { CallForegroundService.camera(context, !call.video,call.sessionId) }
+                            .onFailure { context.toast("카메라 전환 실패") }
+                    }
+                }) { Text(if (call.video) "영상 끄기" else "영상 켜기") }
+            }
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -425,37 +439,15 @@ fun CallScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 CallControl(
-                    glyph = if (call.muted) Glyph.MIC else Glyph.MIC,
-                    label = if(call.muted)tr(lang,"음소거 해제","Unmute")else tr(lang,"음소거","Mute"),
-                    active = call.muted,
-                    onClick = { if (call.phase in setOf(CallPhase.WAITING_PEER, CallPhase.PEER_PRESENT)) vm.toggleCallMute() }
-                )
-                CallControl(
                     glyph = if (media.speaker) Glyph.SPEAKER else Glyph.SPEAKER_OFF,
                     label = if (LocalLang.current == com.dominion.mobile.data.model.Lang.KO) "스피커" else "Speaker",
                     active = mediaReady && media.speaker,
-                    onClick = { if (mediaReady) runCatching { CallForegroundService.speaker(context, !media.speaker) }.onFailure { context.toast("스피커 전환 실패") } }
-                )
-                CallControl(
-                    glyph = Glyph.VIDEO,
-                    label = if (call.video) {
-                        if (LocalLang.current == com.dominion.mobile.data.model.Lang.KO) "영상 끄기" else "Video off"
-                    } else {
-                        if (LocalLang.current == com.dominion.mobile.data.model.Lang.KO) "영상 켜기" else "Video on"
-                    },
-                    active = call.video,
-                    onClick = {
-                        if (mediaReady && !media.cameraBusy) {
-                            if (!call.video && ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED)
-                                cameraPermission.launch(Manifest.permission.CAMERA)
-                            else runCatching { CallForegroundService.camera(context, !call.video) }.onFailure { context.toast("카메라 전환 실패") }
-                        }
-                    }
+                    onClick = { if (mediaReady) runCatching { CallForegroundService.speaker(context, !media.speaker,call.sessionId) }.onFailure { context.toast("스피커 전환 실패") } }
                 )
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         Modifier
-                            .size(64.dp)
+                            .size(80.dp)
                             .clip(CircleShape)
                             .background(p.callEnd)
                             .clickable {
@@ -472,7 +464,26 @@ fun CallScreen(
                         color = p.textPrimary.copy(alpha = 0.65f)
                     )
                 }
+                CallControl(
+                    glyph = Glyph.MIC,
+                    label = if(call.muted)tr(lang,"음소거 해제","Unmute")else tr(lang,"음소거","Mute"),
+                    active = call.muted,
+                    onClick = { if (mediaReady) vm.toggleCallMute(call.sessionId) }
+                )
             }
+        }
+    }
+    if(showCallMenu)com.dominion.mobile.ui.components.AppBottomSheet(onDismiss={showCallMenu=false}){
+        com.dominion.mobile.ui.components.SheetTitle(character.name)
+        com.dominion.mobile.ui.components.SheetRow("대화·결과 보기",Glyph.PERSON){
+            showCallMenu=false;vm.minimizeCall(true,call.sessionId);onOpenChat(call.conversationId)
+        }
+        com.dominion.mobile.ui.components.SheetRow("작업 요청",Glyph.TASK){showCallMenu=false;requestInstruction=true}
+        com.dominion.mobile.ui.components.SheetRow("업무 기록",Glyph.CLOCK){showCallMenu=false;reviewTextWork=true}
+        if(mediaReady)com.dominion.mobile.ui.components.SheetRow(if(media.sharingScreen)"화면 공유 중지" else "화면 공유",Glyph.VIDEO){
+            showCallMenu=false
+            if(media.sharingScreen)CallForegroundService.screen(context,call.sessionId,false)
+            else confirmScreenShare=true
         }
     }
     if (reviewTextWork) {
@@ -546,7 +557,7 @@ private fun CallControl(
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier
-                .size(58.dp)
+                .size(80.dp)
                 .clip(CircleShape)
                 .background(if(active)p.actionPrimary else p.control)
                 .clickable(onClick = onClick),

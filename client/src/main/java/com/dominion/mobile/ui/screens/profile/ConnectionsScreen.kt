@@ -72,6 +72,12 @@ fun ConnectionsScreen(
     val p = LocalDominionPalette.current
     val lang = LocalLang.current
     var filter by remember { mutableIntStateOf(0) }
+    var refreshFailed by remember(vm){mutableStateOf(false)}
+    androidx.compose.runtime.LaunchedEffect(vm){
+        try{vm.refreshServiceConnections();refreshFailed=false}
+        catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}
+        catch(_:Exception){refreshFailed=true}
+    }
     var query by remember { mutableStateOf("") }
     val categories = listOf(tr(lang, "전체", "All"), tr(lang, "연결됨", "Connected"), tr(lang, "기본 도구", "Built-in"))
     val filtered = when (filter) {
@@ -176,8 +182,8 @@ fun ConnectionsScreen(
                 Text(
                     tr(
                         lang,
-                        "이 목록은 지원 예정 서비스도 포함합니다.",
-                        "This catalog includes planned services."
+                        if(refreshFailed)"연결 상태를 갱신하지 못했어요. 이 목록은 준비 중인 서비스도 포함해요." else "이 목록은 준비 중인 서비스도 포함해요.",
+                        if(refreshFailed)"Could not refresh connections. This catalog also includes planned services." else "This catalog includes planned services."
                     ),
                     style = MaterialTheme.typography.labelSmall,
                     color = p.textTertiary,
@@ -277,7 +283,9 @@ fun ConnectionDetailScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            if(connection.provider=="browser"){
+            if(connection.provider in com.dominion.mobile.data.remote.ServiceAuthorizationRequest.GOOGLE_SERVICES){
+                GoogleServiceConnectionControls(connection.provider,vm)
+            }else if(connection.provider=="browser"){
                 val cloud=(context.applicationContext as com.dominion.mobile.DominionApplication).container.cloudAccount
                 var sessions by remember(connection.id){mutableStateOf<List<com.dominion.mobile.data.remote.CloudBrowserSession>?>(null)}
                 var error by remember(connection.id){mutableStateOf(false)}

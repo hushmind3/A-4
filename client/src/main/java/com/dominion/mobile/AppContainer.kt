@@ -20,10 +20,13 @@ class AppContainer(context: Context, private val runtimeModules: MobileRuntimeMo
     private val executionModules: MobileExecutionModules = MobileExecutionModules(),
     private val phoneTransports: PhoneTransportModules = PhoneTransportModules(),
     val mediaFactory: CallMediaFactory = LiveKitMediaFactory,
-    private val harnessStrategy: MobileHarnessStrategyFactory = DefaultMobileHarnessStrategyFactory) {
+    private val harnessStrategy: MobileHarnessStrategyFactory = DefaultMobileHarnessStrategyFactory,
+    val nativeUiModules: com.dominion.mobile.data.NativeUiModules = com.dominion.mobile.data.NativeUiModules(),
+    val serviceAuthorization:com.dominion.mobile.platform.ServiceAccountAuthorization = com.dominion.mobile.platform.GoogleServiceAccountAuthorization) {
     private val app = context.applicationContext
     val cloudAccount by lazy { com.dominion.mobile.data.remote.CloudAccountRepository(app) }
     internal val hostedVoice by lazy { voiceModules.bindHosted(cloudAccount) }
+    internal val dictationInput get() = voiceModules.bindDictation(cloudAccount)
     val cloudMessenger by lazy { com.dominion.mobile.data.remote.CloudMessengerRepository(cloudAccount) }
     private val stores = mutableMapOf<String, LocalStore>()
     private fun mobileScope(id:String?):String =
@@ -58,7 +61,7 @@ class AppContainer(context: Context, private val runtimeModules: MobileRuntimeMo
         return RemoteBackedRepository(store,
             onRemindersChanged = { items ->
                 com.dominion.mobile.platform.background.ReminderMonitor.schedule(app, scope, items)
-            },mobileCloud=cloudAccount,mobileContext=app,runtimeModules=runtimeModules,executionModules=executionModules,phoneTransports=phoneTransports,harnessStrategy=harnessStrategy)
+            },mobileCloud=cloudAccount,mobileContext=app,runtimeModules=runtimeModules,executionModules=executionModules,phoneTransports=phoneTransports,harnessStrategy=harnessStrategy,nativeUiModules=nativeUiModules)
     }
 
     @Synchronized fun switchCloudAccount(accountId:String?):Boolean {

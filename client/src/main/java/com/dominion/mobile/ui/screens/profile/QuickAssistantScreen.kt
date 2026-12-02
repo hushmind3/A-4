@@ -23,7 +23,6 @@ fun QuickAssistantScreen(state: AppState, vm: AppViewModel, onBack: () -> Unit,
     val suggested = com.dominion.mobile.data.NextActions.build(state, System.currentTimeMillis())
         .firstOrNull { it.roomId != null && state.conversation(it.roomId) != null }
     var selected by remember { mutableStateOf((rooms.firstOrNull { it.id == "mobile-assistant" || it.id=="assistant" }?:rooms.firstOrNull())?.id.orEmpty()) }
-    var voice by remember { mutableStateOf<String?>(null) }
     var draft by remember { mutableStateOf("") }
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding().background(p.screen)) {
         ScreenTopBar(title = "빠른 AI 비서", onBack = onBack)
@@ -49,7 +48,7 @@ fun QuickAssistantScreen(state: AppState, vm: AppViewModel, onBack: () -> Unit,
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(modifier = Modifier.fillMaxWidth(), enabled = state.conversation(selected) != null && state.call == null,
-                onClick = { voice = selected }) { Text("음성 대화") }
+                onClick = { vm.beginVoice(selected) }) { Text("음성 대화") }
             OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = state.conversation(selected) != null,
                 onClick = {
                     val room = state.conversation(selected) ?: return@OutlinedButton
@@ -57,8 +56,5 @@ fun QuickAssistantScreen(state: AppState, vm: AppViewModel, onBack: () -> Unit,
                     onChat(selected)
                 }) { Text("대화방 열기 · 요청 검토") }
         }
-    }
-    voice?.let { roomId ->
-        key(roomId) { MobileVoiceConversationDialog(vm,roomId,onDismiss={voice=null}) }
     }
 }

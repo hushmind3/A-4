@@ -1,6 +1,7 @@
 package com.dominion.mobile.ui.nav
 
 object Routes {
+    const val PERMISSIONS = "permissions"
     const val MAIN = "main"
     const val QUICK_ASSISTANT = "quick-assistant"
     const val KOREAN_SERVICES = "korean-services"

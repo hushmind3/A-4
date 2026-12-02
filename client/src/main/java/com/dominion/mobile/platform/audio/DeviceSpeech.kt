@@ -42,6 +42,14 @@ object VoiceDelivery {
 object DeviceSpeech : DeviceSynthesisModule {
     fun languageTag(language: String): String = if (language == "ko") "ko-KR" else "en-US"
 
+    fun style(tone:com.dominion.mobile.data.model.VoiceTone):Pair<Float,Float> = when(tone){
+        com.dominion.mobile.data.model.VoiceTone.SOFT->1.04f to 0.92f
+        com.dominion.mobile.data.model.VoiceTone.BRIGHT->1.16f to 1.07f
+        com.dominion.mobile.data.model.VoiceTone.CALM->0.88f to 0.84f
+    }
+    override suspend fun open(context:Context,language:String,tone:com.dominion.mobile.data.model.VoiceTone):Session? =
+        open(context,language)?.apply{setTone(tone)}
+
     override suspend fun availability(context: Context): DeviceSpeechAvailability =
         withContext(Dispatchers.Main.immediate) {
             val initialized = CompletableDeferred<Boolean>()
@@ -83,6 +91,10 @@ object DeviceSpeech : DeviceSynthesisModule {
 
     class Session internal constructor(private val tts: TextToSpeech) : VoicePlaybackSession {
         private var closed = false
+        internal fun setTone(tone:com.dominion.mobile.data.model.VoiceTone){
+            val (pitch,rate)=style(tone)
+            tts.setPitch(pitch);tts.setSpeechRate(rate)
+        }
 
         /**
          * Speak one bounded chunk. Returns true only after the platform reports
@@ -94,8 +106,11 @@ object DeviceSpeech : DeviceSynthesisModule {
                 val done = CompletableDeferred<Boolean>()
                 val utterance = UUID.randomUUID().toString()
                 tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(id: String?) = Unit
+                    override fun onStart(id: String?) {
+                        if(com.dominion.mobile.BuildConfig.DEBUG)android.util.Log.d("A4Voice","device playback started")
+                    }
                     override fun onDone(id: String?) {
+                        if(com.dominion.mobile.BuildConfig.DEBUG)android.util.Log.d("A4Voice","device playback completed")
                         if (id == utterance) done.complete(true)
                     }
 
@@ -105,6 +120,7 @@ object DeviceSpeech : DeviceSynthesisModule {
                     }
 
                     override fun onError(id: String?, errorCode: Int) {
+                        if(com.dominion.mobile.BuildConfig.DEBUG)android.util.Log.d("A4Voice","device playback failed: "+errorCode)
                         if (id == utterance) done.complete(false)
                     }
                 })
@@ -133,15 +149,18 @@ object DeviceSpeech : DeviceSynthesisModule {
          * playback; null means the reply finished normally or AEC is unavailable.
          */
         override suspend fun speakListening(context: Context, text: String, stop: AtomicBoolean): ByteArray? =
+            speakListening(context,text,stop,AtomicBoolean(false))
+
+        override suspend fun speakListening(context:Context,text:String,stop:AtomicBoolean,microphoneStop:AtomicBoolean):ByteArray? =
             coroutineScope {
                 if (closed || stop.get() || !AcousticEchoCanceler.isAvailable()) {
-                    if (!closed && !stop.get()) speak(text, stop, communication = false)
+                    if (!closed && !stop.get()) speak(text, stop, communication = true)
                     return@coroutineScope null
                 }
                 val manager = context.getSystemService(AudioManager::class.java)
                 val previousMode = manager.mode
                 val heard = AtomicBoolean(false)
-                val stopCapture = AtomicBoolean(false)
+                val stopCapture = microphoneStop
                 val stopSpeech = AtomicBoolean(false)
                 var capture: kotlinx.coroutines.Deferred<ByteArray?>? = null
                 var playback: kotlinx.coroutines.Job? = null
@@ -158,8 +177,8 @@ object DeviceSpeech : DeviceSynthesisModule {
                         }
                     }
                     playback = launch { runCatching { speak(text, stopSpeech, communication = true) } }
-                    while (playback.isActive && !heard.get()) delay(40)
-                    if (heard.get()) {
+                    while (playback.isActive && !heard.get() && !stopCapture.get()) delay(40)
+                    if (heard.get() && !stopCapture.get()) {
                         stopSpeech.set(true)
                         playback.cancelAndJoin()
                         capture.await()

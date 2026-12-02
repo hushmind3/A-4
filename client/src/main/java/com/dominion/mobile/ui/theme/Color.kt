@@ -103,6 +103,16 @@ val DarkDominionPalette = DominionPalette(
 
 val LocalDominionPalette = staticCompositionLocalOf { LightDominionPalette }
 
+/** Voice conversation stays legible over a character-tinted call background. */
+object CallColors {
+    val background=Color(0xFF101114)
+    val control=Color(0xFF191A1E)
+    val foreground=Color(0xFFFFFFFF)
+    val selected=Color(0xFFFFFFFF)
+    val onSelected=Color(0xFF101114)
+    val end=Color(0xFFFF0027)
+}
+
 /** Provider brand colors shared by every sign-in surface. */
 object SocialLoginColors {
     val kakao = Color(0xFFFEE500)

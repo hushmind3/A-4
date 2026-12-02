@@ -36,6 +36,7 @@
         <package android:name="com.nhn.android.nmap" />
         <package android:name="net.daum.android.map" />
         <package android:name="com.google.android.gm" />
+        <package android:name="com.google.android.googlequicksearchbox" />
         <package android:name="com.google.android.youtube" />
         <package android:name="com.google.android.calendar" />
         <package android:name="com.google.android.apps.nbu.files" />

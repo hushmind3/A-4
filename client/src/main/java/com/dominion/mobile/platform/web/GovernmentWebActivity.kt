@@ -98,7 +98,7 @@ private fun GovernmentWebScreen(serviceId: String, serviceTitle: String, service
         val snapshot = takeSnapshot()
         val account = container.cloudAccount
         check(account.savedAccountId() != null) { "DOMINION Cloud 계정을 먼저 연결해 주세요." }
-        val model = container.repository.state.value.settings.mobileModel ?: "dominion/free-auto"
+        val model = "dominion/free-auto"
         status = "화면 구조를 분석하고 실행 계획을 만드는 중입니다."
         val result = account.completeForMobile(model, listOf(
             CloudChatMessage("system", "You produce a strict bounded JSON form plan. Never authenticate, never invent values, never output JavaScript or credentials."),
@@ -175,9 +175,9 @@ private fun GovernmentWebScreen(serviceId: String, serviceTitle: String, service
                     val cookie=CookieManager.getInstance().getCookie(currentUrl).orEmpty()
                     check(cookie.isNotBlank()) { "저장할 로그인 쿠키가 없습니다. 공식 사이트에 먼저 로그인하세요." }
                     val session=container.cloudAccount.saveBrowserSession(currentUrl,cookie)
-                    status="Cloud 브라우저 로그인 세션을 저장했습니다 · "+session.host
+                    status="연결한 계정을 저장했어요 · "+session.host
                 }
-            }) { Text("Cloud 세션 저장") }
+            }) { Text("계정 연결 저장") }
         }
         Text(status, style = MaterialTheme.typography.bodySmall, color = palette.textSecondary,
             modifier = Modifier.padding(horizontal = 16.dp))

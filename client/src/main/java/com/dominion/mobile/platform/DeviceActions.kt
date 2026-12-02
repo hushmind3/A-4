@@ -11,6 +11,12 @@ import com.dominion.mobile.data.model.Repeat
 
 /** Device operations are explicit user actions, not fabricated server receipts. */
 object DeviceActions {
+    fun openServiceConnection(context:Context,service:String):Boolean{
+        require(service in com.dominion.mobile.data.remote.ServiceAuthorizationRequest.GOOGLE_SERVICES)
+        return launch(context,Intent(context,com.dominion.mobile.MainActivity::class.java)
+            .setAction("com.dominion.mobile.action.OPEN_CONNECTION").putExtra("service",service)
+            .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+    }
     private fun launch(context: Context, intent: Intent): Boolean =
         runCatching {
             if(context !is android.app.Activity)intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

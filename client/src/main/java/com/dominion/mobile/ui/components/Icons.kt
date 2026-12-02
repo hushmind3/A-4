@@ -107,7 +107,7 @@ fun TabIcon(
 }
 
 enum class Glyph {
-    BOLT, JELLY, SPARK, TICKET, SHIELD, PLUG, MIC, VIDEO, SPEAKER, SPEAKER_OFF,
+    BOLT, JELLY, SPARK, TICKET, SHIELD, PLUG, MIC, MIC_OFF, VIDEO, SPEAKER, SPEAKER_OFF,
     PIN, REWIND, CLOCK, MEMORY, LINK, IMAGE, FILE, CAMERA, CREDIT, GIFT, GLOBE,
     SEND, LOCK, EYE, EYE_OFF, CHECK, PLUS, CLOSE, QR, TASK, CALENDAR, PHONE, BELL, SEARCH, COPY, PERSON, STOP
 }
@@ -190,11 +190,12 @@ private fun DrawScope.drawGlyph(glyph: Glyph, c: Color) {
             drawLine(c, Offset(s * 0.62f, s * 0.38f), Offset(s * 0.62f, s * 0.18f), sw, StrokeCap.Round)
             drawLine(c, Offset(s * 0.50f, s * 0.72f), Offset(s * 0.50f, s * 0.90f), sw, StrokeCap.Round)
         }
-        Glyph.MIC -> {
+        Glyph.MIC, Glyph.MIC_OFF -> {
             drawRoundRect(c, Offset(s * 0.36f, s * 0.10f), Size(s * 0.28f, s * 0.48f), CornerRadius(s * 0.14f), style = stroke)
             drawArc(c, 0f, 180f, false, Offset(s * 0.24f, s * 0.26f), Size(s * 0.52f, s * 0.42f), style = stroke)
             drawLine(c, Offset(s * 0.50f, s * 0.68f), Offset(s * 0.50f, s * 0.84f), sw, StrokeCap.Round)
             drawLine(c, Offset(s * 0.38f, s * 0.84f), Offset(s * 0.62f, s * 0.84f), sw, StrokeCap.Round)
+            if(glyph==Glyph.MIC_OFF)drawLine(c,Offset(s*0.14f,s*0.12f),Offset(s*0.86f,s*0.88f),sw,StrokeCap.Round)
         }
         Glyph.VIDEO -> {
             drawRoundRect(c, Offset(s * 0.10f, s * 0.28f), Size(s * 0.52f, s * 0.44f), CornerRadius(s * 0.12f), style = stroke)

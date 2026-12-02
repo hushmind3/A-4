@@ -32,14 +32,23 @@ internal class LiveKitMediaSession(private val room: Room) : CallMediaSession {
     override val events = room.events.events.mapNotNull { event ->
         when (event) {
             is RoomEvent.Reconnecting -> CallMediaEvent.Reconnecting
-            is RoomEvent.Reconnected, is RoomEvent.ParticipantConnected,
+            is RoomEvent.Reconnected -> CallMediaEvent.Reconnected
+            is RoomEvent.ParticipantConnected,
             is RoomEvent.ParticipantDisconnected -> CallMediaEvent.PeersChanged
             is RoomEvent.Disconnected, is RoomEvent.FailedToConnect -> CallMediaEvent.Closed
-            is RoomEvent.DataReceived -> CallMediaEvent.Data(event.participant?.identity?.value, event.data)
+            is RoomEvent.DataReceived -> CallMediaEvent.Data(event.participant?.identity?.value, event.data, event.topic)
             else -> null
         }
     }
     override val peerIdentities get() = room.remoteParticipants.values.map { it.identity?.value.orEmpty() }
+    override val localParticipantSid get() = room.localParticipant.sid.value.takeIf { it.isNotBlank() }
+    override fun participantSid(identity: String): String? = room.remoteParticipants.values
+        .singleOrNull { it.identity?.value == identity }?.sid?.value?.takeIf { it.isNotBlank() }
+    override fun registerRpc(method: String, handler: suspend (String, String) -> String): Boolean {
+        check(!closed)
+        room.localParticipant.registerRpcMethod(method) { data -> handler(data.callerIdentity.value, data.payload) }
+        return true
+    }
     override val cameraEnabled get() = room.localParticipant.isCameraEnabled
     override val screenPublished get() = room.localParticipant.getTrackPublication(Track.Source.SCREEN_SHARE)
         ?.let { !it.muted && it.track is VideoTrack } == true

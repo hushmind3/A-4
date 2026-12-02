@@ -444,7 +444,7 @@ private fun DrawerContent(
             (it.id.startsWith("phone-call:")||it.id.startsWith("work:"))}.take(12)
         if(taskRooms.isNotEmpty()){
             Spacer(Modifier.height(8.dp)); Hairline()
-            Text(tr(lang,"추가 대화 · 업무/통화","Additional · work/calls"),
+            Text(tr(lang,"업무·외부 통화 기록","Work and external call records"),
                 style=MaterialTheme.typography.labelMedium,color=p.textTertiary,
                 modifier=Modifier.padding(horizontal=20.dp,vertical=10.dp))
             taskRooms.forEach{conv->

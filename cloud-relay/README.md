@@ -1,149 +1,39 @@
-# DOMINION Cloud — standalone A-4 mobile Worker
+# A-4 모바일 Cloudflare Worker 운영
 
-**Current source (2026-12-01):** Mobile sign-in is exclusively `/v1/auth/mobile/start`, `/v1/auth/mobile/google`, `/v1/auth/mobile/status`, `/v1/auth/mobile/renew`, `/v1/auth/mobile/logout`, and the explicit browser alternative `/mobile/sign-in`. Remote device relay, WebSocket RPC, desktop pairing endpoints, and Expo delivery have been deleted. Native FCM and account-scoped agent jobs, work, messenger, browser, and phone/voice routes remain. Google account IDs and existing mobile tokens remain compatible; idle session lifetime is 30 days, renewal within 7 days of expiry, maximum 180 days.
+독립 Kotlin/Compose 앱의 계정·무료 추론·영속 업무·메신저·보호 브라우저·음성 API다. PC pairing/RPC/WebSocket/Expo 경로를 재도입하지 않는다. 별도 웹사이트는 변경하지 않는다. 최신 배포 ID/검증/미완료는 [HANDOFF](../docs/HANDOFF.md), 계약은 [ARCHITECTURE](../docs/ARCHITECTURE.md), 과거 실험은 [WORKLOG](../docs/WORKLOG.md) 참조.
 
-**Production (2026-12-01):** The user designated `dominion-cloud` as mobile-only. Version `2c451602-d6ca-48dc-903b-c7a68de1c80b` is deployed at 100%; the separate website remains. PC routes return 404 and PC/Workers AI bindings are removed. Existing D1, encryption/authentication secrets, KV, browser, LiveKit and cron remain. A provisioned SQLite namespace has an unbound 410-only exported class solely to avoid deleting its stored data. `wrangler.jsonc` records the deployment resources; preserve remote secrets on every upload. Google is configured; Kakao/Naver/Apple still need operator registrations and credentials. Google browser consent automatically verifies and returns to the app without a separate completion button. Never replay old migrations or clear account data during deployment.
+## 보존해야 할 운영 설정
 
-## Server contracts — initial production version activated 2026-11-27
+- 실제 Worker 이름 dominion-cloud. 기존 D1/KV/Browser Run/LiveKit/auth/encryption/FCM/cron 및 secrets를 보존한다. 배포 때 live bundle과 bindings를 먼저 읽고 바뀐 모듈만 대조/갱신한다. 단순 wrangler 기본값으로 덮어쓰지 않는다.
+- 소비자 LLM은 인증된 Worker→dominion AI Gateway→운영자가 허용한 외부 무료 모델만. `dominion/free-auto`가 현재 허용 모델을 순환한다. byok_only/no-wholesale·로그/캐시 차단·공유 쿼터/쿨다운·정확한 응답 모델 검증 유지. 유료/Workers AI/direct fallback·자동 결제 금지.
+- 공급자 원본 키는 Gateway Secrets Store, Worker는 계정 한정 A4_GATEWAY_TOKEN만 사용. 운영 flags/무료 조건과 실제 응답 성공은 별개다. Groq/Kilo/OpenRouter 현재flags 및 BlockRun/KEYLESS 비활성은 HANDOFF 참조. 신규 모델은 실제 무료 조건/충분한 burst와 할당 검증 후 명시 opt-in한다.
+- 소비자 기본 일간20회, TEST_ACCOUNT_IDS에 기존 owner QA 예외1000회. provider 전체 공유 한도는 별도이며 예외 계정도 우회하지 못한다. 기존 카운터를 초기화하지 않는다.
+- AGENT_ENCRYPTION_KEY는 기존 base64 32바이트 secret. 교체/유실 시 기존 저장 credential/업무 복호화에 영향을 주므로 새로 만들거나 덮어쓰지 않는다. 서버 보관 암호화이며 종단간/enclave 보장을 뜻하지 않는다.
 
-| API | Method | Requirement |
-|---|---|---|
-| /v1/voice/capabilities | GET | Approved mobile app session |
-| /v1/voice/transcriptions | POST | Account session, mono 16kHz PCM WAV, up to 20s; per-user STT allowance |
-| /v1/voice/speech | POST | Account session, bounded text, per-user TTS allowance; Korean requires Google Cloud TTS key |
-| /v1/agent/jobs | POST/GET | Account session, idempotent client UUID, 3 active jobs and 20 submissions per UTC day |
-| /v1/agent/jobs/{id} | GET | Same account may inspect its own state/result only |
-| /v1/agent/jobs/{id}/cancel | POST | Same account may cancel queued/running tasks |
+## 계정과 서비스 연결
 
-The hosted job loop currently offers **read-only** clock and allowlisted HTTPS lookup tools, at most 5 model steps. The next source revision adds public Korean/English Wikipedia and GitHub repository discovery, bounded streamed reads and checkpoint context preservation; this revision requires separate deployment and live verification. It is not a general web search engine or browser automation. D1 prompt, checkpoint, and result fields are encrypted with an operator-managed AES-GCM key. This is not end-to-end encryption or an attested credential enclave.
+- 모바일 계정: `/v1/auth/mobile/{start,google,status,renew,logout}`. native Google Credential Manager/nonce/서명/audience 검증, 승인 세션30일·만료7일 전 갱신·최대180일. `/mobile/sign-in`은 명시적 브라우저 대체이며 중간 DOMINION 완료 버튼 없이 앱 복귀. 카카오/네이버/Apple은 실제 개발자 등록/인증 별도. 기존 Google Android/Web OAuth 등록을 재사용한다.
+- Google 앱 로그인과 Gmail/Calendar/Drive 권한은 다르다. 서비스 API는 `/v1/connections` GET, `/v1/connections/google/requests` POST, `/v1/connections/google/requests/{id}` POST, `/v1/connections/{service}` DELETE, `/v1/connections/read` POST.
+- native AuthorizationClient22.0.0은 기존 Web client의 offline code를 가져오고 서버가 교환/서명 검증/서비스 scope 확인한다. GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET는 운영자 서버 설정이며 앱/모델에 secret을 전달하지 않는다. 없을 때 기존 등록/자격 저장 위치를 먼저 확인하고 client/키를 중복 생성하지 않는다.
+- code request는 원래 승인 app session/계정/서비스에 묶인 single-use5분. credential은 account/service/subject AAD의 AES-GCM으로 D1 저장. refresh 재사용, invalid_grant 재인증, transient 장애와 구별. disconnect는 사용자가 선택한 own 서비스 연결만 비활성화하며 Google 전체 grant를 임의 폐기하지 않는다.
+- 현재 Gmail 읽기는 제목·발신자 목록(OTP 추정 제외), Calendar는 events.readonly, Drive는 metadata.readonly. 본문/파일 쓰기·제출 권한 또는 인증 뒤 업무 자동 재개 완료를 뜻하지 않는다. scope/API 활성화·public OAuth 검증은 운영 확인 필요.
 
-## Deployment and verification checklist
+## 화면·받아쓰기·실시간 음성
 
-1. Compare/merge this overlay into the **actual deployed** Worker source; never remove existing auth, D1 or account routes.
-2. Apply the schema in migrations/0004_agent_jobs.sql on the correct D1 database, after backup and schema review.
-3. Configure AGENT_ENCRYPTION_KEY as a 32-byte random secret in base64 and verify secret rotation/recovery strategy.
-4. Configure an every-minute Cron trigger to resume queued work; verify requests that completed while the phone was closed.
-5. Confirm Workers AI bindings, speech model availability and limits. Korean Cloud TTS requires a separate GOOGLE_CLOUD_TTS_API_KEY secret; do not put this secret into the Android app.
-6. Run node tests, actual signed-account isolation tests, source/production route comparison and an Android login -> voice -> job -> app restart -> receipt end-to-end test.
+- 인증 GET `/v1/ui/screens/settings/{autonomy,service-account}`. 동일 data-only JS 정의를 APK seed에도 포함한다. a4-screen/v1/ETag/304·내용 hash·지원 명령 검사·계정별 암호화 캐시를 사용한다. 서버 JSON은 모델 권한/임의 네트워크 코드를 실행하지 않는다.
+- `/v1/voice/dictation/sessions` POST→native 또는 cloud grant, `/{id}` PUT 종료 report, `/v1/voice/dictation/stream/{id}` WS. 계정/app session-bound 해시 token·90초 grant·20초16k mono PCM·최대4 동시 lease·6attempt·2배 replay 예산. raw PCM/전사는 D1에 저장하지 않는다.
+- Google/OS native와 cloud streaming, LiveKit 실시간 통화를 구분. cloud 기본은 기존 LiveKit 관리형 Deepgram nova-3/ko. `LIVEKIT_SPEECH_FREE_CONFIRMED=1`은 운영 Build 무료 hard cap 확인값이며 실제 결제 상한 자체가 아니다. direct Soniox/Deepgram은 별도 무료 확인/키 opt-in 전 비활성.
+- 관리형 STT WS encoding은 `pcm_s16le`, direct Deepgram은 `linear16`. managed finalize는 소켓 종료를 보장하지 않으므로 확정 전사 이후3초 inactivity로 끝내며 provisional을 성공으로 승격하지 않는다. 늦은 세션/계정 변경과 네트워크 취소를 검사한다.
+- `/v1/voice/presets` GET, `/v1/voice/preview` POST: stable 한국어3preset/고정 문장/동일 관리형 TTS 모델·화자의 bounded WAV, 계정60preview/day. 소비자 공급자/키/주소 선택 없음, system default fallback 차단.
+- `/v1/realtime/rooms`는 기존 hosted voice agent와 mobile 참가자 binding을 발급. voiceSession/SID/nonce/epoch 인가와 재연결 재인가, 원래 계정 철회/한도에 묶인 inferenceGrant는 private dispatch만 보유. `/v1/voice/inference/chat/completions`는 free-auto와 trusted 도구5개만 허용. `tool_choice=none`을 auto로 바꾸지 않는다. 실제 media/기억/업무 연결은 [voice-agent 운영](../voice-agent/README.md) 참조.
+- 기존 `/v1/voice/transcriptions`, `/v1/voice/speech`, `/v1/voice/capabilities`는 호환 소비자용 별도 계약이다. 기본 통화는 Android TTS로 채팅을 읽는 순차 dialog가 아니며 LiveKit 원격 audio다. 이들 레거시 API가 전체 음성 인수 완료를 뜻하지 않는다.
 
-No automatic operator credentials, unrestricted external browser automation or implicit payment/email calls are part of this overlay.
+## 업무·데이터·배포
 
-## Deployment record (2026-11-27)
+- 계정 scoped `/v1/agent/jobs`, work sessions, messenger, 보호 브라우저와 SIP bridge 연결을 보존한다. 실제 요청→판단→도구→receipt→검증으로 성공을 판단한다. 배경 업무 접수나 HTTP200을 외부 업무 완료로 표시하지 않는다.
+- 문서 생성은 원래 요청과 같은 방/session/message의 실제 읽기 sourceEvidence를 받는다. 근거가 없으면 waiting/파일 미생성, 취소 뒤 늦은 결과 차단. KV와 D1 전체 분산 원자성을 해결했다고 주장하지 않는다.
+- 기존0004~0012 schema가 있는 운영 DB에는 새0013 dictation/0014 service connections의 CREATE IF NOT EXISTS만 적용했다. 기존 migration 재실행/DB 초기화/PC DO 저장 데이터 삭제 금지. unbound410-only SQLite DO export는 저장 데이터 보존용이며 실행 binding이 아니다.
+- 원격 bundle/secrets/binding 값·무료flags·QA 예외를 배포 전후 대조한다. 이전 Worker/agent version 복구를 유지한다. 배포만으로 기기 login/통화/검색/서비스 연결·다계정 격리 성공이라 기록하지 않는다.
+- 회귀: `node --test cloud-relay/*.test.js`(Node SQLite 지원 런타임). 실제 provider/Gateway/프록시 WS/기기 UX/한국어 음질/외부 발신은 별도. 개발 출력은 기존 승인된 client/build 범위만, 비밀값/개인 원본은 Git/로그에 저장하지 않는다.
 
-Initial production version 103902fa-a889-4985-bdb9-ffcd308dd4ec was uploaded from commit 683056836bbfa34d241cad96b85a5d8749fb8c7b; existing Worker modules and bindings were compared before deployment. D1 migration 0004, operator-held encryption secret, and one-minute trigger were applied. The prior Worker version 166fa1d1-44c7-4123-b1d3-653678bfd04e remains the rollback target. Do not reset the encryption secret during future uploads. Korean TTS provider is still not configured. Actual signed-account Android/voice/job roundtrip has not been verified; public HTTP access from the development environment was unavailable. The minute trigger is reserved for agent-job recovery, not legacy assistant message retention.
-
-The final active version is **61dbc468-2b36-4d9a-bb3e-cd4370160bf6** (source commit ef1c2a5fc3f315bf1e4057d991ef666e6c8af221, deployment 8a988fa5-078f-476d-8610-7be17e514814, 100% traffic). It preserves the encryption secret, isolates minute recovery from legacy cleanup and enforces the active-job cap atomically. Cloud contract tests for this source passed. Control-plane deployment verification does not establish live client roundtrip success.
-
-## Follow-up source revision — execution and evidence
-
-The Cron runner may continue up to three checkpointed rounds per invocation, with a 45-second start budget and a longer lease for scheduled execution. HTTP submission still starts one step only. A final-step instruction and terminal step-limit status avoid futile retries. Per-tool receipts (including failed observations) are encrypted inside the existing checkpoint and returned only by the account-scoped job detail endpoint. Android exposes those records for completed outputs; old jobs may have no receipts. Observations show actual tool responses, not proof that all model claims are correct. No new database migration, binding or deployment is required to prepare this source revision; deployment remains separate. See Cloudflare Workers duration limits: https://developers.cloudflare.com/workers/platform/limits/.
-
-## Browser Run integration (source revision)
-
-`GET /v1/agent/jobs/capabilities` exposes the actual configured tools to authenticated mobile inference accounts. A Worker Browser Run binding named `BROWSER` enables `browser.read`: a fresh public-page Markdown render using the official `quickAction` API, limited to the existing HTTPS allowlist and same-origin requests. The model cannot provide credentials, cookies, scripts, form submissions or arbitrary browser commands. Tool responses flow through the encrypted job checkpoint and existing Android receipts. Without the binding, the original read/search tools remain available. This is rendered public research, not authenticated interactive browser automation. Before rollout, add the binding through the actual Worker configuration, preserve existing secrets, test a real dynamic page and check request filtering and costs. No production binding or deployment was changed by this revision. Reference: https://developers.cloudflare.com/browser-run/quick-actions/markdown-endpoint/.
-
-Android cloud voice dialog now supports explicit continuous turn-taking after successful playback and manual interruption of the response before recording a new turn. It stops on failed work, permission/session change, missing synthesis, or silence. This uses the existing WAV/MP3 cloud endpoints and remains turn-based, not full-duplex or a background microphone service. Physical-device audio and session checks are required before claiming end-to-end voice success.
-
-## Pickle-style mobile research path
-
-Foreground chat and voice-transcribed messages can now invoke the same account-scoped public search/rendered browsing tools as cloud background jobs. The app discovers `direct_tools` capability before advertising them; older production Worker versions continue to use existing device tools. `browser.links` discovers visible links and constrains them to the current allowed origin. Direct tools have a separate 40/day account quota, count attempted calls, and return explicit failed observations. No user cookies or credentials are passed to the browser. Reference product: https://www.pickle.com/ko (feature behavior, not source code); Browser Run API: https://developers.cloudflare.com/browser-run/quick-actions/links-endpoint/. This is public navigation, not stateful form automation or phone calls. Deployment remains separate.
-
-Chat-to-background delegation: the mobile harness can propose `task.delegate` for explicitly requested background public research. Approval creates one deterministic local task with the exact persisted request before any network submission; the existing cloud queue and recovery mechanism submit/reconcile it. The original chat records local acceptance only, and the task detail shows server acceptance and execution evidence. This is not permission to perform bookings or payments.
-
-## Free-model auto assignment source revision
-
-`dominion/free-auto` ranks configured free models with recently failing models last and may try up to 12 candidates before returning a temporary-unavailable error. A daily or monthly 429 remains authoritative and is returned immediately; quota is refunded for provider/model failures inside `freeProxy`. The Android model picker keeps auto selection visible instead of substituting the first catalog entry. Node contract tests cover ranking only; this source revision has not been deployed to the production Worker and does not prove live model availability.
-
-## Core feature source revision (2026-11-27)
-
-Added but **not deployed** by this revision:
-
-| Area | Source | Required operator configuration |
-|---|---|---|
-| Messenger | `migrations/0005_messenger.sql`, `messenger.js` | Apply migration 0005; no new binding |
-| Realtime voice | `realtime.js`, `../voice-agent/` | `LIVEKIT_URL` (`wss://`), `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `LIVEKIT_AGENT_NAME` (default `dominion-voice`), optional `LIVEKIT_AUTO_DISPATCH=1`, `LIVEKIT_VIDEO=1`; deploy the voice worker separately |
-| FCM job push | `mobile_push.js` (`pushConfig`, `registerAppPush`), `agent_jobs.js` (`notifyJob`) | `ASSISTANT_PUSH_ENABLED=1`, existing `ASSISTANT_FCM_PROJECT_ID/SERVICE_EMAIL/PRIVATE_KEY`, plus public `ASSISTANT_ANDROID_APP_ID`, `ASSISTANT_ANDROID_API_KEY`, `ASSISTANT_FCM_SENDER_ID` |
-
-Messenger identity is always derived from the authenticated app session. Thread creation requires accepted friendships; message sends are idempotent per `(sender_id, client_id)`. The SSE endpoint tails D1 for 25 seconds per connection and the Android client reconnects; it is near-realtime, not a Durable Object push. FCM payloads intentionally omit task prompts, results and message text.
-
-Realtime token issuance fails closed if LiveKit is not configured or explicit dispatch fails. The Android client verifies the exact `dominion-voice` participant before publishing the microphone. A room token alone is not evidence that STT/LLM/TTS or PSTN connectivity works.
-
-## Work-session and browser source revision
-
-Migration 0007 adds `cloud_work_sessions`/`cloud_work_events`. `work_sessions.js` implements durable research, browser, phone and admin work with user questions, answers, resume, parallel queues, events and generic push. The phone adapter uses operator `PHONE_BRIDGE_URL/TOKEN`; the Android app never receives those credentials. `browser_session.js` adds encrypted per-account official-site cookie sessions and Browser Rendering reads; migration 0006 is required. `LIVEKIT_*` and `PHONE_BRIDGE_*` remain operator configuration. This source revision is not deployed; no live Cloud work/browser/phone roundtrip is claimed.
-
-## Production deployment (2026-11-27, A-4 main)
-
-Deployed to the existing `dominion-cloud` Worker as version **77511c72-a446-419b-828d-5c28cd025c30** on 2026-11-27. The previous stable version/rollback target is **61dbc468-2b36-4d9a-bb3e-cd4370160bf6**.
-
-Applied D1 migrations 0005 (messenger), 0006 (encrypted browser sessions), 0007 (work sessions), and 0008 (schedule/retry/deadline). Existing bindings were retained: D1 `DB`, Workers AI `AI`, `ASSISTANT_SOCKET` Durable Object and `ASSISTANT_LINK_ENABLED=1`. Existing secrets were preserved.
-
-Live checks after deployment:
-
-- `/health` returned online with login and models configured.
-- A temporary signed app grant returned `/v1/me` identity, the free-model catalog, messenger profile creation, browser-session metadata and Cloud work creation.
-- `/v1/phone/health` returned `Phone service not configured`; no phone bridge/SIP secret is present.
-- `/v1/realtime/capabilities` returned `enabled:false`; no LiveKit URL/key is present.
-- `/v1/push/config` returned `Push not configured`; no Firebase Android/FCM config is present.
-
-The temporary test account and its work/messenger/browser rows were deleted. Live external phone, LiveKit voice, FCM delivery and Browser Rendering remain blocked until their operator credentials/bindings are configured and tested. Work scheduling fields (`scheduled_at`, `repeat`, `condition`, `deadline`, `attempts`, `next_run`) are deployed in the work-session API; document/image generation and arbitrary service adapters are not yet implemented.
-
-### Browser Rendering activation and generic actions (2026-11-27)
-
-The production Worker now has `env.BROWSER` Browser Rendering binding. Version **6bf07eda-f630-492c-9c4b-6ef04775a653** adds:
-
-- `POST /v1/browser/act` with bounded `fill`, `select`, `click`, `submit` and `read` actions against a public HTTPS page.
-- generic public-host validation instead of a government-only allowlist.
-- per-account cookies restored before navigation and re-exported after actions.
-- `POST /v1/browser/read` authenticated rendering.
-
-Live checks: a temporary signed account saved a cookie, read `https://www.gov.kr/` (page title `메인 | 정부24`, actual rendered text returned), and executed the generic action endpoint. The temporary account and browser row were deleted. Some sites apply bot/access blocking; the response reflects the actual blocked page rather than claiming success. No payment/identity bypass is implemented.
-
-This is a general browser executor, but a service-specific planner/verifier is still required to reliably complete every reservation/application.
-
-### Natural-language browser work and latest deployment
-
-Browser work (`kind: browser/admin` with `metadata.url`) now opens the authenticated page, snapshots interactive elements, asks the Cloud model for a bounded action plan, executes fill/select/click/submit actions in the same page, and returns the observed page. If model planning fails, it returns the actual observed page text as a partial result instead of inventing completion. Actions that require passwords/OTP/card/account credentials stop for the user.
-
-Latest production version: **5be9dd08-7343-4fc6-b042-7ecefe592cac**. A temporary account exercised a browser work against `https://example.com/`; the job completed with the actual observed page text. The account and work rows were deleted. Government/bank pages may block datacenter browsers; the Worker returns the observed block page, not a success claim. A deterministic per-site action planner/verifier is still required for reliable reservation/submission completion.
-
-### Work executor, assets and recovery (2026-11-28)
-
-Latest production version: **798a782e-848c-4380-85fd-b857c105d750**.
-
-- D1 migration 0009 rebuilt work sessions with `document`/`image` kinds and lease fields; migration 0010 fixed the asset foreign key.
-- `A4_ASSETS` KV namespace is bound. Document work writes Markdown assets; image work uses Workers AI Flux and stores JPEG assets.
-- `GET /v1/work/{id}/assets/{asset}` returns account-scoped assets.
-- Work claims now carry a lease; cron requeues interrupted `running` work, increments attempts, and fails after three attempts.
-- Browser work uses the model-planned action loop and returns observed page text when planning fails.
-- Live checks: a temporary signed account created a document (Markdown asset downloadable), generated a 1024×1024 JPEG image, and downloaded it. Temporary account/work/asset rows were deleted.
-- Android `syncWork` downloads assets, stores encrypted device attachments, adds them to the work conversation and auto-adds archive entries.
-
-Still source-level/operator-dependent: LiveKit/SIP/FCM actual delivery, per-service deterministic action recipes, and full reservation/payment verification.
-
-## Free-provider routing (source revision)
-
-The existing Worker has a separate free-provider adapter registry in `free_provider_router.js`, inspired by MIT FreeLLMAPI's provider/fallback design (https://github.com/tashfeenahmed/freellmapi). No additional runtime/server is required. Enable `EXTERNAL_FREE_ENABLED=1` only for accounts/traffic authorized to use external models; free providers may retain or train on prompts. `KILO_FREE_ENABLED=1` enables the documented anonymous `kilo-auto/free` selector (local cap 180/hour); `OPENROUTER_FREE_ENABLED=1` plus the existing `OPENROUTER_API_KEY` secret enables `openrouter/free` (local cap 50/day). These are operator-side switches, off by default. Further providers require `EXTERNAL_FREE_MODELS_JSON` entries with provider, baseUrl, secret (binding name, never value), exact model, name, inputPrice=0, outputPrice=0, freeOnlyCredential=true, HTTPS evidence, verifiedUntil (Unix milliseconds, at most 31 days ahead), windowSeconds and maxRequests. A shared fixed-window D1 reservation and persisted Retry-After cooldown protect each configured pool; attempts are counted even on upstream failure. The existing account quota is refunded when inference fails. No schema change is needed; provider counters use a reserved prefix in free_quota. These counters are conservative fixed-window controls, not a guarantee of provider quota/price; external policies may change. The auto selector prioritizes external free routes, tries distinct providers up to four candidates, and falls back on 502/503, not account 429. External responses are buffered and validated before returning a compatible SSE envelope (not true token streaming). Existing local/Workers AI and paid routes remain independent. No provider credentials or custom provider registry entry alone establish zero-cost access. Deployment and live provider checks are separate; do not blindly upload this source overlay over the production Worker.
-
-### Fast free routing and test accounts
-
-OpenRouter's documented 20 RPM/50 RPD caps are now enforced together (https://openrouter.ai/collections/free-models/). Optional `rpm` on reviewed extra routes is independent of their longer window; Kilo retains its 180/hour local cap with no invented RPM restriction. D1 atomically checks all caps and cooldown before any attempt. A readiness pass avoids exhausted pools; in-memory EWMA latency, observed completion-token rate when reported, quota headroom and conversation affinity influence external-provider order. Metrics and affinity are isolate-local, not global. Auto tries up to four distinct external providers plus two local/legacy fallbacks within a 45-second start budget; external attempts use a bounded first-response timeout, with no retry after a visible token. For upstream SSE, validate first content and forward frames incrementally; mid-stream errors terminate instead of splicing models. JSON-only upstreams retain the compatibility envelope. Operator-only `TEST_ACCOUNT_IDS` (comma-separated authenticated account IDs) and `TEST_DAILY_LIMIT` (default 1000, cap 10000) raise the application daily allowance for listed accounts without relaxing provider caps or paid-model protections; leave unset for normal operation. No deployment or live provider test is implied by this revision.
-
-### Anonymous provider rotation (no signup)
-
-Set `EXTERNAL_FREE_ENABLED=1` and `KEYLESS_FREE_ENABLED=1` to enable the restricted candidate pool: Kilo Auto Free and BlockRun Nemotron 3.5 Lightning only. Reviewed 2026-11-30: https://kilo.ai/docs/gateway/usage-and-billing and https://blockrun.ai/docs/api-reference/models and https://blockrun.ai/docs/api-reference/rate-limits. Provider published caps: Kilo 200/hour per IP; BlockRun 30/minute and 300/hour per IP. Local caps leave headroom (180/hour and 27/minute + 270/hour respectively). Shared upstream capacity can overlap. No payment, wallet, signature or authorization header is sent on these routes. No paid fallback. OVH, Horde, Pollinations, LLM7 and Free.ai excluded; previous OVH/Horde flags no longer activate them. Anonymous candidates rotate least-recently-attempted within an isolate; D1 checks shared quota and cooldown. Invalid 200 payloads, 404/410 and payment-required responses are treated as failures; 402 is never paid or retried. External providers can retain prompts; explicit opt-in is required. `npm run test:keyless` (Node 22.13+) runs regression tests; `npm run probe:keyless` sends one synthetic completion per candidate and reports HTTP status, time and nonempty content. A nonzero exit means at least one provider failed; the pool is provisional until both succeed from intended egress. Production flags and deployment remain separate. No live success or guaranteed capacity is implied.
-
-### Quality floor (2026-11-30)
-Explicit free allowlist: Kilo Nemotron 3 Ultra 550B; BlockRun Nemotron 3.5 Lightning and Super VL (provider compatibility ID nvidia/nemotron-3-super-120b); Workers AI Gemma 4 26B A4B and Qwen 3.8 27B. Legacy free discovery, arbitrary configured free models, Kilo/OpenRouter auto selectors and Llama 3B/8B are excluded. External JSON and SSE must declare an approved model identity before content is delivered; aliases are narrowly mapped. Unknown identity fails closed. This is a reviewed candidate quality floor, not a benchmark result. Upstream provider caps remain shared by model. Existing app request size/output caps are unchanged. OpenCode free models are separate and not used as server inference credentials.
-
-### Native Android Google sign-in
-A-4 uses Android Credential Manager with the public Web OAuth client ID from /v1/public-config. The server accepts POST /v1/auth/mobile/google only with the pending device bearer and Google-signed nonce, correct web audience, and inference-only DOMINION Mobile grant. Only the mobile challenge is accepted. Browser sign-in remains an explicit fallback. In Google Cloud Console register Android OAuth client(s) for com.dominion.mobile and the exact SHA-1 of each debug/release signing certificate in the same project as the Web client. No Android client secret belongs in the app. Verify actual installed APK sign-in; emulator needs Google Play services. See current session renewal policy above.
-
-
-## Current mobile inference deployment (2026-12-01)
-
-The production mobile path is authenticated Android → Worker → `dominion` AI Gateway → Groq Free GPT-OSS 120B/20B. Set `EXTERNAL_FREE_ENABLED=1`, `GROQ_FREE_ENABLED=1`, `A4_GATEWAY_ONLY=1` and the account/Gateway identifiers in `wrangler.jsonc`. Keep `KEYLESS_FREE_ENABLED`, `KILO_FREE_ENABLED` and `BLOCKRUN_FREE_ENABLED` disabled in production. Store only the account-scoped execution token as Worker secret `A4_GATEWAY_TOKEN`; store the Groq key in Gateway Secrets Store as `dominion_groq_default`, scope `ai_gateway`, provider `groq`, alias `default`. The pre-existing account catalog placeholder `groq-direct` is a different provider and must not be substituted for the native endpoint.
-
-Preserve authenticated Gateway/BYOK-only, `cf-aig-no-wholesale`, disabled prompt/response logging and cache bypass. No Workers AI model, direct upstream, card, automatic recharge or paid fallback. Free-plan eligibility and data controls must be checked when the operator changes accounts/models. Current verified account caps per model are 30 RPM / 1,000 RPD and 8,000 TPM / 200,000 TPD; all users share these allowances. D1 enforces RPM/RPD/cooldown atomically; the provider additionally enforces token limits. Native tool proposals are normalized to the existing handset contract and never executed by inference middleware.
-
-Use `redirect: 'manual'` and reject non-2xx responses. With the deployed 2026-11-18 compatibility date, `redirect: 'error'` fails before fetch without the newer compatibility flag. Successful Node mocks do not establish Worker compatibility. Latest verified deployment: `cddb5af7-9c43-4dd9-b4b8-b0d4f996472c`. Physical Galaxy S25 verified device reads and a public page receipt followed by final Korean answers. Other historical deployment/model-picker descriptions above are experiments; current status is maintained in `docs/HANDOFF.md`.
+과거 운영 README의 Workers AI/익명 fallback/구 순차 음성/폐기된 배포 설명은 현행 지침이 아니다. 고정 원문은 [ARCHIVE-INDEX](../docs/ARCHIVE-INDEX.md)를 사용한다.

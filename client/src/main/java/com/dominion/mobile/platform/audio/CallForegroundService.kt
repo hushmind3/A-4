@@ -52,6 +52,10 @@ class CallForegroundService : Service() {
     private var agentIdentity: String? = null
     private var agentVideoAllowed = false
     private var agentRoomSession: String? = null
+    private var admission: com.dominion.mobile.data.remote.VoiceSessionAdmission? = null
+    private var transportReconnecting = false
+    private val microphoneGate = Mutex()
+    private var speakerRequested: Boolean? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -75,8 +79,10 @@ class CallForegroundService : Service() {
         }
         if (job?.isActive == true) {
             when (intent?.action) {
-                ACTION_CAMERA -> if (ready) scope.launch { applyCamera(intent.getBooleanExtra("enable", false)) }
-                ACTION_SPEAKER -> if (ready) selectSpeaker(intent.getBooleanExtra("enable", false))
+                ACTION_CAMERA -> if (ready&&intent.getStringExtra("sessionId")==sessionId&&call.sessionId==sessionId)
+                    scope.launch { if(repo.state.value.call?.sessionId==sessionId)applyCamera(intent.getBooleanExtra("enable", false)) }
+                ACTION_SPEAKER -> if (ready&&intent.getStringExtra("sessionId")==sessionId&&call.sessionId==sessionId)
+                    selectSpeaker(intent.getBooleanExtra("enable", false))
                 ACTION_SCREEN -> if (ready && intent.getStringExtra("sessionId") == sessionId &&
                     call.sessionId == sessionId) {
                     val enable = intent.getBooleanExtra("enable", false)
@@ -109,6 +115,8 @@ class CallForegroundService : Service() {
                     agentIdentity = requireNotNull(grant.agentIdentity)
                     agentVideoAllowed = grant.videoAllowed
                     agentRoomSession = grant.sessionId
+                    admission = com.dominion.mobile.data.remote.VoiceSessionAdmission(
+                        requireNotNull(grant.admission), requireNotNull(grant.agentIdentity))
                     requireNotNull(grant.media)
                 }
                 stage="음성 서버 연결"
@@ -116,30 +124,74 @@ class CallForegroundService : Service() {
                 room = media
                 activeMedia=media
                 activeMediaId=call.sessionId
+                check(media.registerRpc("dominion.authorize") { caller, payload ->
+                    withContext(Dispatchers.Main.immediate) {
+                    check(!transportReconnecting && room === media &&
+                        repo.state.value.call?.sessionId == call.sessionId &&
+                        repo.state.value.conversation(call.conversationId)?.sessionId == agentRoomSession)
+                    requireNotNull(admission).authorize(caller, media.localParticipantSid,
+                        media.participantSid(caller), payload)
+                    }
+                }) { "Voice authorization RPC unavailable" }
                 coroutineScope {
                     launch(start = CoroutineStart.UNDISPATCHED) {
                         media.events.collect { event ->
                             when (event) {
-                                CallMediaEvent.Reconnecting -> phase(CallPhase.RECONNECTING)
+                                CallMediaEvent.Reconnecting -> {
+                                    transportReconnecting = true
+                                    admission?.invalidate()
+                                    ready = false
+                                    phase(CallPhase.RECONNECTING)
+                                    applyMicrophone(media, false)
+                                }
+                                CallMediaEvent.Reconnected -> { transportReconnecting = false }
                                 CallMediaEvent.PeersChanged -> {
-                                    if (agentIdentity != null && !agentMembership(media, requirePresent = ready)) {
+                                    if (agentIdentity != null && !agentMembership(media, requirePresent = false)) {
                                         fail("Realtime AI participant changed; media stopped")
-                                    } else if (repo.state.value.call?.phase != CallPhase.CONNECTING) peerState(media)
+                                    } else if (!agentAuthorized(media)) {
+                                        admission?.invalidate()
+                                        ready = false
+                                        applyMicrophone(media, false)
+                                    }
                                 }
                                 is CallMediaEvent.Data -> {
-                                    if (agentIdentity != null && event.senderIdentity == agentIdentity) {
+                                    if (agentIdentity != null && event.senderIdentity == agentIdentity &&
+                                        event.topic == "dominion" && agentAuthorized(media)) {
                                         runCatching {
                                             val text = event.data.toString(Charsets.UTF_8)
                                             if (text.length <= 6000) {
                                                 val obj = com.google.gson.JsonParser.parseString(text).asJsonObject
+                                                check(admission?.matchesEnvelope(obj) == true)
                                                 when (obj.get("type")?.asString) {
                                                     "context_request" -> {
                                                         val nonce=obj.get("id")?.asString.orEmpty()
                                                         if(nonce.matches(Regex("[a-f0-9-]{36}")))scope.launch{
                                                             val expected=agentRoomSession?:return@launch
                                                             if(repo.state.value.call?.sessionId!=call.sessionId||!agentMembership(media,true))return@launch
-                                                            val packet=com.dominion.mobile.data.VoiceContinuity.context(repo.state.value,call.conversationId,expected,nonce)
-                                                            media.publishAgentData(requireNotNull(agentIdentity),packet.toString().toByteArray(Charsets.UTF_8))
+                                                            val query=obj.get("query")?.asString.orEmpty().take(300)
+                                                            val packet=repo.realtimeContext(call.conversationId,expected,nonce,query)
+                                                            publishAgentPacket(media, packet)
+                                                        }
+                                                    }
+                                                    "public_read_request" -> {
+                                                        val nonce=obj.get("id")?.asString.orEmpty()
+                                                        val tool=obj.get("tool")?.asString.orEmpty()
+                                                        val args=obj.getAsJsonObject("args")
+                                                        val origin=com.dominion.mobile.data.VoiceTaskOrigin(call.sessionId,
+                                                            obj.get("utterance_id")?.asString.orEmpty(),obj.get("source_text")?.asString.orEmpty())
+                                                        if(nonce.matches(Regex("[a-f0-9-]{36}"))&&origin.valid()&&args!=null&&
+                                                            tool in setOf("public.search","web.read"))scope.launch{
+                                                            val expected=agentRoomSession?:return@launch
+                                                            if(repo.state.value.call?.sessionId!=call.sessionId||!agentAuthorized(media))return@launch
+                                                            val packet=try{repo.readRealtimePublicWeb(call.conversationId,expected,nonce,tool,args,origin)}
+                                                            catch(e:CancellationException){throw e}
+                                                            catch(_:Exception){com.google.gson.JsonObject().apply{
+                                                                addProperty("type","public_read_result");addProperty("id",nonce)
+                                                                addProperty("status","failed");addProperty("tool",tool)
+                                                                addProperty("result","이번 공개 자료 조회를 진행하지 못했습니다.")
+                                                            }}
+                                                            if(repo.state.value.call?.sessionId==call.sessionId&&agentAuthorized(media))
+                                                                publishAgentPacket(media,packet)
                                                         }
                                                     }
                                                     "work_status_request" -> {
@@ -158,7 +210,7 @@ class CallForegroundService : Service() {
                                                             }
                                                             if(repo.state.value.call?.sessionId!=call.sessionId||!agentMembership(media,true))return@launch
                                                             val packet=com.dominion.mobile.data.VoiceContinuity.workStatus(repo.state.value,call.conversationId,expected,nonce,refreshed)
-                                                            media.publishAgentData(requireNotNull(agentIdentity),packet.toString().toByteArray(Charsets.UTF_8))
+                                                            publishAgentPacket(media, packet)
                                                         }
                                                     }
                                                     "transcript" -> {
@@ -174,16 +226,20 @@ class CallForegroundService : Service() {
                                                     "task" -> {
                                                         val request = obj.get("text")?.asString.orEmpty()
                                                         val nonce=obj.get("id")?.asString.orEmpty()
+                                                        val origin=obj.get("utterance_id")?.asString?.let { utterance ->
+                                                            com.dominion.mobile.data.VoiceTaskOrigin(call.sessionId,utterance,
+                                                                obj.get("source_text")?.asString.orEmpty())
+                                                        }
                                                         if (request.length in 2..4000&&nonce.matches(Regex("[a-f0-9-]{36}"))) scope.launch {
                                                             val expected=agentRoomSession?:return@launch
                                                             if(repo.state.value.call?.sessionId!=call.sessionId||!agentMembership(media,true))return@launch
-                                                            val accepted=try{repo.enqueueRealtimeVoiceTask(call.conversationId,expected,nonce,request)}
+                                                            val accepted=try{repo.enqueueRealtimeVoiceTask(call.conversationId,expected,nonce,request,origin)}
                                                                 catch(e:CancellationException){throw e}catch(_:Exception){false}
                                                             val ack=com.google.gson.JsonObject().apply{
                                                                 addProperty("type","task_ack");addProperty("id",nonce);addProperty("accepted",accepted)
                                                             }
                                                             if(repo.state.value.call?.sessionId==call.sessionId&&agentMembership(media,true))
-                                                                media.publishAgentData(requireNotNull(agentIdentity),ack.toString().toByteArray(Charsets.UTF_8))
+                                                                publishAgentPacket(media, ack)
                                                         }
                                                     }
                                                     "call_instruction" -> {
@@ -197,7 +253,7 @@ class CallForegroundService : Service() {
                                                                 addProperty("type","call_instruction_ack");addProperty("id",nonce);addProperty("accepted",accepted)
                                                             }
                                                             if(repo.state.value.call?.sessionId==call.sessionId&&agentMembership(media,true))
-                                                                media.publishAgentData(requireNotNull(agentIdentity),ack.toString().toByteArray(Charsets.UTF_8))
+                                                                publishAgentPacket(media, ack)
                                                         }
                                                     }
                                                 }
@@ -217,46 +273,51 @@ class CallForegroundService : Service() {
                         }
                     }
                     withTimeout(35_000) { media.connect(credentials) }
-                    if (agentIdentity != null) {
-                        stage="비서 참가 대기"
-                        // No microphone or camera publication until the authorized agent joins.
-                        withTimeout(25_000L) {
-                            while (!agentMembership(media, requirePresent = true)) {
-                                check(agentMembership(media, requirePresent = false)) { "Unexpected media participant" }
-                                check(repo.state.value.call?.sessionId == call.sessionId)
-                                delay(100)
-                            }
-                        }
-                    }
-                    stage="마이크 연결"
-                    val initiallyMuted=repo.state.value.call?.muted==true
-                    check(media.setMicrophoneEnabled(!initiallyMuted)) { "Microphone publish failed" }
-                    ready = true
-                    stage="통화 유지"
-                    peerState(media)
-                    if (call.requestVideo) applyCamera(true)
-                    launch {
-                        while (isActive) {
-                            if (agentIdentity != null) {
-                                check(agentMembership(media, requirePresent = true)) { "Realtime agent left" }
-                                check(repo.state.value.conversation(call.conversationId)?.sessionId == agentRoomSession) {
-                                    "Native room changed"
-                                }
-                            }
-                            publishMedia(media)
-                            delay(250)
-                        }
-                    }
-                    var appliedMuted = initiallyMuted
-                    repo.state.collect { state ->
+                    var waitingSince = android.os.SystemClock.elapsedRealtime()
+                    var lastAuthorizationRequest = 0L
+                    var appliedMuted: Boolean? = null
+                    var videoApplied = false
+                    var connectedBefore = false
+                    while (isActive) {
+                        val state = repo.state.value
                         val current = state.call
                         if (current == null || current.sessionId != sessionId || current.phase == CallPhase.FAILED) {
                             stopSelf()
-                        } else if (current.phase in setOf(CallPhase.WAITING_PEER, CallPhase.PEER_PRESENT) &&
-                            current.muted != appliedMuted) {
-                            check(media.setMicrophoneEnabled(!current.muted)) { "Microphone update failed" }
-                            appliedMuted = current.muted
+                            break
                         }
+                        check(state.conversation(call.conversationId)?.sessionId == agentRoomSession) { "Native room changed" }
+                        check(agentMembership(media, false)) { "Unexpected media participant" }
+                        val now = android.os.SystemClock.elapsedRealtime()
+                        if (!agentAuthorized(media)) {
+                            stage = "비서 통화 인가"
+                            ready = false
+                            if (appliedMuted != true) { applyMicrophone(media, false); appliedMuted = true }
+                            phase(if (connectedBefore) CallPhase.RECONNECTING else CallPhase.CONNECTING)
+                            check(now - waitingSince < 25_000L) { "Voice authorization timed out" }
+                            // Recovery controls are allowed before admission; conversation data is not.
+                            if (!transportReconnecting && agentMembership(media, true) && now - lastAuthorizationRequest >= 1000L) {
+                                lastAuthorizationRequest = now
+                                val request = com.google.gson.JsonObject().apply { addProperty("type", "authorization_request") }
+                                media.publishAgentData(requireNotNull(agentIdentity),
+                                    requireNotNull(admission).envelope(request).toString().toByteArray(Charsets.UTF_8))
+                            }
+                        } else {
+                            waitingSince = now
+                            stage = "마이크 연결"
+                            if (!ready || current.muted != appliedMuted) {
+                                if (!applyMicrophone(media, !current.muted)) { delay(100); continue }
+                                appliedMuted = current.muted
+                            }
+                            val restoreOutput = !ready
+                            ready = true
+                            if (restoreOutput) speakerRequested?.let(::selectSpeaker)
+                            connectedBefore = true
+                            stage = "통화 유지"
+                            peerState(media)
+                            if (call.requestVideo && !videoApplied) { videoApplied = true; applyCamera(true) }
+                        }
+                        publishMedia(media)
+                        delay(250)
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -282,6 +343,7 @@ class CallForegroundService : Service() {
         PackageManager.PERMISSION_GRANTED
 
     private fun selectSpeaker(enable: Boolean) {
+        speakerRequested = enable
         val media = room ?: return
         mediaError = if (media.selectSpeaker(enable)) null else "선택한 오디오 출력 장치를 사용할 수 없습니다."
         publishMedia(media)
@@ -396,6 +458,25 @@ class CallForegroundService : Service() {
         return com.dominion.mobile.data.remote.RealtimeCallGrant.matchesParticipants(agent, media.peerIdentities, requirePresent)
     }
 
+    private fun agentAuthorized(media: CallMediaSession): Boolean = !transportReconnecting &&
+        agentMembership(media, true) && admission?.allows(media.localParticipantSid,
+            agentIdentity?.let(media::participantSid)) == true
+
+    private suspend fun applyMicrophone(media: CallMediaSession, enabled: Boolean): Boolean = microphoneGate.withLock {
+        val publish = enabled && agentAuthorized(media)
+        check(media.setMicrophoneEnabled(publish)) { "Microphone update failed" }
+        if (publish && !agentAuthorized(media)) {
+            check(media.setMicrophoneEnabled(false)) { "Microphone stop failed" }
+            false
+        } else !enabled || publish
+    }
+
+    private suspend fun publishAgentPacket(media: CallMediaSession, value: com.google.gson.JsonObject): Boolean {
+        if (!agentAuthorized(media) || repo.state.value.call?.sessionId != sessionId) return false
+        return media.publishAgentData(requireNotNull(agentIdentity),
+            requireNotNull(admission).envelope(value).toString().toByteArray(Charsets.UTF_8))
+    }
+
     private fun peerState(media: CallMediaSession) {
         if (agentIdentity != null && !agentMembership(media, requirePresent = true)) {
             fail("Realtime AI participant missing or unauthorized")
@@ -407,7 +488,8 @@ class CallForegroundService : Service() {
     private fun phase(value: CallPhase, error: String? = null) {
         repo.update { state ->
             val call = state.call
-            if (call == null || call.sessionId != sessionId || call.phase == CallPhase.FAILED) state
+            if (call == null || call.sessionId != sessionId || call.phase == CallPhase.FAILED ||
+                call.phase == value && call.error == error) state
             else state.copy(call = call.copy(phase = value, error = error,
                 startedAt = if (value == CallPhase.PEER_PRESENT && call.connectedAt == null)
                     System.currentTimeMillis() else call.startedAt,
@@ -446,6 +528,7 @@ class CallForegroundService : Service() {
 
     override fun onDestroy() {
         ready = false
+        admission?.invalidate()
         if(activeMedia===room){activeMedia=null;activeMediaId=null}
         scope.cancel()
         if (_mediaState.value.sessionId == sessionId) _mediaState.value = CallMediaState()
@@ -474,9 +557,11 @@ class CallForegroundService : Service() {
         private var activeMediaId:String?=null
         internal fun currentSnapshot(expected:String):CallMediaSnapshot? =
             if(activeMediaId==expected)activeMedia?.snapshot() else null
-        fun camera(context: Context, enabled: Boolean) {
+        fun camera(context: Context, enabled: Boolean, expectedSession:String?=mediaState.value.sessionId) {
+            if(expectedSession==null)return
             context.startService(Intent(context, CallForegroundService::class.java).apply {
                 action = ACTION_CAMERA
+                putExtra("sessionId",expectedSession)
                 putExtra("enable", enabled)
             })
         }
@@ -489,9 +574,11 @@ class CallForegroundService : Service() {
                 if (enabled) putExtra("projectionData", permissionData)
             })
         }
-        fun speaker(context: Context, enabled: Boolean) {
+        fun speaker(context: Context, enabled: Boolean, expectedSession:String?=mediaState.value.sessionId) {
+            if(expectedSession==null)return
             context.startService(Intent(context, CallForegroundService::class.java).apply {
                 action = ACTION_SPEAKER
+                putExtra("sessionId",expectedSession)
                 putExtra("enable", enabled)
             })
         }
@@ -500,6 +587,12 @@ class CallForegroundService : Service() {
         }
         fun stop(context: Context) {
             context.stopService(Intent(context, CallForegroundService::class.java))
+        }
+        fun end(context:Context,expectedSession:String){
+            if(mediaState.value.sessionId!=expectedSession)return
+            context.startService(Intent(context,CallForegroundService::class.java).apply{
+                action=ACTION_END;putExtra("sessionId",expectedSession)
+            })
         }
     }
 }

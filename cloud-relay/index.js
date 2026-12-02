@@ -1,8 +1,11 @@
 import {providerModels, callFreeProvider, orderProviders} from './free_provider_router.js';
 import {emailLoginReady, startEmailLogin, verifyEmailLogin, pollEmailLogin} from './email_auth.js';
 import {voiceRoute} from './voice.js';
+import {dictationRoute,dictationStream} from './dictation.js';
+import {serviceConnectionRoute} from './service_connections.js';
 import {messengerRoute} from './messenger.js';
-import {realtimeRoute} from './realtime.js';
+import {realtimeRoute,voiceCompletion} from './realtime.js';
+import {nativeUiRoute} from './native_ui_screens.js';
 import {workRoute,tickWork} from './work_sessions.js';
 import {browserSessionRoute} from './browser_session.js';
 import {phoneProxyRoute} from './phone_proxy.js';
@@ -372,6 +375,8 @@ export function workersAiText(answer) {
 // Mobile-native function protocol. Model output only proposes an action;
 // the authenticated device host still validates arguments and owns all effects.
 const MOBILE_FUNCTIONS = Object.freeze({
+  'account.connect': [['service'], 'Open user authorization for a service account; never authenticate on the user behalf'],
+  'service.read': [['service','query'], 'Read connected Gmail headers, calendar events or Drive metadata; empty query lists recent items'],
   'clock': [[], 'Current local date and time'],
   'battery.status': [[], 'Check phone battery'],
   'schedule.list': [[], 'Read saved schedule'],
@@ -402,6 +407,8 @@ const MOBILE_FUNCTIONS = Object.freeze({
   'apps.open': [['package'], 'Propose app launch; approval required']
 });
 const MOBILE_ENUMS={
+  'account.connect':{service:['gmail','google_calendar','google_drive']},
+  'service.read':{service:['gmail','google_calendar','google_drive']},
   'public.search':{source:['web','news']},
   'web.search':{source:['wiki-ko','wiki-en','github']},
   'korea.lookup':{source:['kakao-place','naver-news','coupang','danawa']},
@@ -489,7 +496,7 @@ export function normalizeFreeCompletion(data,model){
     object:'chat.completion',model,choices:[{index:0,message:{role:'assistant',content},
     finish_reason:data.choices[0].finish_reason||'stop'}],usage:data.usage};
 }
-async function freeProxy(request, env, user, firstTimeout=20000) {
+async function freeProxy(request, env, user, firstTimeout=20000, voiceTools=[]) {
   const body = await maxBody(request);
   const model = (await availableModels(env)).find(x => x.id === body.model);
   if (!model || model.backend !== 'free-provider') return err('Free model not available', 503);
@@ -535,7 +542,7 @@ async function freeProxy(request, env, user, firstTimeout=20000) {
     let result;
     try {
       const messages=nativeTools.length?(model.nativeTools?nativeFunctionHistory(body.messages,body.native_tools):externalToolMessages(body.messages,body.native_tools)):body.messages;
-      result=await callFreeProvider(env,model,{...body,messages,tools:model.nativeTools?nativeTools:undefined},{firstTimeout});
+      result=await callFreeProvider(env,model,{...body,messages,tools:model.nativeTools?(voiceTools.length?voiceTools:nativeTools):undefined},{firstTimeout});
       if(result.ok&&model.nativeTools&&nativeTools.length&&!result.stream){
         const proposal=nativeFunctionReply(result.data,body.native_tools);
         if(proposal)result.data={...result.data,choices:[{...result.data.choices[0],message:{role:'assistant',content:proposal},finish_reason:'stop'}]};
@@ -557,7 +564,10 @@ async function freeProxy(request, env, user, firstTimeout=20000) {
       return new Response('data: '+JSON.stringify(chunk({role:'assistant',content:data.choices[0].message.content}))+'\n\ndata: '+JSON.stringify(chunk({},data.choices[0].finish_reason||'stop'))+'\n\ndata: [DONE]\n\n',
         {headers:{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store',...h}});
     }
-    try{return json(normalizeFreeCompletion(data,model.id),200,h)}
+    try{
+      if(voiceTools.length&&Array.isArray(data?.choices?.[0]?.message?.tool_calls))return json(data,200,h);
+      return json(normalizeFreeCompletion(data,model.id),200,h)
+    }
     catch(e){markModelResult(model.id,false);await refundQuota();return err('Invalid free provider response',502)}
   }
   await refundQuota();
@@ -670,12 +680,12 @@ async function conversationKey(user,body){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed));
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export async function routeCompletion(request, env, user) {
+export async function routeCompletion(request, env, user, voiceTools=[]) {
   const raw = await request.clone().text();
   let body;
   try { body = JSON.parse(raw); } catch { return err('Invalid JSON'); }
   const available = await availableModels(env);
-  if (available.some(x => x.id === body.model)) return freeProxy(request, env, user);
+  if (available.some(x => x.id === body.model)) return freeProxy(request, env, user,20000,voiceTools);
   if (body.model === 'dominion/free-auto') {
     const key=await conversationKey(user,body);
     const previous=key?stickyRoutes.get(key):null;
@@ -683,14 +693,15 @@ export async function routeCompletion(request, env, user) {
     // Preserve decreasing parameter order even when several models share a
     // provider's quota pool. Shared quota/cooldown is checked atomically for
     // every attempt, so a failed large model cannot mask a working small one.
-    const candidates=ranked.filter(x=>x.backend==='free-provider'&&modelAvailable(x.id)).slice(0,8);
+    const candidates=ranked.filter(x=>x.backend==='free-provider'&&modelAvailable(x.id)&&
+      (!voiceTools.length||x.nativeTools===true)).slice(0,8);
     const deadline=Date.now()+45000;
     if (!candidates.length) return err('No healthy free models available', 503);
     let lastUnavailable = null;
     for (const candidate of candidates) {
       if(Date.now()>=deadline)break;
       const attempted = new Request(request, { body: JSON.stringify({ ...body, model: candidate.id }) });
-      const response = await freeProxy(attempted, env, user,Math.max(1,Math.min(body.stream===true?12000:20000,deadline-Date.now())));
+      const response = await freeProxy(attempted, env, user,Math.max(1,Math.min(body.stream===true?12000:20000,deadline-Date.now())),voiceTools);
       if(response.ok){
         if(key&&candidate.backend==='free-provider'){
           stickyRoutes.set(key,{id:candidate.id,until:Date.now()+15*60*1000});
@@ -768,10 +779,15 @@ export default {
     try {
       let response;
       // App sessions may never enter owner, billing or identity endpoints.
-      const appAllowed=['/v1/auth/mobile/google','/v1/me','/v1/models','/v1/billing','/v1/chat/completions','/v1/auth/mobile/status','/v1/auth/mobile/renew','/v1/auth/mobile/logout','/v1/voice/capabilities','/v1/voice/transcriptions','/v1/voice/speech','/v1/push/config','/v1/push/register'];
-      if(isAppRequest(request)&&!appAllowed.includes(path)&&!path.startsWith('/v1/agent/jobs')&&!path.startsWith('/v1/messenger/')&&!path.startsWith('/v1/realtime/')&&!path.startsWith('/v1/work')&&!path.startsWith('/v1/browser/')&&!path.startsWith('/v1/phone/'))return json({error:'Owner login required'},403,headers);
-      if(path.startsWith('/v1/agent/jobs')){const user=await account(request,env);response=await jobRoute(request,env,user,ctx,(messages,u)=>inferCloudJob(env,messages,u));}
+      const appAllowed=['/v1/auth/mobile/google','/v1/me','/v1/models','/v1/billing','/v1/chat/completions','/v1/auth/mobile/status','/v1/auth/mobile/renew','/v1/auth/mobile/logout','/v1/voice/capabilities','/v1/voice/transcriptions','/v1/voice/speech','/v1/voice/presets','/v1/voice/preview','/v1/push/config','/v1/push/register'];
+      if(isAppRequest(request)&&!appAllowed.includes(path)&&!path.startsWith('/v1/agent/jobs')&&!path.startsWith('/v1/messenger/')&&!path.startsWith('/v1/realtime/')&&!path.startsWith('/v1/work')&&!path.startsWith('/v1/browser/')&&!path.startsWith('/v1/phone/')&&!path.startsWith('/v1/ui/screens/')&&!path.startsWith('/v1/voice/dictation/')&&path!=='/v1/connections'&&!path.startsWith('/v1/connections/'))return json({error:'Owner login required'},403,headers);
+      if(path.startsWith('/v1/voice/dictation/stream/'))response=await dictationStream(request,env,path,ctx);
+      else if(path.startsWith('/v1/voice/dictation/'))response=await dictationRoute(request,env,await account(request,env),path);
+      else if(path==='/v1/connections'||path.startsWith('/v1/connections/'))response=await serviceConnectionRoute(request,env,await account(request,env),path,verifyGoogle);
+      else if(path.startsWith('/v1/ui/screens/'))response=await nativeUiRoute(request,await account(request,env));
+      else if(path.startsWith('/v1/agent/jobs')){const user=await account(request,env);response=await jobRoute(request,env,user,ctx,(messages,u)=>inferCloudJob(env,messages,u));}
        else if(path.startsWith('/v1/messenger/')){const user=await account(request,env);response=await messengerRoute(request,env,user);}
+       else if(path==='/v1/realtime/chat/completions'&&request.method==='POST')response=await voiceCompletion(request,env,routeCompletion);
        else if(path.startsWith('/v1/realtime/')){const user=await account(request,env);response=await realtimeRoute(request,env,user);}
        else if(path.startsWith('/v1/work')){const user=await account(request,env);response=await workRoute(request,env,user,ctx,(u,m)=>inferCloudJob(env,m,u));}
        else if(path.startsWith('/v1/browser/')){const user=await account(request,env);response=await browserSessionRoute(request,env,user);}

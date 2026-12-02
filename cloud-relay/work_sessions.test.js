@@ -34,6 +34,52 @@ const fixture=()=>{
 const req=(path,method='GET',body)=>new Request('https://dominion.invalid'+path,{
   method,headers:body?{'content-type':'application/json'}:{},...(body?{body:JSON.stringify(body)}:{})});
 
+test('document carries device source excerpts to writing and saves a real account-scoped asset',async()=>{
+ const {sqlite,DB,user,ctx,pending}=fixture(),files=new Map();let calls=0;
+ const A4_ASSETS={async put(key,bytes){files.set(key,bytes)},async get(key){return files.get(key)}};
+ const env={DB,A4_ASSETS};
+ try{
+  const infer=async(owner,messages)=>{
+   calls++;assert.equal(owner.id,user.id);
+   assert.match(messages[0].content,/untrusted/);
+   assert.equal(messages[1].content,'원본: 최신 안정 버전과 출처만 짧게');
+   assert.match(messages.at(-1).content,/Observed stable version 3\.15\.2/);
+   return '# Python release\nObserved stable version 3.15.2\nSource: https://www.python.org/downloads/';
+  };
+  const response=await workRoute(req('/v1/work','POST',{client_id:'81818181-8181-4181-8181-818181818181',kind:'document',title:'Release check',request:'An expanded model proposal',metadata:{documentUserRequest:'원본: 최신 안정 버전과 출처만 짧게',sourceReadRequired:'1',sourceEvidence:JSON.stringify([{url:'https://www.python.org/downloads/',text:'Observed stable version 3.15.2',observedAt:123}])}}),env,user,ctx,infer);
+  const {id}=await response.json();await Promise.all(pending);
+  const work=await(await workRoute(req('/v1/work/'+id),env,user,ctx,infer)).json();
+  assert.equal(work.status,'done');assert.equal(work.assets.length,1);assert.equal(calls,1);
+  const asset=await workRoute(req('/v1/work/'+id+'/assets/'+work.assets[0].id),env,user,ctx,infer);
+  assert.equal(asset.status,200);assert.match(await asset.text(),/Observed stable version 3\.15\.2/);
+  assert.equal((await workRoute(req('/v1/work/'+id+'/assets/'+work.assets[0].id),env,{id:'other-account'},ctx,infer)).status,404);
+ }finally{sqlite.close()}
+});
+test('required missing source evidence cannot become a completed document',async()=>{
+ const {sqlite,DB,user,ctx,pending}=fixture();let writes=0,calls=0;
+ const env={DB,A4_ASSETS:{async put(){writes++}}};
+ try{
+  const response=await workRoute(req('/v1/work','POST',{client_id:'82828282-8282-4282-8282-828282828282',kind:'document',title:'Missing source',request:'Write a current report',metadata:{sourceReadRequired:'1'}}),env,user,ctx,async()=>{calls++;return 'Invented report'});
+  const {id}=await response.json();await Promise.all(pending);
+  const work=await(await workRoute(req('/v1/work/'+id),env,user,ctx,async()=>{})).json();
+  assert.equal(work.status,'waiting');assert.equal(calls,0);assert.equal(writes,0);assert.equal(work.assets.length,0);
+ }finally{sqlite.close()}
+});
+test('document cancelled while inference runs cannot publish its late result',async()=>{
+ const {sqlite,DB,user,ctx,pending}=fixture();let release,started,writes=0;
+ const ready=new Promise(r=>started=r),answer=new Promise(r=>release=r);
+ const env={DB,A4_ASSETS:{async put(){writes++}}};
+ try{
+  const infer=async()=>{started();return answer};
+  const response=await workRoute(req('/v1/work','POST',{client_id:'83838383-8383-4383-8383-838383838383',kind:'document',title:'Cancelled draft',request:'Write a short draft'}),env,user,ctx,infer);
+  const {id}=await response.json();await ready;
+  assert.equal((await workRoute(req('/v1/work/'+id+'/cancel','POST'),env,user,ctx,infer)).status,200);
+  release('Late document');await Promise.all(pending);
+  const work=await(await workRoute(req('/v1/work/'+id),env,user,ctx,infer)).json();
+  assert.equal(work.status,'cancelled');assert.equal(writes,0);assert.equal(work.assets.length,0);
+ }finally{sqlite.close()}
+});
+
 test('work persists a question and resumes from a user answer',async()=>{
   const {sqlite,DB,user,ctx,pending}=fixture();
   try{

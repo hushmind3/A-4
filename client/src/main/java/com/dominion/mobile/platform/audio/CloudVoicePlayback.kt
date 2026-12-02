@@ -25,7 +25,8 @@ import kotlin.coroutines.resumeWithException
 object CloudVoicePlayback {
     suspend fun play(context:Context,mp3:ByteArray,communication:Boolean=false){
         require(mp3.size in 64..3000000)
-        val temporary=File.createTempFile("dominion-cloud-voice-", ".mp3",context.cacheDir)
+        val suffix=if(mp3.size>=12&&String(mp3,0,4,Charsets.US_ASCII)=="RIFF")".wav" else ".mp3"
+        val temporary=File.createTempFile("dominion-cloud-voice-", suffix,context.cacheDir)
         try{
             withContext(Dispatchers.IO){temporary.writeBytes(mp3)}
             withContext(Dispatchers.Main.immediate){
@@ -79,16 +80,16 @@ object CloudVoicePlayback {
      * interrupted playback. If AEC is unavailable the reply finishes normally
      * and the caller keeps the manual interruption control.
      */
-    suspend fun playListening(context: Context, mp3: ByteArray): ByteArray? = coroutineScope {
+    suspend fun playListening(context: Context, mp3: ByteArray, microphoneStop:AtomicBoolean=AtomicBoolean(false)): ByteArray? = coroutineScope {
         require(mp3.size in 64..3000000)
         if (!AcousticEchoCanceler.isAvailable()) {
-            play(context, mp3, communication = false)
+            play(context, mp3, communication = true)
             return@coroutineScope null
         }
         val manager = context.getSystemService(AudioManager::class.java)
         val previousMode = manager.mode
         val heard = AtomicBoolean(false)
-        val stopCapture = AtomicBoolean(false)
+        val stopCapture = microphoneStop
         var capture: kotlinx.coroutines.Deferred<ByteArray?>? = null
         var playback: kotlinx.coroutines.Job? = null
         try {
@@ -104,8 +105,8 @@ object CloudVoicePlayback {
                 }
             }
             playback = launch { play(context, mp3, communication = true) }
-            while (playback.isActive && !heard.get()) delay(40)
-            if (heard.get()) {
+            while (playback.isActive && !heard.get() && !stopCapture.get()) delay(40)
+            if (heard.get() && !stopCapture.get()) {
                 playback.cancelAndJoin()
                 capture.await()
             } else {

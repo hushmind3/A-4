@@ -62,6 +62,12 @@ class AppViewModel(
     val quickEntry = _quickEntry.asStateFlow()
     fun requestQuickEntry(voice: Boolean) { _quickEntry.value = voice }
     fun consumeQuickEntry() { _quickEntry.value = null }
+    private val _serviceConnection=MutableStateFlow<String?>(null)
+    val serviceConnection=_serviceConnection.asStateFlow()
+    fun requestServiceConnection(service:String){
+        if(service in com.dominion.mobile.data.remote.ServiceAuthorizationRequest.GOOGLE_SERVICES)_serviceConnection.value=service
+    }
+    fun consumeServiceConnection(){_serviceConnection.value=null}
 
     private val _notificationRoom = MutableStateFlow<String?>(null)
     val notificationRoom = _notificationRoom.asStateFlow()
@@ -106,6 +112,7 @@ class AppViewModel(
     }
 
     suspend fun saveCharacterPhoto(id: String, photo: String?) = repo.saveCharacterPhoto(id, photo)
+    suspend fun refreshServiceConnections()=repo.refreshServiceConnections()
 
     fun updateCharacter(
         characterId: String,
@@ -113,13 +120,15 @@ class AppViewModel(
         color: Long? = null,
         shape: CharacterShape? = null,
         voice: VoiceTone? = null,
-        bio: String? = null
+        bio: String? = null,
+        voicePreset:String?=null
     ) {
         mutate { s ->
             val previous = s.characterPreferences.orEmpty()[characterId] ?: CharacterPreference()
             val preference = previous.copy(
                 name = name ?: previous.name, color = color ?: previous.color,
-                shape = shape ?: previous.shape, voice = voice ?: previous.voice, bio = bio ?: previous.bio
+                shape = shape ?: previous.shape, voice = voice ?: previous.voice, bio = bio ?: previous.bio,
+                voicePreset=voicePreset?.also{require(it.matches(Regex("[a-z][a-z0-9-]{0,63}")))}?:previous.voicePreset
             )
             s.copy(characters = s.characters.map { if (it.id == characterId) preference.applyTo(it) else it },
                 characterPreferences = s.characterPreferences.orEmpty() + (characterId to preference))
@@ -142,7 +151,7 @@ class AppViewModel(
 
     fun sendMessage(conversationId: String, text: String, card: MessageCard? = null,
         attachmentIds: List<String> = emptyList(), attachments: List<MessageAttachment> = emptyList(),
-        preserveDraft: Boolean = false): String? {
+        preserveDraft: Boolean = false, voiceTurn:Boolean=false): String? {
         val trimmed = text.trim()
         if (trimmed.isEmpty() && card == null) return null
         if(conversationId.startsWith("work:")&&repo.localExecution){
@@ -170,7 +179,7 @@ class AppViewModel(
                 CardKind.LINK -> MessageKind.LINK
                 CardKind.SCHEDULE -> MessageKind.SCHEDULE
                 CardKind.IMAGE -> MessageKind.IMAGE
-                else -> MessageKind.TEXT
+                else -> if(voiceTurn)MessageKind.VOICE else MessageKind.TEXT
             },
             createdAt = now,
             card = card,
@@ -486,6 +495,21 @@ class AppViewModel(
 
     // -------------------------------------------------------------------- calls
 
+    fun beginVoice(roomId:String):Boolean {
+        val snapshot=state.value
+        val requested=snapshot.conversation(roomId)?:return false
+        val room=if(requested.kind==ConversationKind.TASK)snapshot.conversationFor(requested.characterId)?:return false else requested
+        snapshot.call?.let { call ->
+            if (call.conversationId != room.id) return false
+            minimizeCall(false)
+            requestOpenCall()
+            return true
+        }
+        if (!startCall(room.id, video = false)) return false
+        requestOpenCall()
+        return true
+    }
+
     fun startCall(conversationId: String, video: Boolean, realtimeAgent: Boolean = true): Boolean {
         val snapshot = repo.state.value
         val conversation = snapshot.conversation(conversationId) ?: return false
@@ -515,9 +539,9 @@ class AppViewModel(
         return sendMessage(call.conversationId, text.take(32000))
     }
 
-    fun toggleCallMute() = mutate { s ->
-        s.call?.takeIf { it.phase == com.dominion.mobile.data.model.CallPhase.WAITING_PEER ||
-            it.phase == com.dominion.mobile.data.model.CallPhase.PEER_PRESENT }
+    fun toggleCallMute(expectedSession:String?=state.value.call?.sessionId) = mutate { s ->
+        s.call?.takeIf { it.sessionId==expectedSession&&(it.phase == com.dominion.mobile.data.model.CallPhase.WAITING_PEER ||
+            it.phase == com.dominion.mobile.data.model.CallPhase.PEER_PRESENT) }
             ?.let { s.copy(call = it.copy(muted = !it.muted)) } ?: s
     }
 
@@ -527,10 +551,12 @@ class AppViewModel(
         } ?: s
     }
 
-    fun endCall() = mutate { com.dominion.mobile.data.CallHistory.finish(it) }
+    fun endCall(expectedSession:String?=state.value.call?.sessionId) = mutate {
+        if(it.call?.sessionId==expectedSession)com.dominion.mobile.data.CallHistory.finish(it)else it
+    }
 
-    fun minimizeCall(minimized: Boolean) = mutate { s ->
-        s.call?.let { s.copy(call = it.copy(minimized = minimized)) } ?: s
+    fun minimizeCall(minimized: Boolean,expectedSession:String?=state.value.call?.sessionId) = mutate { s ->
+        s.call?.takeIf{it.sessionId==expectedSession}?.let { s.copy(call = it.copy(minimized = minimized)) } ?: s
     }
 
     // ---------------------------------------------------------------- tasks etc.
@@ -945,6 +971,12 @@ class AppViewModel(
     // ----------------------------------------------------------------- settings
 
     fun setTheme(theme: ThemeMode) = mutate { it.copy(settings = it.settings.copy(theme = theme)) }
+    fun setAutonomyLevel(level:com.dominion.mobile.data.model.AutonomyLevel) =
+        mutate { it.copy(settings = it.settings.copy(autonomyLevel = level.code)) }
+    suspend fun loadNativeScreen(route:String,actions:Set<String>,systemKinds:Set<String>,refresh:Boolean=false) =
+        repo.loadNativeScreen(route,actions,systemKinds,refresh)
+    suspend fun applyNativeAutonomyLevel(level:com.dominion.mobile.data.model.AutonomyLevel) =
+        repo.applyAutonomyLevel(level)
     fun setLanguage(lang: Lang) = mutate { it.copy(settings = it.settings.copy(lang = lang)) }
     fun setNotifications(on: Boolean) = mutate { it.copy(settings = it.settings.copy(notifications = on)) }
     fun setMessagePreview(on: Boolean) = mutate { it.copy(settings = it.settings.copy(messagePreview = on)) }

@@ -35,6 +35,8 @@ class NoSpeechDetected : Exception("No sustained speech detected")
 
 object EngineVoiceAudio {
     private val microphoneLease=AtomicBoolean(false)
+    internal fun acquireMicrophone():Boolean=microphoneLease.compareAndSet(false,true)
+    internal fun releaseMicrophone(){microphoneLease.set(false)}
     @SuppressLint("MissingPermission")
     suspend fun record(context: Context, stop: AtomicBoolean,
         autoEndpoint: Boolean = false, duringPlayback: Boolean = false,

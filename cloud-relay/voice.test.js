@@ -42,3 +42,38 @@ test('invalid voice request never charges inference quota',async()=>{
    body:JSON.stringify({text:'안녕하세요',language:'ko'})}),env,signed,'/v1/voice/speech');
  assert.equal(speech.status,503);
 });
+
+const gatewayVoice={GROQ_VOICE_FREE_ENABLED:'1',GROQ_FREE_ENABLED:'1',A4_GATEWAY_ONLY:'1',A4_GATEWAY_TOKEN:'test-only',A4_GATEWAY_ACCOUNT_ID:'a'.repeat(32),A4_GATEWAY_ID:'dominion'};
+test('speech is enabled only for explicitly configured free Gateway BYOK',()=>{
+ assert.equal(voiceInternals.voiceCap(gatewayVoice).stt,true);
+ for(const flag of ['GROQ_VOICE_FREE_ENABLED','GROQ_FREE_ENABLED','A4_GATEWAY_ONLY','A4_GATEWAY_TOKEN'])
+  assert.equal(voiceInternals.voiceCap({...gatewayVoice,[flag]:''}).stt,false);
+});
+test('speech uses authenticated no-wholesale Gateway only; audio is not stored',async()=>{
+ const original=global.fetch;let requests=0,reserves=0;
+ const DB={prepare:()=>({bind:()=>({first:async()=>{reserves++;return {used:1}},run:async()=>({success:true})})})};
+ global.fetch=async(url,options)=>{
+  requests++;
+  assert.equal(url,'https://gateway.ai.cloudflare.com/v1/'+ 'a'.repeat(32)+'/dominion/groq/audio/transcriptions');
+  assert.equal(options.headers['cf-aig-no-wholesale'],'true');
+  assert.equal(options.headers['cf-aig-collect-log'],'false');
+  assert.equal(options.headers['cf-aig-byok-alias'],'default');
+  assert.equal(options.headers.authorization,undefined);assert.equal(options.redirect,'manual');
+  assert.equal(options.body.get('model'),'whisper-large-v3-turbo');
+  assert.equal(options.body.get('language'),'ko');
+  return Response.json({text:'안녕하세요'});
+ };
+ try{
+  const response=await voiceRoute(new Request('https://app/v1/voice/transcriptions',{method:'POST',headers:{'content-type':'audio/wav','x-dominion-language':'ko'},body:wav()}),{...gatewayVoice,DB},signed,'/v1/voice/transcriptions');
+  assert.equal(response.status,200);assert.equal((await response.json()).text,'안녕하세요');assert.equal(requests,1);assert.equal(reserves,5);
+ }finally{global.fetch=original}
+});
+test('speech quota rejects before fetching and never falls back to paid speech',async()=>{
+ const original=global.fetch;let requests=0;
+ global.fetch=async()=>{requests++;throw Error('must not fetch')};
+ try{
+  const DB={prepare:()=>({bind:()=>({first:async()=>null})})};
+  const response=await voiceRoute(new Request('https://app/v1/voice/transcriptions',{method:'POST',headers:{'content-type':'audio/wav'},body:wav()}),{...gatewayVoice,DB},signed,'/v1/voice/transcriptions');
+  assert.equal(response.status,429);assert.equal(requests,0);
+ }finally{global.fetch=original}
+});

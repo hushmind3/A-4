@@ -136,6 +136,16 @@ class PhoneInquiryValidationTest {
 }
 
 class MobileTurnPolicyTest {
+ @Test fun searchAbilityQuestionsNeverForceARealSearch(){
+  for(text in listOf("인터넷 검색할 수 있어?","인터넷검색할수있냐","너 인터넷 검색할 줄 알아?","웹 검색도 가능해?","검색 돼?","Can you search the internet?")){
+   assertTrue(text,MobileSearchIntent.capabilityQuestion(text))
+   assertFalse(text,MobileCore.explicitSearch(text))
+   assertNull(text,MobileSearchIntent.initial(text))
+  }
+  assertFalse(MobileSearchIntent.capabilityQuestion("서울 날씨 인터넷 검색해 줘"))
+  assertFalse(MobileSearchIntent.capabilityQuestion("검색할 수 있는 도서관 찾아줘"))
+  assertTrue(MobileCore.explicitSearch("서울 날씨 인터넷 검색해 줘"))
+ }
  @Test fun explicitPublicSearchPlansWithoutModel(){
   val call=requireNotNull(MobileSearchIntent.initial("삼성전자 뉴스 실시간 검색해줘"))
   assertEquals("public.search",call.first)
@@ -182,6 +192,21 @@ class KaiInlineToolParserTest {
 }
 
 class MobileAgentExecutionRegressionTest {
+ @Test fun documentSourcesComeOnlyFromSuccessfulReadsInThisExactTurn(){
+  val request="Read https://www.python.org/downloads/ and create a document."
+  val urls=MobileCore.documentReadUrls(request)
+  assertEquals(listOf("https://www.python.org/downloads/"),urls)
+  assertTrue(MobileCore.documentReadUrls("Write a tutorial containing https://example.org/").isEmpty())
+  val args=JsonObject().apply{addProperty("url",urls.single())}
+  val good=MobileActionRecord("id","room","session","message","character","web.read",args,"digest","completed","Observed current version")
+  val others=listOf(good.copy(id="other-room",roomId="other"),good.copy(id="old",messageId="previous"),
+   good.copy(id="failed",status="failed"),good.copy(id="discovery",tool="browser.links"))
+  assertEquals("[]",MobileCore.documentEvidence(others,"room","session","message",urls))
+  val result=com.google.gson.JsonParser.parseString(MobileCore.documentEvidence(others+good,"room","session","message",urls)).asJsonArray
+  assertEquals(1,result.size())
+  assertEquals(urls.single(),result[0].asJsonObject["url"].asString)
+  assertEquals("Observed current version",result[0].asJsonObject["text"].asString)
+ }
  @Test fun narrowDeviceReadsAreIndependentOfProvider(){
   assertEquals("clock",MobileCore.directDeviceRead("지금 몇 시야?"))
   assertEquals("battery.status",MobileCore.directDeviceRead("배터리 잔량 알려줘"))

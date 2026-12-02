@@ -49,6 +49,7 @@ class GovernmentWebController(private val webView: WebView) {
         val raw = decoded(eval(SNAPSHOT_JS))
         require(raw.isNotBlank()) { "페이지 구조를 읽지 못했습니다" }
         val obj = gson.fromJson(raw, com.google.gson.JsonObject::class.java)
+        check(obj.get("privateAuthentication")?.asBoolean!=true){"로그인 화면은 비서가 읽지 않아요. 직접 로그인을 마친 뒤 진행해 주세요."}
         val elements = obj.getAsJsonArray("elements").map { item ->
             val row = item.asJsonObject
             GovernmentElement(
@@ -151,7 +152,13 @@ class GovernmentWebController(private val webView: WebView) {
 
     private companion object {
         const val SNAPSHOT_JS = """(function(){
-          window.__dominionRefs=window.__dominionRefs||{};
+          window.__dominionRefs={};
+          var privateFields=[].slice.call(document.querySelectorAll('input')).some(function(el){
+            var style=window.getComputedStyle(el);
+            return style.display!=='none'&&style.visibility!=='hidden'&&el.getClientRects().length&&
+              /password|one-time-code|otp|인증번호|비밀번호/i.test([el.type,el.autocomplete,el.name,el.id,el.placeholder].join(' '));
+          });
+          if(privateFields||/\/(login|signin|sign-in|authenticate)(\/|$)/i.test(location.pathname))return JSON.stringify({privateAuthentication:true});
           var nodes=[].slice.call(document.querySelectorAll('input,select,textarea,button,a[role="button"],[role="button"]')).slice(0,120);
           var out=[];
           for(var i=0;i<nodes.length;i++){
@@ -165,10 +172,10 @@ class GovernmentWebController(private val webView: WebView) {
             label=String(label).replace(/\s+/g,' ').trim().slice(0,160);
             out.push({ref:ref,label:label,
               kind:(el.tagName+(el.type?':'+el.type:'')).toLowerCase().slice(0,30),
-              value:el.value==null?null:String(el.value).slice(0,500),
+              value:/password|secret|token|credential|otp|인증|비밀번호/i.test([el.type,el.name,el.id,el.autocomplete].join(' '))?null:el.value==null?null:String(el.value).slice(0,500),
               required:!!(el.required||el.getAttribute('aria-required')==='true')});
           }
-          return JSON.stringify({url:location.href,title:document.title||'',
+          return JSON.stringify({url:location.origin+location.pathname,title:document.title||'',
             text:(document.body&&document.body.innerText||'').slice(0,12000),elements:out});
         })()"""
         const val TEXT_JS = """(function(){return document.body?document.body.innerText:''})()"""

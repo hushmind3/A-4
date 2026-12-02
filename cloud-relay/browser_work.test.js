@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {browserDecision,runBrowserPlan,approvedBrowserSites} from './browser_session.js';
+import {browserDecision,runBrowserPlan,approvedBrowserSites,redactBrowserSnapshot,browserAuthenticationChallenge} from './browser_session.js';
 
 const url='https://example.com/settings';
 const snap={url,title:'Settings',text:'Subscription: Cancelled',elements:[{ref:'e0',kind:'button:submit',label:'Cancel plan'}]};
@@ -123,4 +123,27 @@ test('failed checkpoint cannot dispatch a public prerequisite read',async()=>{
  const result=await runBrowserPlan({},'a',url,'업무',async()=>JSON.stringify({prerequisite:'gov',evidence:snap.text}),
   {...f.options,checkpoint:async()=>false,observe:async()=>{reads++;return 'unexpected'}});
  assert.equal(result.kind,'waiting');assert.equal(reads,0);
+});
+
+test('registered cookies and URL query are excluded from model input',async()=>{
+  const secret='private-session-123';
+  const redacted=redactBrowserSnapshot({...snap,text:'session '+secret,elements:[{ref:'e0',label:secret}]},'sid='+secret);
+  assert.ok(!JSON.stringify(redacted).includes(secret));
+  const f=fixture();let turns=0;
+  const open=f.options.open;
+  const options={...f.options,open:async(...args)=>({...await open(...args),cookieHeader:'sid='+secret})};
+  const result=await runBrowserPlan({},'a',url,'상태 확인',async(_user,messages)=>{
+    if(++turns===1)return JSON.stringify({question:'다시 로그인해 주세요'});
+    return final();
+  },options);
+  assert.equal(result.kind,'done');assert.equal(turns,3);
+  assert.equal(browserAuthenticationChallenge({...snap,elements:[{kind:'input:password',label:'비밀번호'}]}),true);
+});
+test('payment buttons require a Korean handoff and cannot be clicked by the model',async()=>{
+  const f=fixture();
+  const old=f.options.open;
+  const result=await runBrowserPlan({},'a',url,'결제 준비',async()=>JSON.stringify({actions:[{action:'click',ref:'e0'}]}),{
+    ...f.options,open:async(...args)=>{const session=await old(...args);session.page.evaluate=async()=>({...snap,elements:[{ref:'e0',kind:'button:submit',label:'결제하기'}]});return session;}
+  });
+  assert.equal(result.kind,'question');assert.match(result.text,/결제 확인/);assert.equal(f.counts().actions,0);
 });

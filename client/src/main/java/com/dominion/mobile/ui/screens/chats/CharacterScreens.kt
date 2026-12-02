@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.dominion.mobile.data.model.AppState
 import com.dominion.mobile.data.model.CharacterShape
 import com.dominion.mobile.data.model.VoiceTone
+import com.dominion.mobile.data.model.Lang
 import com.dominion.mobile.ui.AppViewModel
 import com.dominion.mobile.ui.LocalLang
 import com.dominion.mobile.ui.components.Glyph
@@ -155,8 +157,8 @@ fun CharacterScreen(
                             .background(p.card)
                             .clickable {
                                 val conv = vm.directConversationFor(character.id)
-                                if (conv != null && vm.startCall(conv, false)) onStartCall()
-                                else context.toast(tr(lang, "음성 통화는 연결된 서버에서 사용할 수 있어요", "Voice calls require a connected server"))
+                                if (conv != null && vm.beginVoice(conv)) onOpenChat(conv)
+                                else context.toast(tr(lang, "진행 중인 통화를 확인해 주세요", "Check the current call"))
                             }
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                     ) {
@@ -348,6 +350,16 @@ fun CustomizeScreen(
     var bio by remember(character.id) { mutableStateOf(character.bio) }
     val context = LocalContext.current
     val previewVoice = com.dominion.mobile.platform.audio.rememberVoicePreview(lang)
+    var voicePreset by remember(character.id){mutableStateOf(character.voicePreset)}
+    var voiceCatalog by remember(character.id){mutableStateOf<com.dominion.mobile.data.remote.VoicePresetCatalog?>(null)}
+    var voiceCatalogFailed by remember(character.id){mutableStateOf(false)}
+    var voiceReload by remember(character.id){mutableIntStateOf(0)}
+    androidx.compose.runtime.LaunchedEffect(context,voiceReload){
+        voiceCatalogFailed=false
+        try{voiceCatalog=(context.applicationContext as com.dominion.mobile.DominionApplication).container.cloudAccount.voicePresets()}
+        catch(cancelled:kotlinx.coroutines.CancellationException){throw cancelled}
+        catch(_:Exception){voiceCatalogFailed=true}
+    }
     var photo by remember(character.id) { mutableStateOf(character.avatarPhoto) }
     var photoBusy by remember { mutableStateOf(false) }
     val photoScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -436,7 +448,7 @@ fun CustomizeScreen(
                 }
             }
             Spacer(Modifier.height(20.dp))
-            Text(tr(lang, "목소리", "Voice"), style = MaterialTheme.typography.labelMedium, color = p.textTertiary)
+            Text(tr(lang, "말투", "Speaking style"), style = MaterialTheme.typography.labelMedium, color = p.textTertiary)
             Spacer(Modifier.height(8.dp))
             VoiceTone.entries.forEach { tone ->
                 Row(
@@ -451,9 +463,33 @@ fun CustomizeScreen(
                 ) {
                     GlyphIcon(Glyph.SPEAKER, p.blue, size = 17.dp)
                     Spacer(Modifier.width(9.dp))
-                    Text("${tone.label(lang)} ${tr(lang, "목소리", "voice")}", style = MaterialTheme.typography.bodyMedium, color = p.textPrimary, modifier = Modifier.weight(1f))
+                    Text(tone.label(lang), style = MaterialTheme.typography.bodyMedium, color = p.textPrimary, modifier = Modifier.weight(1f))
                     if (voice == tone) Text("✓", color = p.blue)
                 }
+            }
+            Spacer(Modifier.height(20.dp))
+            Text(tr(lang,"목소리","Voice"),style=MaterialTheme.typography.labelMedium,color=p.textTertiary)
+            Spacer(Modifier.height(8.dp))
+            voiceCatalog?.let{catalog->
+                val selected=voicePreset?:catalog.default_id
+                catalog.voices.forEach{preset->
+                    Row(Modifier.fillMaxWidth().padding(vertical=4.dp).clip(RoundedCornerShape(14.dp))
+                        .background(if(selected==preset.id)p.selected else p.cardSoft)
+                        .clickable{voicePreset=preset.id}.padding(13.dp),verticalAlignment=Alignment.CenterVertically){
+                        GlyphIcon(Glyph.SPEAKER,p.blue,size=17.dp)
+                        Spacer(Modifier.width(9.dp))
+                        Column(Modifier.weight(1f)){
+                            Text(if(lang==Lang.KO)preset.name else preset.name_en,color=p.textPrimary,style=MaterialTheme.typography.bodyMedium)
+                            if(lang==Lang.KO)Text(preset.description,color=p.textTertiary,style=MaterialTheme.typography.bodySmall)
+                        }
+                        if(selected==preset.id)Text("✓",color=p.blue)
+                    }
+                }
+            }
+            if(voiceCatalog==null){
+                Text(if(voiceCatalogFailed)tr(lang,"목소리를 불러오지 못했어요.","Could not load voices.") else
+                    tr(lang,"목소리를 불러오는 중…","Loading voices…"),color=p.textTertiary,style=MaterialTheme.typography.bodySmall)
+                if(voiceCatalogFailed)SecondaryButton(tr(lang,"다시 불러오기","Reload"),{voiceReload++})
             }
             Spacer(Modifier.height(24.dp))
             PrimaryButton(
@@ -463,7 +499,8 @@ fun CustomizeScreen(
                         photoBusy = true
                         photoScope.launch {
                             try {
-                                vm.updateCharacter(character.id, name = name.ifBlank { character.name }, color = color, shape = shape, voice = voice, bio = bio)
+                                vm.updateCharacter(character.id, name = name.ifBlank { character.name }, color = color, shape = shape, voice = voice, bio = bio,
+                                    voicePreset=voicePreset?:voiceCatalog?.default_id)
                                 vm.saveCharacterPhoto(character.id, photo)
                                 context.toast(tr(lang, "저장했어요", "Saved"))
                                 onBack()
@@ -476,8 +513,11 @@ fun CustomizeScreen(
             )
             Spacer(Modifier.height(14.dp))
             SecondaryButton(
-                text = tr(lang, "미리 듣기 (기기 음성)", "Preview voice (device)"),
-                onClick = { previewVoice(voice) { context.toast(tr(lang, "기기의 음성 합성 서비스를 확인하세요.", "Check the device speech service")) } }
+                text = tr(lang, "선택한 목소리 듣기", "Preview selected voice"),
+                onClick = {
+                    val preset=voicePreset?:voiceCatalog?.default_id
+                    if(preset==null)voiceReload++ else previewVoice(preset){context.toast(tr(lang,"목소리를 재생하지 못했어요.","Could not play this voice."))}
+                }
             )
             Spacer(Modifier.height(30.dp))
         }

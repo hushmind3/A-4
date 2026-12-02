@@ -116,6 +116,30 @@ fun DominionAppRoot(vm: AppViewModel) {
             return@DominionTheme
         }
         val nav = rememberNavController()
+        val nativeNavigation=remember(nav,vm){object:NativeUiNavigation {
+            override fun push(route:String,params:com.google.gson.JsonObject,replace:Boolean):Boolean {
+                val target=when(route){
+                    "settings/autonomy"->Routes.PERMISSIONS
+                    "connections"->Routes.CONNECTIONS
+                    "settings"->Routes.SETTINGS
+                    "memories"->Routes.MEMORIES
+                    "tasks"->Routes.TASKS
+                    "schedules"->Routes.SCHEDULES
+                    "conversation"->{
+                        val id=params.get("room")?.asString?:return false
+                        if(vm.state.value.conversation(id)==null)return false
+                        Routes.chat(id)
+                    }
+                    else->return false
+                }
+                nav.navigate(target){
+                    launchSingleTop=true
+                    if(replace)nav.currentDestination?.id?.let { popUpTo(it){inclusive=true} }
+                }
+                return true
+            }
+            override fun pop(toRoot:Boolean):Boolean=if(toRoot)nav.popBackStack(Routes.MAIN,false) else nav.popBackStack()
+        }}
         val activeEntry by nav.currentBackStackEntryAsState()
         val shareArrival by vm.shareArrival.collectAsStateWithLifecycle()
         LaunchedEffect(shareArrival) {
@@ -127,11 +151,18 @@ fun DominionAppRoot(vm: AppViewModel) {
         val openCallRequest by vm.openCallRequest.collectAsStateWithLifecycle()
         LaunchedEffect(openCallRequest, state.call) {
             if (openCallRequest) {
-                state.call?.let{nav.navigate(Routes.chat(it.conversationId)){launchSingleTop=true}}
+                state.call?.let{nav.navigate(Routes.CALL){launchSingleTop=true}}
                 vm.consumeOpenCall()
             }
         }
         val notificationRoom by vm.notificationRoom.collectAsStateWithLifecycle()
+        val serviceConnection by vm.serviceConnection.collectAsStateWithLifecycle()
+        LaunchedEffect(serviceConnection){
+            serviceConnection?.let{service->
+                state.connections.firstOrNull{it.provider==service}?.let{nav.navigate(Routes.connection(it.id)){launchSingleTop=true}}
+                vm.consumeServiceConnection()
+            }
+        }
         LaunchedEffect(notificationRoom, state.conversations) {
             val roomId = notificationRoom
             // Await server room sync after process restart, not fabricated navigation.
@@ -343,6 +374,10 @@ fun DominionAppRoot(vm: AppViewModel) {
                     onNavigate = { nav.navigate(it) }
                 )
             }
+            composable(Routes.PERMISSIONS) {
+                com.dominion.mobile.ui.screens.settings.AutonomySettingsScreen(state,vm,
+                    onBack={nav.popBackStack()},navigation=nativeNavigation)
+            }
             composable("cloud-google-sign-in") {
                 CloudAccountScreen(vm,onBack={nav.popBackStack()},autoGoogle=true)
             }
@@ -447,7 +482,7 @@ fun DominionAppRoot(vm: AppViewModel) {
         }?.let{call->
             com.dominion.mobile.ui.screens.main.MinimizedCallBar(state,
                 onOpen={nav.navigate(Routes.chat(call.conversationId)){launchSingleTop=true}},
-                onEnd={vm.endCall()},
+                onEnd={vm.endCall(call.sessionId)},
                 modifier=Modifier.align(androidx.compose.ui.Alignment.BottomCenter).padding(bottom=78.dp))
         }
         if (locked) {

@@ -171,7 +171,6 @@ fun ChatRoomScreen(
     }
     var draft by remember(conversationId, conversation.sessionId) { mutableStateOf(conversation.draft) }
     var showAttach by remember { mutableStateOf(false) }
-    var voiceConversation by remember(conversationId, conversation.sessionId) { mutableStateOf(false) }
     var showMenu by remember { mutableStateOf(false) }
     var workSheetRequest by remember(conversationId) { mutableStateOf(0) }
     var messageMenu by remember { mutableStateOf<Message?>(null) }
@@ -222,22 +221,10 @@ fun ChatRoomScreen(
         dictationStop.set(false);partialVoice="";processingVoice=true
         dictationJob=scope.launch{
             try{
-                val recognition=container.voiceModules.recognition
-                suspend fun hosted():String{
-                    check(container.hostedVoice.capabilities().stt){"음성 인식 연결을 확인해 주세요."}
-                    check(valid()&&!dictationStop.get())
-                    processingVoice=false;recording=true
-                    val wav=EngineVoiceAudio.record(context,dictationStop,maxSeconds=20)
-                    recording=false;processingVoice=true
-                    check(valid())
-                    return container.hostedVoice.transcribe(wav,language)
-                }
                 check(valid())
-                val spoken=if(recognition.available(context)){
-                    processingVoice=false;recording=true
-                    try{recognition.listenUntil(context,language,dictationStop){partialVoice=it}}
-                    catch(_:DeviceRecognitionUnavailable){if(dictationStop.get())throw NoSpeechDetected();hosted()}
-                }else hosted()
+                val spoken=container.dictationInput.listen(context,language,dictationStop,::valid,
+                    onCapturing={active->if(valid()){recording=active;processingVoice=!active}},
+                    onPartial={value->if(valid())partialVoice=value})
                 check(valid())
                 draft=listOf(draft,spoken.trim()).filter{it.isNotBlank()}.joinToString(" ")
                 vm.setDraft(conversationId,draft)
@@ -682,16 +669,12 @@ fun ChatRoomScreen(
             Spacer(Modifier.width(6.dp))
             GlyphButton(Glyph.PHONE,onClick={
                 if(state.call?.conversationId==conversationId)onStartCall(false)
-                else if(!vm.startCall(conversationId,false,realtimeAgent=true))
-                    context.toast(tr(lang,"음성 통화를 시작할 수 없습니다.","Unable to start voice call"))
-            },contentDescription=tr(lang,"전화","Call"),background=p.raised,size=42.dp)
+                else if(!voiceBusy&&vm.beginVoice(conversationId)){dismissComposer()}
+                else context.toast(tr(lang,"진행 중인 통화를 먼저 종료해 주세요.","End the current call first."))
+            },contentDescription=tr(lang,"전화","Call"),background=p.raised,size=48.dp)
         }
     }
 
-    if (voiceConversation) {
-        com.dominion.mobile.ui.components.MobileVoiceConversationDialog(
-            vm,conversationId,onDismiss={voiceConversation=false})
-    }
     if (showAttach) {
         AppBottomSheet(onDismiss = { showAttach = false }) {
             SheetTitle(tr(lang, "무엇을 보낼까요?", "What would you like to send?"))
@@ -741,9 +724,9 @@ fun ChatRoomScreen(
     if (showMenu) {
         AppBottomSheet(onDismiss = { showMenu = false }) {
             SheetTitle(conversation.title(state.characters), character.tagline)
-            SheetRow(tr(lang,"턴 방식 음성 대화","Turn-based voice"),Glyph.MIC){
+            SheetRow(tr(lang,"음성 대화","Voice conversation"),Glyph.MIC){
                 showMenu=false
-                if(state.call==null&&!voiceBusy)voiceConversation=true
+                if(!voiceBusy&&vm.beginVoice(conversationId))dismissComposer()
                 else context.toast(tr(lang,"다른 음성 연결을 종료하세요.","End the other voice session."))
             }
             SheetRow(tr(lang, "작업 기록", "Work history"), Glyph.TASK) { showMenu=false;workSheetRequest++ }

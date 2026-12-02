@@ -50,15 +50,45 @@ class RemoteBackedRepository(
     private val runtimeModules:MobileRuntimeModules=MobileRuntimeModules(),
     private val executionModules:MobileExecutionModules=MobileExecutionModules(),
     private val phoneTransports:PhoneTransportModules=PhoneTransportModules(),
-    private val harnessStrategy:MobileHarnessStrategyFactory=DefaultMobileHarnessStrategyFactory
+    private val harnessStrategy:MobileHarnessStrategyFactory=DefaultMobileHarnessStrategyFactory,
+    private val nativeUiModules:com.dominion.mobile.data.NativeUiModules=com.dominion.mobile.data.NativeUiModules()
 ) : DominionRepository {
 
     override val localExecution:Boolean get()=true
     private val workSessions by lazy { executionModules.bindWork(requireNotNull(mobileCloud)) }
     private val realtimeRooms by lazy { executionModules.bindRealtime(requireNotNull(mobileCloud)) }
+    private val nativeScreens by lazy { NativeScreenRepository(mobileCloud, store.nativeUiScreens, nativeUiModules,
+        bundled = { route -> mapOf("settings/autonomy" to "ui-autonomy.json","settings/service-account" to "ui-service-account.json")[route]?.let{file->
+            requireNotNull(mobileContext).assets.open(file).bufferedReader().use { it.readText() }
+        } }, source=nativeUiModules.source) }
+    private val autonomyGate = Mutex()
+    override suspend fun refreshServiceConnections():List<ServiceConnectionMetadata>{
+        val metadata=requireNotNull(mobileCloud).serviceConnections().services
+        update{current->current.copy(connections=current.connections.map{connection->
+            val actual=metadata.firstOrNull{it.service==connection.provider}
+            if(actual==null)connection else connection.copy(connected=actual.connected,
+                lastUsed=actual.updated_at?.let{java.time.Instant.ofEpochSecond(it).toString()},
+                scopes=if(actual.connected)listOf(when(actual.service){"gmail"->"메일 목록 읽기";"google_calendar"->"일정 읽기";else->"파일 목록 읽기"})else connection.scopes)
+        })}
+        store.saveStateNow(state.value)
+        return metadata
+    }
+    override suspend fun loadNativeScreen(route:String,actions:Set<String>,systemKinds:Set<String>,refresh:Boolean) =
+        nativeScreens.load(route,actions,systemKinds,refresh)
+    override suspend fun applyAutonomyLevel(level:com.dominion.mobile.data.model.AutonomyLevel) = autonomyGate.withLock {
+        val previous=state.value.settings.autonomyLevel
+        update { it.copy(settings=it.settings.copy(autonomyLevel=level.code)) }
+        try { kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { store.saveStateNow(state.value) } }
+        catch (cancelled:CancellationException) { throw cancelled }
+        catch (error:Exception) {
+            update { current -> if (current.settings.autonomyLevel==level.code)
+                current.copy(settings=current.settings.copy(autonomyLevel=previous)) else current }
+            throw error
+        }
+    }
     private val mobile by lazy { com.dominion.mobile.data.harness.MobileHarness(
         requireNotNull(mobileCloud),{state.value},::update,{store.saveStateNow(state.value)},onRemindersChanged,mobileContext,
-        {room,id->store.deviceAttachments.read(room,id)},runtimeModules,workSessions,phoneTransports,harnessStrategy) }
+        {room,id->store.deviceAttachments.read(room,id)},runtimeModules,workSessions,phoneTransports,harnessStrategy,{fastWatchCloudJobs()}) }
 
     override suspend fun refreshPhoneCall(roomId:String){
         if(!localExecution)return
@@ -176,34 +206,54 @@ class RemoteBackedRepository(
     // persisted request. This is local admission, not external-task completion.
     private val voiceDispatchScope=CoroutineScope(SupervisorJob()+Dispatchers.Main.immediate)
     private val voiceAdmission=Mutex()
-    override suspend fun enqueueRealtimeVoiceTask(roomId:String,session:String,nonce:String,text:String):Boolean =
+    override fun realtimeContext(roomId:String,session:String,nonce:String,query:String):com.google.gson.JsonObject{
+        val current=state.value
+        val character=current.conversation(roomId)?.characterId?:return com.dominion.mobile.data.VoiceContinuity.context(current,roomId,session,nonce)
+        val recalled=runtimeModules.recall(current.memories,character,query.take(300))
+        return com.dominion.mobile.data.VoiceContinuity.context(current,roomId,session,nonce,recalled)
+    }
+    override suspend fun readRealtimePublicWeb(roomId:String,session:String,nonce:String,tool:String,
+        args:com.google.gson.JsonObject,origin:com.dominion.mobile.data.VoiceTaskOrigin) =
+        mobile.readRealtimePublicWeb(roomId,session,nonce,tool,args,origin)
+    override suspend fun enqueueRealtimeVoiceTask(roomId:String,session:String,nonce:String,text:String,
+        origin:com.dominion.mobile.data.VoiceTaskOrigin?):Boolean =
         voiceAdmission.withLock {
             val clean=text.trim()
             if(!localExecution||clean.length !in 2..4000||!nonce.matches(Regex("[a-f0-9-]{36}")))return@withLock false
             val account=mobileCloud?.savedAccountId()?:return@withLock false
             val room=state.value.conversation(roomId)?:return@withLock false
             if(room.sessionId!=session)return@withLock false
-            val id="call-task:"+nonce
-            room.messages.firstOrNull{it.id==id}?.let{return@withLock it.text==clean && it.status!=com.dominion.mobile.data.model.MessageStatus.FAILED}
-            val message=Message(id,roomId,MessageSender.USER,clean,kind=MessageKind.TASK,
+            if(origin!=null && (!origin.valid() || state.value.call?.let {
+                it.sessionId==origin.callId&&it.conversationId==roomId
+            }!=true))return@withLock false
+            val id=origin?.messageId() ?: ("call-task:"+nonce)
+            val existing=room.messages.firstOrNull{it.id==id}
+            existing?.takeIf{it.jobStatus!=null||it.clientMessageId==id}?.let{return@withLock it.sender==MessageSender.USER&&
+                it.status!=com.dominion.mobile.data.model.MessageStatus.FAILED}
+            if(existing!=null&&existing.sender!=MessageSender.USER)return@withLock false
+            val message=(existing ?: Message(id,roomId,MessageSender.USER,origin?.text ?: clean,
+                kind=if(origin==null)MessageKind.TASK else MessageKind.VOICE)).copy(
                 status=com.dominion.mobile.data.model.MessageStatus.SENDING,clientMessageId=id,jobStatus="queued")
-            update{s->
-                check(s.conversation(roomId)?.sessionId==session)
-                s.copy(conversations=s.conversations.map{if(it.id==roomId)
-                    it.copy(messages=it.messages+message,updatedAt=message.createdAt)else it})
-            }
-            store.saveStateNow(state.value)
-            voiceDispatchScope.launch {
-                try{
-                    check(mobileCloud?.savedAccountId()==account && state.value.conversation(roomId)?.sessionId==session)
-                    mobile.deliver(roomId,message)
-                }catch(e:CancellationException){throw e}
-                catch(_:Exception){
-                    if(mobileCloud?.savedAccountId()==account)update{s->s.copy(conversations=s.conversations.map{roomNow->
-                        if(roomNow.id==roomId&&roomNow.sessionId==session)roomNow.copy(messages=roomNow.messages.map{
-                            if(it.id==id&&it.status==com.dominion.mobile.data.model.MessageStatus.SENDING)
-                                it.copy(status=com.dominion.mobile.data.model.MessageStatus.FAILED,jobStatus="failed")else it
-                        })else roomNow})}
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable){
+                update{s->
+                    check(s.conversation(roomId)?.sessionId==session)
+                    s.copy(conversations=s.conversations.map{if(it.id==roomId)
+                        it.copy(messages=if(existing==null)it.messages+message else it.messages.map{row->if(row.id==id)message else row},
+                            updatedAt=message.createdAt)else it})
+                }
+                store.saveStateNow(state.value)
+                voiceDispatchScope.launch {
+                    try{
+                        check(mobileCloud?.savedAccountId()==account && state.value.conversation(roomId)?.sessionId==session)
+                        mobile.deliver(roomId,message)
+                    }catch(e:CancellationException){throw e}
+                    catch(_:Exception){
+                        if(mobileCloud?.savedAccountId()==account)update{s->s.copy(conversations=s.conversations.map{roomNow->
+                            if(roomNow.id==roomId&&roomNow.sessionId==session)roomNow.copy(messages=roomNow.messages.map{
+                                if(it.id==id&&it.status==com.dominion.mobile.data.model.MessageStatus.SENDING)
+                                    it.copy(status=com.dominion.mobile.data.model.MessageStatus.FAILED,jobStatus="failed")else it
+                            })else roomNow})}
+                    }
                 }
             }
             true
@@ -1225,6 +1275,11 @@ class RemoteBackedRepository(
     override suspend fun decideApproval(roomId: String, approval: EngineApproval,
         allow: Boolean): ApprovalResult {
         val result=mobile.decide(roomId,approval,allow)
+        if(allow&&result.resolved&&approval.tool=="request.run"){
+            val action=state.value.mobileActions.orEmpty().single{it.id==approval.id&&it.status=="approved"}
+            val owner=state.value.conversation(roomId)!!.messages.single{it.id==action.messageId}
+            mobile.deliver(roomId,owner)
+        }
         if(allow&&result.resolved&&approval.tool in TaskDispatch.workTools){
             // Read the accepted work immediately; monitoring resumes on network failure.
             val id=TaskDispatch.delegatedId(requireNotNull(approval.id))

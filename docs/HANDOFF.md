@@ -1,45 +1,52 @@
 # A-4 현재 상태와 다음 작업
 
-> 2026-12-01 KST. 최신 상태만 기록. 과거 실패·실험은 WORKLOG, 요구는 PRODUCT-REQUIREMENTS, 계약은 ARCHITECTURE.
+> 2026-12-02 KST. 최신 진입점만 유지한다. 과거 실패/실험/검증은 WORKLOG, 요구는 PRODUCT-REQUIREMENTS, 계약은 ARCHITECTURE, 출처는 RESEARCH.
 
-## 현재 운영 상태
+## 사용자 확정과 작업 범위
 
-- 독립 Kotlin/Compose 앱. PC 페어링·원격 엔진·PC RPC/WebSocket API 없음. Cloudflare dominion-cloud는 사용자 승인으로 모바일 전용, 별도 dominion-website/도메인은 유지했다. 기존 DB·계정·대화·암호화 키·전화/LiveKit·FCM 보존. 미연결 DO 데이터는 410 export만 두고 binding/실행 경로 제거.
-- Google Android OAuth client를 실제 등록했고 native credential 반환/서버 승인 및 저장 계정의 메인 대화방 진입 확인. 승인 후 Room 전환은 IO, 로그인 gate callback 연결. release/Play 서명 등록은 별도 필요. 새로 로그아웃→로그인 전체 전환의 재검증은 남음.
-- 첫 화면 카카오→네이버→Google→Apple. 카카오·네이버·Apple은 사용자 확인상 개발자 앱 미등록이며 실인증 미완료. Apple 서버 검증 소스/서명 회귀 테스트를 실계정 성공과 혼동하지 않는다.
-- AI 경로: 앱 → 계정 인증된 Worker → dominion AI Gateway → Groq Free의 GPT-OSS 120B/20B만 운영 활성화. 공급자 키는 Gateway Secrets Store, Worker는 계정 한정 A4_GATEWAY_TOKEN만 보유. 소비자 키 입력/모델 선택 불필요. Workers AI 모델/유료/Unified Billing/direct fallback 금지.
-- Gateway 인증·byok_only 및 매 요청 no-wholesale 유지. native provider_slug=groq, alias=default의 실제 BYOK 등록/응답 200 확인. 기존 카탈로그 Groq는 groq-direct placeholder이므로 native groq와 구별한다. Kilo/BlockRun은 운영 플래그 0, 익명 Gateway 호출은 인증 필요 2044였음.
-- 실제 기존 Groq 계정 Free $0 확인, A-4 전용 키 발급. Inference APIs ZDR 활성화 확인, 기존 Batch/LoRA 설정 유지. 두 모델 각각 계정 화면 30 RPM/1,000 RPD/8,000 TPM/200,000 TPD. 전체 사용자 공유 한도이며 키 증식으로 늘어나지 않는다. 로컬 D1은 모델별 RPM/RPD/쿨다운 예약, token 한도는 공급자가 강제. 무료 플랜·허용 모델 변경 시 운영자 재검증 필요.
-- 최신 Worker 배포 cddb5af7-9c43-4dd9-b4b8-b0d4f996472c 100%. DB/KV/Browser/LiveKit/기존 secret 보존. 최신 Android debug APK도 Galaxy S25에 설치했다. 잘못된 Google 계정·모델·무료 한도 통합 토스트는 제거, 실제 새 AI 장애 안내 화면 확인.
+- **원본 기준 대체**: 같은 기능은 유지, 다른 활성 경로는 확인된 원본 구성으로 대체. 미확보 서버 내부는 자체 Cloudflare. 파일 수/72·65·145 수치/새 이름을 완료 기준으로 삼지 않는다. 비공개 서버 prompt/알고리즘 확보나 전체 대체 완료를 주장하지 않는다. 원본 기준 ai-1 branch18 `612016b75f6dcb963d05a5db2f86bf3b6723d5bc`.
+- 같은 비서·같은 영속 방에서 문자/음성/기억/업무를 연결. 실제 양방향 원격 audio, 마이크 음소거와 스피커 출력 분리, 목소리와 말투 분리. 기존 prompt/실행 경로 재사용. 중간 자율성은 인증·결제·애매한 판단만 질문하고 기존 계정 grant를 재사용한다.
+- 구현 묶음을 먼저 마친 뒤 통합 검증했다. 작은 빌드/설치 반복을 기본 개발 방식으로 되돌리지 않는다. 통합 검증에서 발견한 실제 결함은 수정·관련 재검증한다.
+- 기존 A-4 mobile 키/LiveKit Cloud Build를 사용. 계정/키 부재를 영구 기능 축소 근거로 삼지 않는다. **최신 사용자 정정: 이미 한 등록을 다시 하지 말 것. 신규 키 추가를 중단하고 기존 등록/연결을 우선 확인한다.**
+- 독립 Kotlin/Compose 앱, PC pairing/RPC/WebSocket 재도입 금지. dominion-cloud 모바일 전용, 별도 웹/PC 제품 변경 금지. LLM은 기존 Gateway의 외부 무료 공급자만, 유료/Workers AI fallback·자동 결제 금지. 사용자 DB/대화/기억/키 보존.
 
-- 키패드 가림 수정 APK 설치 완료: 버튼/IME 공통 send 및 첨부 전송 후 숨김·강제 포커스 해제, ChatRoomScreen ON_PAUSE/ON_RESUME에도 해제. 전송 직후 mInputShown=false와 실제 화면, 입력란 재탭 true→Home→복귀 false/실제 대화 화면 재검증. 초안과 기존 IME inset 유지.
+## 현재 소스와 실제 배포
 
-## 이번 실제 검증
+- 서버: Worker `34651608-b7cd-4ef7-b44c-56fb0cad5800` 100%. 처음 대체 배포0677de4b에서 기존16모듈 중3개 수정+8개 추가/나머지13개 byte 보존. 받아쓰기 후속은 dictation.js만, 마지막은 free_provider_router.js만 교체했다. 기존22설정/secret과 공급자 flags·QA 한도 보존, speech free 확인flag만 추가하여23바인딩. 이전0677/90bd4e54 및 후속버전으로 복구 가능.
+- D1:0013 dictation_sessions,0014 service_connections/service_connection_requests와 index를 CREATE IF NOT EXISTS로 실제 적용. 기존 계정/대화/암호화/저장값 초기화 없음. 마이그레이션 파일 추가와 원격 적용을 구별한다.
+- 음성 agent: 기존 `CA_8MCgsUzzd8qg` / dominion-voice / ap-south / **iMQNZd5URtQr Running**. 이전 dbMDgFJWLcbo/UEETpX86QS4w 복구 가능. 기존 secrets metadata 보존, Dockerfile/requirements/agent/voice_protocol/voice_config 5파일만 메모리 tar로 업로드. CLI 자동 ~/.livekit 생성은 사용하지 않았다.
+- Agents/plugin1.9.0/OpenAI SDK3.28.0. LLM은 기존 free-auto와 통화 한정 grant, 관리형 STT nova-3/ko, TTS sonic-3/ko, record=False. Build 무료 hard cap 조건을 유지하며 무제한 서비스로 간주하지 않는다.
+- Android:214/214+assembleDebug 성공, Galaxy S25 `R3CY304V3BF`에 -r 설치 성공(기존 로그인/대화 보존). 실화면에서 발견한 ICU template regex 오류를 수정한 후 같은214/214+빌드/재설치 완료. 자율성/계정 화면 실기기 검증 완료, 전체 통화 인수는 별도다.
 
-- Gateway 합성 HTTP 200: GPT-OSS 120B/20B, native clock 제안→합성 receipt→한국어 최종 답변. 이는 실기기 실행 증거와 구분한다.
-- 운영 502의 원인: compatibility date 2026-11-18에서 redirect:error가 fetch 이전 TypeError를 일으킴. redirect:manual로 바꾸고 모든 3xx 거절 유지. Node mock 성공만으로 Cloudflare 성공을 주장했던 차이를 실제 tail과 공식 Request 문서로 확인했다.
-- 10:59 휴대폰 실제 한국어 일반 응답 복구. 11:00 battery.status와 clock 두 도구 실조회→영수증 저장→최종 응답, 작업 카드 완료 6초. 실제 receipt: 오전 11시 ISO +09:00, 배터리 96%/충전 중. 첫 답변의 오전/오후 오표현을 발견하여 clock 결과에 한국어 오전/오후·24시간·시간대·ISO를 함께 명시하는 코드와 회귀 추가, 새 APK 설치.
-- 11:03 실제 https://www.python.org/downloads/ web.read→원문 receipt→출처 URL 포함 한국어 최종 답변, 완료 4초. 실기기 receipt와 공식 페이지의 안정 버전 표기를 대조했다. 검색·전체 브라우저 업무 모두 완료했다는 의미가 아니다.
-- Worker 105/105, Android 198/198 및 assembleDebug 통과. APK 설치 성공. native tool 응답/이력 쌍/allowlist·모델별 쿼터·다른 모델 failover·비용 보호·redirect 유출 방지 회귀 포함.
-- main은 사용자 승인대로 부모 없는 root 하나로 강제 푸시했고 이후 변경도 root amend로 유지한다. 이번 후속 변경의 원격 반영 여부는 종료 시 확인한다. GitHub 캐시·다른 clone·PR ref까지 삭제됐다는 주장은 하지 않는다.
+## 실제 연결한 대체 경로
 
-## 2026-12-01 추가 구현: 고성능 무료 모델 자동 순환 (소스만 반영)
+- **공통 화면**: NativeUiCompiler/Runtime/Content/Route→MobileUiActionHost, 자체 a4-screen/v1. 자율성 설정과 Google 서비스 연결 두 화면이 같은 서버 JSON/캐시/APK seed/실행기 사용. content hash ETag, 편집 뒤 refresh 덮어쓰기 방지, 취소/busy/cue/sequence/abort/detach. 원본 모든 화면/atom/native/system을 대체한 상태는 아니다.
+- **채팅 받아쓰기**: ChatRoomScreen의 batch WAV 분기 제거→SessionDictationInput→계정/app session-bound grant→Google/OS native 또는 CloudStreamingDictation→확정 입력/종료 보고.16k PCM/20초/90초 grant, 메모리 상한·coverage 이후 replay·0.5/1/2/4/8초 복구·최대6회, provisional 성공 승격 금지. 기존 on-device 전용 계약은 별개 보존. 기본 cloud는 기존 LiveKit 관리형 nova-3, direct Soniox/Deepgram은 별도 무료 확인/키 전 비활성.
+- **음성/대화**: CallForegroundService가 단일 media 소유. 구 MobileVoiceConversationDialog/voiceRoom과 QuickAssistantScreen 잔여 참조 제거. AssistantCallSurface, session-bound 종료/mute/speaker/minimize. SID/nonce/epoch admission→mic, 재연결 재인가 유지. 발화 ID/원문을 전사·업무 접수에 공유, 같은 방의 문자/업무 맥락 갱신. 저장 실패/프로세스 종료 복구까지 원자적이라는 뜻은 아니다.
+- **목소리/기억**: Character.voicePreset stable ID와 말투 VoiceTone 분리, trusted binding→agent TTS 선택/같은 cloud preview. 예지/태현/유나. typed와 같은 character별 허용 기억 ranker, per-turn 상위4×420자/전체14KB. 기억을 장기 복제 context에 누적하지 않음. 한국어 자연스러움/사용자 인수는 별도다.
+- **검색**: PublicWebModule 공통 조립, 음성 search_web/read_web_page→인가 data→기존 harness 실제 조회/영수증→음성 결과.6조회/발화·중복 nonce·시간/크기/계정 경계. DDG HTML snippet 우선/Lite fallback, CAPTCHA/403/429 우회 재시도 금지. DDG 품질·뉴스 redirect/실기기 검색 인수 남음.
+- **서비스 연결**: Google AuthorizationClient22.0.0 native code→서버 검증/암호화 credential/refresh 재사용. 서비스 연결 JSON은 native SDK bridge와 분리. Gmail 목록/Calendar 일정/Drive metadata 읽기와 실제 receipt, auth_required는 연결 화면으로 안내. 모델에 code/access/refresh token 안 보냄. OAuth 후 원래 업무 자동 재개는 미구현.
 
-- `cloud-relay/free_provider_router.js`: 운영자가 승인한 **20B 이상 외부 무료 모델만** 후보 등록. 우선순위는 550B Kilo → 235B OpenRouter → 120B Groq/BlockRun → 70B OpenRouter → 30B BlockRun → 20B Groq. 크기 우선 정렬 후 공급자 공유 쿼터·쿨다운을 적용한다. 순서는 모델 호출 성공이나 현재 무료 제공을 증명하지 않는다.
-- `index.js`의 `dominion/free-auto`: 각 실패/429(공급자 한도)/502/503에 사용자는 중간 경고를 보지 않고 후순위 모델 시도. 단, 사용자 자신의 일간 한도 429, 전부 실패, 이미 보이는 SSE 출력 후 실패는 자동 복구 대상이 아니다. 최대 8개 후보, 공통 최대 45초 예산.
-- Gateway BYOK 별칭: native Groq=`default`, custom Kilo/OpenRouter=`ai4`. OpenRouter에서는 명시한 `:free` 2개 모델만, `cf-aig-no-wholesale: true`, 유료 자동 전환 없음. `wrangler.jsonc`에 다음 배포 시 Kilo/OpenRouter opt-in, BlockRun 0. BlockRun은 검증 전 실행 차단.
-- GitHub main 소스/회귀 테스트 추가와 제한된 JS 실행환경 모의 검증 완료. **2026-12-01 Cloudflare Worker 버전 56(`3435c3b5-0f9b-4e41-9067-588381fd473f`) 100% 배포 완료**. 이전 버전 55(`ac5c72ff-917c-4c25-93e2-6ce08693d78f`) 롤백 가능. 전체 Node 테스트·Kilo/OpenRouter Gateway 실제 모델 응답·모바일 실기기 자동 전환은 미검증. 현재 운영 설정은 Groq=1, Kilo=1, OpenRouter=1, BlockRun=0, KEYLESS=0. 기존 비밀 키/DB/KV/Google 인증 바인딩 20개 보존. Groq BYOK 자격증명 검사 HTTP 200, Kilo/OpenRouter는 검사 API가 맞춤형 공급자(unsupported_provider)를 지원하지 않아 실제 호출 검증 필요.
+## 검증 사실과 실패
 
-## 2026-12-01 운영 긴급 수정: QA 사용자 한도 도달
+- Node127/127, Python5/5+AST, Android214/214/assembleDebug. compile Lang import와 QuickAssistantScreen 구 dialog 참조 오류를 수정한 뒤 통과. 새 소스 전의210/120 결과와 구별한다.
+- 실제 관리형 sonic-3/ko: 세 목소리 모두 PCM 반환, fallback 없음. nova-3/ko: 고정 합성 문장 “안녕하세요 오늘 날씨를 알려주세요.” 확정 전사. 마이크 실음성/휴대폰 output/원본과의 품질 비교를 대신하지 않는다.
+- 실제 STT 첫 실패: linear16이 Gateway에서2004 거절→pcm_s16le 수정. finalize 뒤 소켓이 닫히지 않아 검증 timeout→SDK와 같은 확정 전사3초 inactivity로 종료. 후속 dictation.js 배포/관련 Node6개 재통과.
+- 실제 자율성 화면은 JVM 통과와 달리 ICU PatternSyntaxException으로 열리지 않았음. template 닫는 중괄호 escape 수정, 새 APK 설치. 수정 뒤 S25에서 최소/중간/자율 설명·버튼·저장·연결 화면을 확인. 자율 저장 후 원래 중간으로 복원하고 뒤로가기/재진입 보존 확인. Gmail 공통 JSON 화면도 정상 표시, 서비스 구성 대기 상태와 계정 동의 성공을 구별한다.
+- Google 로그인 기존 Android/Web OAuth 등록은 유지. 서비스용 GOOGLE_CLIENT_SECRET는 운영에서 없음을 확인했으나 최신 사용자 정정에 따라 추가 등록을 중단. 기존 저장 위치/등록 재사용을 확인해야 한다. 기존 client에 추가했던 미사용 secret1개는 중복 지적 후 해당 신규 항목만 사용 중지됨을 실제 확인(기존11월19일 항목 유지). 신규secret을 서버/앱에 저장·사용하지 않았다. 원문/식별값은 문서에 기록하지 않는다. 민감 scope/API 활성화·public 승인·실제 연결 성공은 미검증.
 
-- 모바일 CloudInference.kt의 429 문구와 Worker freeProxy의 일반 무료 계정 일일 상한 20회를 대조했다. D1에서 2026-12-01 사용 계정 5개 중 3개가 20회 도달. 운영자 이메일과 일치하는 승인 앱 계정 1개도 정확히 20회를 사용했다.
-- Worker 버전 57 d01c1c15-fd8b-4073-976d-d3390a45a85e 를 트래픽 100%에 배포했다. 테스트 계정 1개만 TEST_ACCOUNT_IDS 에 등록하고 TEST_DAILY_LIMIT=1000 을 부여했다. 일반 계정 기본 20회는 유지했다.
-- 기존 Worker 16개 JS 모듈 및 20개 기존 바인딩을 모두 보존하고 새 설정 2개만 추가했다. 기존 Groq/Kilo/OpenRouter 무료 모델 순환 플래그도 유지. 배포 b6f20602-f9c4-4106-bd20-29cb8ec7a43c; 직전 버전 56 으로 롤백 가능.
-- 저장 DB 카운터를 강제 리셋하지 않았고, 인증·대화 데이터·키를 변경하지 않았다. 실제 사용자 휴대폰의 다음 추론 호출 및 공급자별 라이브 전환은 미검증이다.
+- 실제 신규 통화 로그에서 greeting tool_choice=none을 router가 auto로 강제하여 도구 제안이 SDK에서 무시되는 결함 확인. none 전달을 보존하고 실제 route 회귀1개 추가,32/32 관련·127/127 전체 통과 후34651608 배포. 수정 뒤34초 통화에서 실제 assistant 전사 반환 확인. 다만 연결 시 과거 검색 불가 오답을 다시 장문으로 이어 말한 실패 관찰→history는 보존하고 연결 인사는 기존 짧은 인사 지시만 쓰도록 변경, 새 iMQNZd5URtQr 배포/Running 확인.5/5 재통과, 후속 새 발화/음질·검색 성공 인수 남음.
 
-## 다음 작업과 남은 검증
+## 바로 이어갈 작업
 
-1. 사용자 최신 우선순위는 공급자 가입 확대보다 실제 에이전트 업무. 추가 가입은 중단했다. 위 두 읽기 업무 성공을 일반 외부 제출/전화/전체 제품 완료로 확대하지 않는다. 승인 쓰기/재계획·검색 실패 복구·음성/LiveKit·SIP·FCM 실제 전달을 이어서 검증한다.
-2. 수정 clock은 11:04 실기기 재조회·오전 11시 최종 답변과 4초 완료를 확인했다. 실제 로그아웃→native Google 로그인 자동 진입 재검증. 카카오·네이버·Apple 운영 등록 필요.
-3. A-4 Gateway 토큰은 정상 Cloudflare UI에서 해당 계정 Run만 남기도록 축소 완료. 이후 Gateway 실제 HTTP200, 관리 GET403 대조. 공급자 키/관리 토큰 원문은 Git/로그/파일에 저장하지 않았고 임시 메모리 참조/브라우저 global을 해제했다.
-4. 디버그/인증 작업은 기존 client/build, .gradle, .kotlin 안만 허용. 새 폴더/clone/설치 임의 생성 금지. 사용자 데이터/백업/세션 삭제 금지. 임시 tail은 생성 ID별 종료, 사용한 ADB forward tcp:9227만 제거한다.
+1. 연결된 S25에서 수정 자율성 JSON 렌더링/선택/저장/연결 화면, 같은 비서의 목소리/실통화/스피커/mute/끼어들기/검색/동일 발화 기록을 한 흐름으로 확인. 사용자가 기기에서 진행 중인 통화/인증을 끊거나 대신 동의하지 않는다.
+2. 기존 Google 서비스용 자격 저장/등록 확인 후 재사용. 소비자 계정 로그인과 서비스 권한·AI 장애를 분리. 카카오·네이버·Apple 개발자 앱 미등록/실인증 미완료, release/Play 서명 별도.
+3. 지속 업무 OAuth 재개·복구, 원본 서버 mirror/ACK/seq·Bubbles 대응, 일반 서버 화면 대체, 실외부발신/SIP/FCM/보관함 파일 열기 인수는 남음. 기존 요구를 문서에서 지우거나 모의 성공으로 대체하지 않는다.
+4. origin/main9940e0b의7커밋(문서4개)을 작업 파일에 병합 보존했다. HEAD를 origin/main9940e0b의 정상 ancestry에 맞춰 기존 index/working 변경을 보존한 채 코드·문서를 같은 후속 커밋으로 정리 중. 과거 root reset/강제 푸시를 다시 하지 않는다.
+
+## 운영·작업 제약
+
+- 기존 무료 Gateway BYOK/allowlist/no-wholesale/byok_only 유지. flags Groq/Kilo/OpenRouter=1, BlockRun/KEYLESS=0. Groq Free120B/20B 각30RPM/1000RPD 등은 공유 공급자 한도, 소비자20회와 owner QA1000 예외 유지. 실제 후순위 전환 검증 전 공급자 전부 정상이라 기록하지 않음.
+- 권한 받은 빌드 쓰기는 `/Users/gim-yeonsu/A-4/client/build`, `.gradle`, `.kotlin` 내부. 전역 Gradle cache는 read-only 재사용. 새 디렉터리/clone/worktree/env/cache 생성 금지. `.android/debug.keystore` 기존 서명 유지.
+- LiveKit 기존 credential 경로는 `/Users/gim-yeonsu/.config/livekit/a4-cli-config.yaml`. CLI는 ~/.livekit을 자동 생성하므로 승인 없이 실행 금지. HOME 변경 금지. secrets/개인 원본 Git/로그 저장 금지.
+- 기존 디버그 APK/업무/모델/계정 데이터 삭제 금지. 과거 CLI 부수 설치 정리는 WORKLOG의 정확한44파일/28스킬 범위만 원복 완료, 추가 정리하지 않는다. CDP9227은 해당 기기용 포워드만 작업 종료 시 해제한다.

@@ -1,8 +1,52 @@
 # A-4 기술 구조 및 연결 계약
 
+## 2026-12-02 원본 기준 대체 상태 — 활성 실행 경로별 확인
+
+목표는 원본 구성을 기준으로 다른 A-4 구현을 대체하는 것이다. 동일한 기존 기능은 유지한다. 복사한 파일 수나 원본 전체 파일 이식 여부 대신 각 실제 활성 경로의 교체·기능 보존·운영 반영으로 판단한다. 정적 역추적 계약, 기존 A-4 기능, 후속 소스, 실제 운영 반영을 구별한다. 원본 비공개 서버 내부/프롬프트를 확보했다고 보지 않는다.
+
+| 원본 구성 | A-4 현재 연결 범위 | 남은 범위 |
+|---|---|---|
+| 서버 화면 정의→컴파일→렌더러 | 자체 a4-screen/v1,10 atoms, 자율성/서비스 계정2화면·캐시/seed/refresh 공통 실행 | 원본 전체 화면/atoms·이벤트·상태 전환 대응, 실기기 확인 |
+| 공통 액션 실행기 | 조건/sequence/abort/cue/detach/타입 locals와 native/system host 첫 소스 | 원본65 native/145 system 전수 대응 아님. room handler는 준비 코드이며 적용 화면 부족 |
+| 동일 대화의 문자/음성 | 기존 방/session, 별도 media session, 발화별 맥락 갱신/식별자 소스 | 원본 ACK/seq/복구·서버 mirror와11테이블 전체 대응 아님 |
+| 실시간 음성 | LiveKit Cloud 실제 배포, SID/nonce/epoch 인가·재연결 재인가 | 전체 중단/스피커/음질 인수, 원본 PKD1 wire 미구현 |
+| 채팅 받아쓰기 | SessionDictationInput→native/관리형 streaming grant·확정/coverage·종료 보고 | 실기기 인수/네트워크 단절 복구, direct 공급자 opt-in은 운영 전 |
+| 음색·성격·통화 화면 | 기존 프로필 재사용, 별도 실제 media service와 참조 call surface 소스 | 목소리3개 실제 PCM 확인, 청감/통화 중 변경/전체 동선 인수 남음 |
+| 계정 연결/보호 실행 | 기존 로그인/보호 브라우저+Google 서비스 SDK/암호화 refresh·공통 연결 화면 | 서버용 OAuth 자격 연결/실제 서비스 동의·읽기, 원래 업무 자동 재개·SecureProgram 전체 남음 |
+| 기억/서버 동기화 | 기존 계정/비서별 암호화 기억·같은 ranker의 문자/음성 per-turn 조회 | 원본 서버 Bubbles 내부 미확보, 서버 mirror/복구 별도 구현 필요 |
+| 백그라운드·외부 전화 | 기존 Cloud Job/WorkManager/FCM·SIP bridge | 원본 SSE/푸시 흐름 전체 대응과 실제 외부 발신 인수 미완료 |
+| 웹검색 | 기존 자체 검색/읽기에 음성 직접 도구 소스 연결 | 원본 검색 backend 미확보. 검색 품질/차단/뉴스 원문 검증 및 운영 반영 남음 |
+
+### 검색의 공통 계약과 음성 연결 — 배포 완료, 실기기 조회 인수 남음
+
+- AppContainer→MobileRuntimeModules(publicWeb)→PublicWebModule(version/search/page). 기본 public-web/2는 기존 PublicWebSearch/WebPageReader를 사용한다. chat/voice 모두 publicRead의 MobileCore.validate를 거친다. 조립에서 어댑터 교체 가능하나 기존 기본값과의 성능 비교/통합 검증 전 교체 완료로 간주하지 않는다. 새 키·공급자 가입/과금·임의 공개 proxy는 추가하지 않았다.
+- voice search_web/read_web_page→public_read_request→인가된 CallForegroundService→동일 방의 MobileHarness.readRealtimePublicWeb→기존 MobileActionRecord 저장→public_read_result. 실제 발화 ID·원문을 유지하며 같은 nonce는 같은 receipt를 반환한다. 계정/대화/call 소유 검사, 허용 도구2개,6회/발화,24초 native/28초 voice 응답 예산. 원문/실패/취소 영수증은 기존 계정 저장소에 유지하며 credentials를 전달하지 않는다.
+- 기본 웹검색은 HTML 요약문 우선, 해석/일시적 서버 실패만 Lite 대체. 같은 DDG의 다른 표현이며 독립 공급자 전환이 아니다. 검색20초/HTTP9초·1MiB 상한·취소 시 call.cancel. 403/429/확인 절차는 재시도하지 않는다. 뉴스는 기존 Google RSS다. 본문은 기존 공개 DNS/HTTPS/크기 제한과 no-cookie/no-redirect를 보존하며 main/article·정확한 URL·조회 시각을 반환한다. 뉴스 redirect 등 미해결 조건을 숨기지 않는다.
+- Chat prompt는 기존 말투를 유지하고 실제 활성 도구 목록을 전달한다. voice 도구 schema/설명도 검색 가능을 명시하며 조회 실패를 기능 미지원과 구분한다. 이는 원본 서버 prompt 복원이 아니라 현행 호스트 능력 전달 보정이다.
+
 > 2026-12-01. 실제 구현 경로와 목표 계약을 구분한다. 기능 상태/배포/검증은 HANDOFF.md. 요구사항은 PRODUCT-REQUIREMENTS.md.
 
+## 2026-12-02 확정한 목표 구조 — 구현 완료 아님
+
+- 확인된 원본 클라이언트 구성을 기준으로 A-4와 다른 계층/동작을 맞춘다. 같은 계약을 충족하는 기존 구현은 재사용하고, 미확보 서버 내부는 A-4 Cloudflare 서버 및 기존 실행기로 보완한다. 데이터/계정 보존과 교체형 모듈 원칙을 전제로 단계적으로 연결한다.
+- 목표 분리: 화면 JSON 검증→네이티브 렌더러/화면 상태→공통 UI 액션 실행기(조건·진행·결과·실패·취소)→기기 어댑터 또는 자체 서버 작업. UI 액션 실행기와 AI 판단/도구 하네스는 별도 책임이며 실제 요청·결과 계약으로 연결한다. 현재 MiniAppDocument/MiniAppDialog는 제한된 재사용 기반이며 이 목표의 완성본이 아니다.
+- 대화/미디어: 동일 비서·영속 대화방에 문자/음성 이력을 연결하고 통화 전송 세션·채널·요청 식별은 분리한다. 받아쓰기, 원격 통화 오디오, 자막, 끼어들기/취소, mute와 출력 전환은 각각 원본에서 확인된 계약에 맞춘다. 원본의 미확보 서버 알고리즘/주소를 그대로 요구하지 않고 자체 서버 구현을 대응시킨다.
+
 ## 현재 구성
+
+### 2026-12-02 SDUI / 액션 계약 (단위 검증·서버/APK 반영, 실화면 인수 중)
+
+- `a4-screen/v1`의 route/revision/title/runtime/typed locals/body를 NativeUiCompiler가 검사한다. 원본 ez7→mv2→ma의 역할·상태 분리를 참고한 자체 어댑터이며 private 화면 JSON/전체 문법 호환판은 아니다. NativeUiSession이 조건/busy/error/result/후속/sequence abort/진행 cue/분리 작업/취소를 소유한다. 화면 폐기 후 늦은 cue/지역 변경 거부, abort는 지역 상태 정리만 허용한다.
+- NativeUiHost/MobileUiActionHost의 native/system registry는 AI 하네스와 별도다. 내비게이션, 메시지 큐 접수, 같은 방 실시간 통화/mute/speaker를 기존 함수로 중계한다. send_text 접수 성공과 AI/업무 완료는 다르다. a4.autonomy.set은 기존 정책 값을 보존하고 실제 저장을 기다린다. JSON/모델이 임의 tool 권한·모듈·계정/결제를 추가할 수 없다.
+- AppContainer.nativeUiModules에서 UiScreenCompiler/UiRuntimeFactory(NativeUiSession)/NativeScreenSource 선택. NativeUiContent는 기존 PrimaryButton/AppTextField/Material/Palette 사용. 현재 10 atom/17 builtin 역할·자율성/계정 연결 system adapter 사용, 다른 화면/실행 경로의 대체는 아직 미완료다. 미지원은 성공/placeholder로 꾸미지 않는다.
+- 정적 Worker 두 정의→인증 GET /v1/ui/screens/settings/{autonomy,service-account}(ETag/304)→CloudAccountRepository→계정별 EncryptedRecordStore 캐시→compiler→renderer/runtime→공통 native host→기존 repository. ui_autonomy_screen.js/ui_service_account_screen.js를 APK seed에도 사용. 실패/미지원 신규 정의는 이전 유효 캐시 또는 같은 bundled 정의로 복구. NativeUiRoute가 계정/화면별 lifetime·취소·편집 보존을 소유한다. NativeScreenRepository/CloudAccount는 네트워크 동안 계정 자격 mutex를 점유하지 않으며 완료 후 계정 재검사. Android ICU에서 닫는 중괄호 명시 escape 필요 결함은 실화면 검증에서 발견·수정했다.
+
+### 2026-12-02 음성 정합화
+
+- 기본 전화의 순차 TTS dialog/voiceRoom 병렬 상태 제거. CallForegroundService가 미디어를, AssistantCallSurface가 UI만 소유한다. Android adapter는 dominion.authorize RPC의 caller/SID를 넘기고 VoiceSessionAdmission은 voice session/nonce/epoch를 확인. 재연결 때 admission 무효화·마이크 정지 후 재인가. 영속 room/session와 call ID를 혼합하지 않는다.
+- Worker의 짧은 추론 전용 JWT는 비공개 dispatch metadata에만 포함한다. mobile media token/응답에는 없고, 추론 route가 audience/signature/만료/승인 세션 철회를 검증한 뒤 기존 free-auto/계정 한도를 사용한다. 허용된 voice tool5종만 기존 handset 하네스로 전달. SSE 첫 tool-call도 실제 제안 출력으로 취급해 text 없는 정상 제안을 실패/중복 재시도로 만들지 않는다.
+- 관리형 LiveKit Agents1.9.0/STT deepgram/nova-3/TTS cartesia/sonic-3(language ko), operator preset. Build 서비스의 무료 hard cap 조건으로 조립하며 로컬 flag 자체가 결제 상한을 보장하지 않는다. LLM은 외부 무료 Gateway route, OpenAI3.28은 호환 SDK다. 원본 서버 turn engine/공급자·PKD1 replay·SSE/ChatMirror 등가는 아직 남음. `record=False`.
+- DictationRecognitionModule은 Google 활성 RecognitionService 우선/OS 기본을, DeviceRecognitionModule은 명시적 on-device를 담당한다. 공통 AndroidRecognitionSession에서 partial/final/3초 stop/취소를 재사용. 기존 로컬 전용 계약에 몰래 네트워크를 추가하지 않았다. 일반 채팅은 별도 SessionDictationInput/DictationGrant/CloudStreamingDictation 어댑터를 사용한다. native 불가 시 같은 LiveKit 관리형 nova-3 STT proxy. direct Soniox/Deepgram은 명시적 무료 정책·키 opt-in 전 비활성. PCM은16k mono/20초·640k 메모리 상한, grant90초·해시 저장/동시4/attempt6·2배 replay 예산, 확정 coverage 뒤 재전송과 세션/app 철회 검증. native3초 stop 경계/stream 종료 보고를 보존한다. 관리형 인코딩 pcm_s16le와 direct Deepgram linear16을 구분한다. 관리형 finalize 뒤 확정 전사3초 inactivity로 종료하며 provisional을 성공으로 반환하지 않는다. D1에 PCM/전사 저장 없음.
 
 - Android Kotlin/Jetpack Compose, JDK 17, SDK 35, minSdk 32. 패키지 com.dominion.mobile. 소스 기준은 HANDOFF.md. PC 서버는 필수·선택 실행 모드 모두 소비자 경로에서 제외한다.
 - Android 계정별 repository와 Room/SQLite, Android Keystore 기반 레코드 및 파일 암호화. Cloudflare Worker dominion-cloud + D1, 계정/모델 allowance, inference, 업무 및 메신저 경로. 브라우저·AI binding 등 운영 설정은 기존 것을 사용한다.
@@ -14,7 +58,7 @@
 - MobileHarness.kt, MobileTurnPolicy.kt, InlineToolCallParser.kt: 읽기 6, repair 2, 모델 호출 9, 90초 turn 예산 정책. 도구 읽기/승인 쓰기/실제 영수증을 구분. 실제 시간 제한은 전체 준비/IO를 포함하는지 계속 확인한다.
 - Worker index.js/nativeFunctionTools/nativeFunctionHistory/nativeFunctionReply: 모델의 표준 tool_calls를 기존 호스트 envelope로 연결. 27개 스키마는 검증된 27개 기능을 뜻하지 않는다. 외부 모델 호환 경로는 텍스트 호출. provider call ID와 검증된 tool response의 완전한 구조적 연계는 후속 과제.
 - 모델 자동 선택은 무료 후보 우선, allowlist/쿨다운/공유 quota/상한을 적용. 402 응답에 결제하거나 임의 유료 fallback 금지. 공급자 정책과 라이브 성공은 RESEARCH.md 및 HANDOFF.md에서 확인.
-- 공개 검색: PublicWebSearch.kt (DuckDuckGo Lite/Google News RSS), KoreanPublicTools.kt (k-skill public proxy 및 Danawa). 공개 검색어만 허용. WebPageReader는 공개 HTTPS/공개 DNS/응답 크기 제한. 검색 결과/본문/모델의 주장 구분.
+- 공개 검색: PublicWebSearch.kt (DuckDuckGo HTML→Lite/Google News RSS; 새 APK에 반영, 품질 비교 미완료), KoreanPublicTools.kt (k-skill public proxy 및 Danawa). 공개 검색어만 허용. WebPageReader는 공개 HTTPS/공개 DNS/응답 크기 제한. 검색 결과/본문/모델의 주장 구분.
 - 실행 도구는 실제 호출과 결과를 저장, 승인과 취소를 검증한다. 동일/불확실한 부작용을 자동 재실행하지 않는다.
 
 ## 계정·기억·첨부
@@ -24,10 +68,18 @@
 - AttachmentTurnContext.kt: 해당 방의 이전 사용자 첨부를 명시적 파일명/지시어로 최대 3개 선택, SHA-256 및 원본 부분 발췌. 256KiB 스캔, 입력 파일 총 8.5KB 한도, 원본 미확보/미지원 표시. Message.attachments에 개별 이름/MIME/크기. 파일 버전 명시 선택·줄 범위·색인·장문 기억은 후속 과제.
 - 현재 기억 검색은 MobileCore의 문자/Korean bigram 기반 관련도이며 전체 기억이나 파일을 매번 보내지 않는다. 데이터 삭제·정정·계정 경계와 원본의 정확한 참조가 요구된다.
 
+
+### 2026-12-02 서비스 권한/보관/도구 계약
+
+- AppContainer.serviceAuthorization에서 ServiceAccountAuthorization 구현을 선택, 기본 Google AuthorizationClient22.0.0. UI는 NativeUiRoute의 settings/service-account, 네이티브 bridge는 GoogleServiceConnectionControls. 앱 로그인과 서비스 동의를 별개로 검증한다. 일회 code/request ID는 앱 세션에 묶으며 Activity 복귀 pending ID만 saveable, 모델/대화에 raw credential 저장 안 함.
+- `/v1/connections` metadata, `/google/requests` 생성/교환, `/{service}` DELETE 연결 해제, `/read` 읽기. 기존 AGENT_ENCRYPTION_KEY AES-GCM과 account/service/subject AAD로 D1 credential 암호화, refresh token 재사용. transient503은 재로그인으로 오인하지 않고 invalid_grant만 재인증, stale401이 새 credential을 폐기하지 않음. 운영자가 키를 가진 서버 보관이며 enclave/운영자 비가시성 주장은 하지 않는다.
+- Gmail readonly/Calendar events.readonly/Drive metadata.readonly. 현재 도구는 메일 제목·발신자 목록/일정/파일 metadata, OTP 추정 제목 제외. 실제 일반 메일·파일 본문/쓰기 권한 기능 완료 아님. `service.read`와 `account.connect`는 기존 하네스 검증/승인 정책·receipt 사용, auth_required는 연결 화면 유도. 동의 후 원래 작업 자동 재개는 별도 과제. 운영 GOOGLE_CLIENT_SECRET 및 민감 scope/API/배포 승인 상태는 HANDOFF에서 관리한다.
+- 음성은 typed와 동일한 character-scoped 허용 기억 후보/ranker를 사용, query300자/상위4×420자/맥락14KB. 전용 memory 복사 저장소나 새 비서가 없으며 per-turn 임시 context에만 기억을 추가하여 삭제 후 새 조회에 남지 않게 한다. 이미 말한 대화 사실의 사후 삭제와 구별한다.
+
 ## 음성·전화·업무
 
-- MobileVoiceConversationDialog.kt, DeviceRecognition.kt, DeviceSpeech.kt: Android on-device STT 가능 시 우선, Cloud WAV STT 대체, 동일 대화/하네스, hosted TTS 또는 기기 TTS. 순차형이며 완전 양방향은 아님. 기존 barge-in은 기기 AEC 및 서버 STT 조건; 실제 동작 검증 필요.
-- cloud-relay/realtime.js, voice-agent/에는 LiveKit 토큰/agent 경로 소스가 존재한다. 음성 서버는 LiveKit Agents 1.9.0의 Silero JobProcess 사전 로드 및 CPU `v1-mini` 발화 종료 모델, SDK 선행 생성·오인 중단 복구를 명시한다. 기존 STT/TTS/LLM 공급자 계약 및 Android 순차 경로는 변경하지 않는다. AI 참가자·한국어 미디어 서비스 운영 및 검증 전 실시간 음성 성공으로 표기하지 않는다. provider/비용 선정은 미정.
+- 기본 음성 대화는 CallForegroundService/LiveKitMediaAdapter→실제 원격 audio의 단일 LiveKit 경로다. 구 MobileVoiceConversationDialog/병렬 voiceRoom 제거, QuickAssistant도 같은 beginVoice 진입. DeviceRecognition/DeviceSpeech는 별도 기기 fallback 계약의 남은 소비자에서만 사용하며 기본 통화의 출력이 아니다. session-bound 제어와 실제 SDK 중단/음질/출력 전환 인수 필요.
+- cloud-relay/realtime.js, voice-agent/에는 LiveKit 토큰/agent 경로 소스가 존재한다. 음성 서버는 LiveKit Agents 1.9.0의 Silero JobProcess 사전 로드 및 CPU `v1-mini` 발화 종료 모델, SDK 선행 생성·오인 중단 복구를 명시한다. SDK와 공급자는 위 관리형 조립을 사용하며 실제 Cloud agent iMQNZd5URtQr Running. 음색/검색/맥락 후속 소스까지 배포했으며 기기 전체 인수와 구별한다. 프로필 voicePreset은 stable ID, 서버 trusted binding만 공급자 UUID/기본값을 결정. LLM 성격 prompt에는 이 매핑을 넣지 않는다. preview는 실제 같은 모델/음색의 bounded WAV이며 기기 TTS를 쓰지 않는다.
 - cloud-relay/agent_jobs.js, work_sessions.js: 영속 업무·읽기 조사/브라우저/전화/행정 work의 실행 상태/이벤트/중간 질문/재개 설계. 실제 배포·마이그레이션·외부 업무 성공은 별도 확인.
 - 전화 bridge는 SIP/번호/음성 및 모델 설정이 필요하며 승인 후 실제 발신하는 경로. 연결 없는 전화는 실패로 처리한다.
 - WorkManager는 60초 요청 간격(최대 20회) 빠른 조회 및 15분 폴링 fallback이 있고 OS가 지연 가능. FCM은 설정/실측 필요. 작업이 접수된 상태를 완료로 간주하지 않는다.
@@ -36,7 +88,7 @@
 
 - D1 messenger.js 및 migration 0005: 계정·친구·그룹/직접 대화·메시지·read cursor·SSE. 계정 권한 검증, nonce 중복 방지, 실제 저장된 ID를 기준으로 성공을 판정한다. 실기기 다중 계정 검증 필요.
 - 기기 작업은 사용자 승인·앱 권한 및 실제 결과 기반. 접근성 동작은 보이는 승인된 범위에서만, 공식 웹 로그인은 사용자가 직접 인증하며 최종 제출은 별도 확인한다. 화면/로그인/결제/문자 발송 등 미승인 부작용 금지.
-- 기존 미니앱, AR·3D·OBJ/GLTF, 음성 정렬 viseme, 파일 뷰어, QR, 오프라인 보관함, 내보내기, 통화·음성 기록은 이전 기능 기록의 구체적 인터페이스를 참조한다. 현재 연결성은 소스와 실기기로 재검증한다.
+- 기존 미니앱/파일 뷰어/QR/보관함/내보내기/통화·음성 기록은 유지·실제 연결을 검증한다. AR·3D·OBJ/GLTF·viseme/립싱크는 사용자 확정으로 폐기한 범위이며 현행 요구로 재도입하지 않는다. 과거 인터페이스는 ARCHIVE-INDEX 참조.
 - [과거 모바일 확장 API 제안](https://github.com/hushmind3/A-4/blob/4a45845c74f194f40436d090e52853d1d9f6bceb/docs/MOBILE_EXTENSION_V1.md)의 /v1/mobile/* 엔드포인트는 과거 PC 연동 계약이다. 현재 서버에 그대로 있다고 가정하거나 재도입하지 않는다. 보존할 원칙은 계정/방/파일 소유권, nonce 및 digest 검증, 재개·멱등성, 권한/영수증, 정확한 통화 참가자 및 음성 타임라인이다.
 - [과거 아바타 리그 스키마](https://github.com/hushmind3/A-4/blob/4a45845c74f194f40436d090e52853d1d9f6bceb/docs/AVATAR_RIG_V1.md)는 원본 OBJ 해시·head/jaw pivot과 weight, viseme a/e/i/o/u/closed 등의 상세 기술 참고. 현행 GLTF 문제는 HANDOFF에서 관리.
 
@@ -139,6 +191,27 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 - 채팅 IME: ChatRoomScreen의 동일 send 경로(전송 버튼/IME action 및 첨부)에 hide/clearFocus(force=true), ON_PAUSE/ON_RESUME에 동일 해제 적용. 초안·imePadding·adjustResize 유지. ON_STOP만으로는 빠른 복귀 때 보장되지 않아 사용하지 않음.
 
 
+## 자료 기반 문서 실행 계약 — 2026-12-01 후속
+
+- MobileHarness는 원래 요청에서 읽기가 요구된 HTTPS URL을 인식하고 같은 room/session/message의 성공 web.read/browser.read receipt가 있어야 document.create를 제안한다. 검색 후보/browser.links/다른 요청·계정·실패 기록을 원문 근거로 대체하지 않는다. 거절된 제안은 실행 seen에 기록하지 않는다.
+- 승인 후 기존 WorkSessionModule.create metadata의 선택 필드 documentUserRequest(최대3000자), sourceReadRequired, sourceEvidence(JSON 최대6000자, 최대3건 url/observedAt(epoch ms)/text)를 사용한다. 모델이 확장한 request보다 원래 요청을 우선하며 DB/저장 원본/문서 assets 형식은 유지한다. source excerpt는 기기 제공 비신뢰 데이터이며 서버 독립 검증/새 조회로 표기하지 않는다.
+- runDocument는 요구된 자료가 없으면 waiting, 추론/파일 저장 없음. 자료 기반 생성은 요청한 사실과 정확한 출처만 사용하고 예시 날짜·추측 기능·불필요한 설치 방법을 추가하지 않도록 한다. 원문 receipt와 최종 서술 정확성은 여전히 별도 검증 대상. work POST 크기 상한은 원본 요청/발췌 이중 JSON 전달을 위해18000자로 조정, request3500/title160 한도 유지.
+- 추론 종료 후 owns()를 다시 확인하여 취소된 실행의 늦은 결과를 KV에 쓰지 않는다. KV 저장과 D1 metadata commit은 별도 자원으로, put 중 취소/장애의 전체 원자성을 완성한 것은 아니다. 동일 work/client UUID 및 기존 계정별 asset 접근 계약 유지. 새 DB migration/SDK/모델 없음.
+
+
+## 2026-12-01 후속 연결 — 자율성·동일 비서 음성
+
+- `SettingsState.autonomyLevel`은 기존 JSON 호환 nullable 추가. 미설정은 중간, 알 수 없는 값은 최소. `MobilePermissionPolicy`가 호스트의 조건부 실행을 결정하며 모델의 승인 주장으로 권한을 얻지 않는다. 기존 validate/digest/room/session/message 범위·실행 저널·영수증·WorkSessionModule을 재사용한다. 중간/최고의 일반 작업은 `launching`을 먼저 영속화한 뒤 같은 `decideLocked` 경로로 실행; 유료 전화 및 미지원 도구는 자동 승인 대상 아님. 불확실한 디스패치는 `uncertain`으로 남기고 재실행하지 않는다. 최소는 호스트 전용 `request.run`으로 해당 요청 시작을 한 번 확인하고 동일 메시지/범위로 재개한다. 모드 변경은 과거 대기 승인을 소급 실행하지 않는다.
+- 기존 `MobileVoiceConversationDialog`, `AssistantPersona`, `DeviceRecognition`, `DeviceSpeech`, `VoiceDelivery`, `EngineVoiceAudio`, `CloudVoicePlayback` 재사용. AppViewModel의 단일 `voiceRoom`을 AppRoot에서 호스팅해 화면 이동/축소가 다른 비서·새 대화를 만들지 않게 연결했다. 문서/외부 통화 TASK 기록은 보존하며 기본 채팅 목록과 구별한다. 기본 전화 진입은 같은 비서 DIRECT 대화에 연결; LiveKit/SIP 및 phone.inquire 기존 모듈은 삭제하지 않았다. 외부 발신 실제 성공을 주장하지 않는다.
+- 기존 `voice-agent/agent.py:24` INSTRUCTIONS와 :198의 이전 대화 재실행 금지 문구를 `AssistantPersona.voicePrompt`로 연결했다. 새로 작성했던 장문의 한 문장/예시 답변 규칙은 사용자 지적으로 제거했다. 음성도 같은 character/관계/프로필, 기존 기억 검색 결과와 대화 기록을 사용하며 이전 문서 결과를 실행 지시로 취급하지 않는다. `MessageKind.VOICE`로 기존 음성 입력의 채널만 전달하고 새 인격/대화방은 만들지 않는다.
+- 목소리의 기존 SOFT/BRIGHT/CALM pitch/rate 매핑을 `DeviceSpeech.style`로 미리듣기와 실제 응답에 공통 적용. 이는 세 가지 음색/속도 설정이며 8명의 독립 화자 모델을 설치한 것이 아니다. 음성 모듈 구현 선택은 기존 AppContainer 조립을 유지한다.
+- `VoiceAudioRoute`는 Android AudioManager 통화 출력만 선택/해제한다(수화부↔스피커, 볼륨 강제 변경 없음). 마이크 mute는 녹음과 끼어들기용 capture만 중지, TTS 재생은 유지. 교체 playback 모듈이 capture 독립 중단을 지원하지 않으면 새 overload 기본값은 일반 재생만 하며 입력을 몰래 유지하지 않는다. 종료/백그라운드에 capture·재생·출력 요청 해제. 앱 강제 종료 뒤 통화를 자동 재개하지 않는다.
+- 기존 hosted voice HTTP 계약에 Groq Free Whisper turbo를 Gateway BYOK로 연결. `GROQ_VOICE_FREE_ENABLED=1`, GROQ_FREE_ENABLED, A4_GATEWAY_ONLY 및 관리 토큰/주소 검증이 모두 필요하다. STT는 16kHz mono PCM WAV/20초 이하·ko/en만 받고 `/groq/audio/transcriptions`에 no-wholesale/byok alias/default/cache off/log payload off로 전송한다. Workers AI·직접 공급자 주소·유료 fallback 없음. 새 공급자 키 없음. 음성 원본은 저장하지 않고 전사 텍스트는 기존 대화에 보존한다.
+- STT 운영 상한은 조직 공용 20RPM/2000RPD/7200 audio sec/hour/28800 audio sec/day 및 사용자별 기본200회/day. D1 예약과 공급자 제한을 함께 적용, 실패 디스패치도 보수적으로 시도 횟수에 포함한다. 기존 Groq 계정 Free 확인과 공식 Free 표를 근거로 연결했으며 Whisper의 조직별 예외 한도를 관리 콘솔에서 별도 대조하는 작업은 남는다. 주기적 1회 호출 제한을 제품에 추가한 것이 아니다.
+- Browser는 기존 계정별 AES-GCM/host AAD 저장을 유지한다. 저장 cookie가 로드됐고 현재 화면에 재인증 증거가 없으면 모델의 반복 로그인 질문을 교정한다. 한국어 질문 및 결제 버튼의 사용자 직접 확인 경계를 추가했다. 모델용 snapshot은 등록 cookie 원문/URL query 제외. 이는 모든 페이지의 임의 개인정보를 완전히 제거하는 보장은 아니다.
+- 기존 GovernmentWebController도 조사: 입력 value를 읽던 경로에서 로그인/OTP 폼은 snapshot을 거절하고 credential/token 필드는 제외한다. OAuth/API 계정 인증과 일반 웹 세션은 구별한다. 채팅 내 OAuth 로그인 카드·provider refresh/expiry/revoke 전체 서비스 연결은 아직 구현 완료가 아니다.
+
+
 ## 2026-12-01 무료 대형 모델 자동 순환 소스 계약
 
 - `providerModels`는 운영 검토된 명시 모델과 `parametersB>=20` 메타데이터로만 라우트를 만들며 임의 모델 JSON/유료 fallback은 사용하지 않는다. 크기는 답변 품질 검증을 대체하지 않는다.
@@ -146,6 +219,7 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 - `routeCompletion`의 `dominion/free-auto`: 최대 8개 후보, 요청 전체 45초 예산, 공급자 오류/소진 시 다른 검증 무료 후보로 조용히 변경. 실제 사용자 한도 429는 전파; 모든 후보 실패 시 단일 오류; SSE 최초 토큰 이후 모델을 혼합하지 않음.
 - Cloudflare AI Gateway: native Groq `default` 및 custom Kilo/OpenRouter `ai4` alias; `cf-aig-no-wholesale` 강제. OpenRouter 모델 ID는 `:free` 접미사를 강제한다. 후보 선정은 공급자 요금제·프로덕션 사용 조건·실제 API 호출 허용을 자동 승인하지 않는다.
 - 변경은 우선 GitHub main 소스. Worker 배포 및 모바일 실기기 전환 실측은 별도 단계. 기본 복구는 Kilo/OpenRouter 운영 플래그 OFF, 기존 Groq ON.
+
 
 
 - **운영 배포 2026-12-01:** Cloudflare Worker 버전 56 `3435c3b5-0f9b-4e41-9067-588381fd473f`의 100% rollout 재조회. 세 저장 키(native Groq `default`, Kilo/OpenRouter custom `ai4`) 및 Gateway `authentication=true`, `byok_only=true` 확인. 운영 플래그 `GROQ_FREE_ENABLED=1`, `KILO_FREE_ENABLED=1`, `OPENROUTER_FREE_ENABLED=1`, `BLOCKRUN_FREE_ENABLED=0`, `KEYLESS_FREE_ENABLED=0`. 기존 DB/KV/Google 로그인/음성 관련 바인딩 및 미연결 SQLite DO class export 보존. Kilo/OpenRouter 커스텀 공급자 키 검사 API는 `unsupported_provider`로 실 호출 성공을 입증하지 못함. 변경 이전 버전 55로 Worker deployments API에서 100% 되돌릴 수 있다.

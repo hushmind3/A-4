@@ -87,7 +87,7 @@ fun ChatsScreen(
     var deleteTarget by remember { mutableStateOf<Conversation?>(null) }
 
     val ordered = state.conversations
-        .filterNot { it.request }
+        .filterNot { it.request || it.kind==com.dominion.mobile.data.model.ConversationKind.TASK }
         .sortedWith(compareByDescending<Conversation> { it.pinned }.thenByDescending { it.updatedAt })
     val pinned = ordered.filter { it.pinned }
     val rest = ordered.filterNot { it.pinned }

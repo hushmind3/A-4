@@ -145,6 +145,10 @@ fun SettingsScreen(
             }
             SectionLabel(tr(lang, "AI 비서", "AI assistant"), Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
             SettingsGroup {
+                SettingsRow(title=tr(lang,"권한 설정","Autonomy and permissions"),
+                    subtitle=com.dominion.mobile.data.model.AutonomyLevel.from(state.settings.autonomyLevel).label(lang),
+                    onClick={onNavigate(Routes.PERMISSIONS)})
+                Hairline()
                 SettingsRow(title = tr(lang, "기본 디지털 비서", "Default digital assistant"),
                     subtitle = if (assistantHeld) tr(lang, "시스템에서 선택됨", "Selected by system")
                         else tr(lang, "Android 기본 비서 선택", "Choose Android assistant"),

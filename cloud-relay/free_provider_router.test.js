@@ -66,6 +66,24 @@ test('native Groq proposals pass the host allowlist and observations return as t
   assert.equal(second.status,200);assert.match((await second.json()).choices[0].message.content,/현재 시각/);
  }finally{globalThis.fetch=original;sql.close()}
 });
+test('voice greeting preserves disabled tools through the actual free route',async()=>{
+ const {env,sql}=envFor(groqConfig),original=globalThis.fetch;
+ try{
+  const tools=[{type:'function',function:{name:'delegate_task',parameters:{type:'object',properties:{}}}}];
+  let calls=0;
+  globalThis.fetch=async(url,opts)=>{
+   calls++;const body=JSON.parse(opts.body);
+   assert.equal(body.tool_choice,'none');assert.equal(body.parallel_tool_calls,false);
+   assert.equal(body.tools[0].function.name,'delegate_task');
+   return Response.json({model:body.model,choices:[{message:{content:'응, 듣고 있어요.'},finish_reason:'stop'}]});
+  };
+  const request=new Request('https://test/v1/voice/inference/chat/completions',{method:'POST',body:JSON.stringify({
+   model:'dominion/free-auto',messages:[{role:'user',content:'짧게 인사해 주세요.'}],tool_choice:'none'})});
+  const response=await routeCompletion(request,env,{id:'voice-no-tools',scope:'app'},tools);
+  assert.equal(response.status,200);assert.equal(calls,1);
+  assert.equal((await response.json()).choices[0].message.content,'응, 듣고 있어요.');
+ }finally{globalThis.fetch=original;sql.close()}
+});
 test('provider cap is shared atomically across accounts and model IDs',async()=>{
   const {env,sql}=envFor();
   try{
@@ -196,6 +214,25 @@ test('stream error before first token fails over, rather than sending false succ
     const route=providerModels(env)[0];
     const result=await callFreeProvider(env,route,{messages:[],stream:true},{fetcher:async()=>new Response('data: {"error":{"message":"busy"}}\n\n',{headers:{'content-type':'text/event-stream'}})});
     assert.equal(result.ok,false);
+  }finally{sql.close()}
+});
+
+test('voice tool-only SSE is delivered without waiting for a text token or retrying the proposal',async()=>{
+  const {env,sql}=envFor(groqConfig);
+  try{
+    const route=providerModels(env)[0];
+    const data={model:route.upstream_model,choices:[{delta:{tool_calls:[{
+      index:0,id:'call-1',type:'function',function:{name:'delegate_task',arguments:'{"request":"자료 찾아줘"}'}}
+    ]},finish_reason:'tool_calls'}]};
+    const result=await callFreeProvider(env,route,{messages:[],stream:true,
+      tools:[{type:'function',function:{name:'delegate_task'}}]},
+      {fetcher:async()=>new Response('data: '+JSON.stringify(data)+'\n\ndata: [DONE]\n\n',
+        {headers:{'content-type':'text/event-stream'}})});
+    assert.equal(result.ok,true);
+    const reader=result.stream.getReader();
+    assert.match(new TextDecoder().decode((await reader.read()).value),/delegate_task/);
+    assert.match(new TextDecoder().decode((await reader.read()).value),/\[DONE\]/);
+    assert.equal((await reader.read()).done,true);
   }finally{sql.close()}
 });
 

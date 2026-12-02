@@ -11,9 +11,10 @@ import java.nio.ByteBuffer
 /** Transport-independent events. The foreground host owns all authorization. */
 sealed interface CallMediaEvent {
     data object Reconnecting : CallMediaEvent
+    data object Reconnected : CallMediaEvent
     data object PeersChanged : CallMediaEvent
     data object Closed : CallMediaEvent
-    data class Data(val senderIdentity: String?, val data: ByteArray) : CallMediaEvent
+    data class Data(val senderIdentity: String?, val data: ByteArray, val topic: String? = null) : CallMediaEvent
 }
 
 data class MediaScreenRequest(val permissionData: Intent, val notificationId: Int,
@@ -60,6 +61,9 @@ data class CallMediaSnapshot(
 interface CallMediaSession {
     val events: Flow<CallMediaEvent>
     val peerIdentities: List<String>
+    val localParticipantSid: String? get() = null
+    fun participantSid(identity: String): String? = null
+    fun registerRpc(method: String, handler: suspend (caller: String, payload: String) -> String): Boolean = false
     val cameraEnabled: Boolean
     val screenPublished: Boolean
     suspend fun connect(credentials: CallTokenResponse)

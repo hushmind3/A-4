@@ -30,6 +30,12 @@ internal class MobileTurnBudget(
 /** Only obvious, short user-authored search requests bypass model planning.
  * Ambiguous follow-ups and private queries remain in the regular tool loop. */
 internal object MobileSearchIntent {
+    /** A question about the existing tool is conversation, not a lookup request.
+     * Keep this anchored: a polite request containing an actual topic must still
+     * be handled normally. It does not generate an answer or a new persona. */
+    fun capabilityQuestion(text:String):Boolean =
+        Regex("""(?i)^(?:(?:너|니가|네가|혹시|너는|넌|몽글아|도미니온)\s*)?(?:(?:인터넷|웹|실시간)\s*)?검색(?:도|은|을)?\s*(?:할\s*수\s*있(?:어|어요|냐|니|나|나요|습니까)|가능(?:해|해요|하냐|하니|한가요|합니까)|할\s*줄\s*알(?:아|아요|어)|돼|돼요|되니|되냐|지원해|지원해요)[.!?。！？]*$|^(?:can|could|are)\s+you\s+(?:able\s+to\s+)?(?:search|browse)(?:\s+(?:the\s+)?(?:web|internet|online))?[.!?]*$""")
+            .matches(text.trim())
     fun initial(text:String):Pair<String,JsonObject>?{
         if(!MobileCore.explicitSearch(text)||text.length>180||text.contains('\n'))return null
         val query=text.trim()

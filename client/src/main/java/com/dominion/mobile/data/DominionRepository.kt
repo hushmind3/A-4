@@ -11,6 +11,12 @@ interface DominionRepository {
     val state: StateFlow<AppState>
     val connection: StateFlow<ConnectionState>
     val localExecution:Boolean get()=false
+    suspend fun refreshServiceConnections():List<com.dominion.mobile.data.remote.ServiceConnectionMetadata> = emptyList()
+    suspend fun loadNativeScreen(route:String,actions:Set<String>,systemKinds:Set<String>,refresh:Boolean=false):NativeUiScreen =
+        error("Native screen source unavailable")
+    suspend fun applyAutonomyLevel(level:com.dominion.mobile.data.model.AutonomyLevel) {
+        error("Setting persistence unavailable")
+    }
 
     /** Acknowledge one outbound message; only the remote implementation performs HTTP. */
     suspend fun deliverMessage(conversationId: String, message: Message): Message = error("Execution server not connected")
@@ -50,7 +56,12 @@ interface DominionRepository {
     suspend fun recordGovernmentReceipt(receipt: com.dominion.mobile.data.model.GovernmentReceipt) {}
     /** A task spoken during a realtime AI call enters the same chat/harness. */
     suspend fun submitCallVoiceTask(roomId:String,session:String,text:String):String? = null
-    suspend fun enqueueRealtimeVoiceTask(roomId:String,session:String,nonce:String,text:String):Boolean = false
+    suspend fun enqueueRealtimeVoiceTask(roomId:String,session:String,nonce:String,text:String,
+        origin:VoiceTaskOrigin?=null):Boolean = false
+    suspend fun readRealtimePublicWeb(roomId:String,session:String,nonce:String,tool:String,
+        args:com.google.gson.JsonObject,origin:VoiceTaskOrigin):com.google.gson.JsonObject = error("Public read unavailable")
+    fun realtimeContext(roomId:String,session:String,nonce:String,query:String):com.google.gson.JsonObject =
+        VoiceContinuity.context(state.value,roomId,session,nonce)
     suspend fun sendExternalCallInstruction(roomId:String?,text:String):Boolean = false
     suspend fun refreshPhoneCall(roomId:String) {}
     suspend fun sendWorkMessage(roomId:String,text:String):Boolean = false

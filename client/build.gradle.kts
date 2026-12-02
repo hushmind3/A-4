@@ -71,12 +71,34 @@ android {
     }
 }
 
+// One data-only screen definition serves the Worker and the offline APK. It is
+// copied only into the already approved client/build generated assets path.
+val nativeUiAssets = layout.buildDirectory.dir("generated/native-ui-assets")
+val generateNativeUiAssets by tasks.registering {
+    val definitions=mapOf("ui-autonomy.json" to rootProject.file("cloud-relay/ui_autonomy_screen.js"),
+        "ui-service-account.json" to rootProject.file("cloud-relay/ui_service_account_screen.js"))
+    inputs.files(definitions.values)
+    outputs.dir(nativeUiAssets)
+    doLast {
+        val target = nativeUiAssets.get().asFile
+        target.mkdirs()
+        definitions.forEach{(name,definition)->
+            val source=definition.readText().trim()
+            check(source.startsWith("export default {")&&source.endsWith("};"))
+            target.resolve(name).writeText(source.removePrefix("export default ").removeSuffix(";"))
+        }
+    }
+}
+android.sourceSets.getByName("main").assets.srcDir(nativeUiAssets)
+tasks.named("preBuild") { dependsOn(generateNativeUiAssets) }
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2024.12.01"))
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.credentials:credentials:1.5.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("com.google.android.gms:play-services-auth:22.0.0")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")

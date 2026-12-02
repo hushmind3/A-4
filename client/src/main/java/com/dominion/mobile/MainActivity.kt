@@ -65,6 +65,12 @@ class MainActivity : ComponentActivity() {
             return
         }
         if (intent == null) return
+        if(intent.action=="com.dominion.mobile.action.OPEN_CONNECTION"){
+            val service=intent.getStringExtra("service").orEmpty()
+            intent.action=null;intent.replaceExtras(Bundle())
+            viewModel.requestServiceConnection(service)
+            return
+        }
         if (intent.action in setOf(Intent.ACTION_ASSIST,
             com.dominion.mobile.platform.widget.DominionWidgetProvider.ACTION_OPEN_CHAT,
             com.dominion.mobile.platform.widget.DominionWidgetProvider.ACTION_START_CALL)) {

@@ -21,13 +21,37 @@ interface MobileReadModule {
     suspend fun read(tool: String, args: JsonObject): String
 }
 
+/** Public discovery and source reading share one adapter across text and voice.
+ * No credentials/cookies, paid fallback or model-selected service endpoint. */
+interface PublicWebModule {
+    val version: String
+    suspend fun search(source: String, query: String): String
+    suspend fun page(url: String): String
+}
+
+internal object DefaultPublicWebModule : PublicWebModule {
+    override val version = "public-web/2"
+    override suspend fun search(source: String, query: String) =
+        com.dominion.mobile.platform.network.PublicWebSearch.execute(source, query)
+    override suspend fun page(url: String) = com.dominion.mobile.platform.network.WebPageReader.fetch(url)
+}
+
 class MobileRuntimeModules(
     private val memory: MemoryRanker = MemoryRanker { candidates, query ->
         MemoryRetrieval.retrieve(candidates, candidates.firstOrNull()?.characterId.orEmpty(), query).map { it.id }
     },
     private val inference: MobileInferenceModule? = null,
-    private val reads: MobileReadModule? = null
+    private val reads: MobileReadModule? = null,
+    private val publicWeb: PublicWebModule = DefaultPublicWebModule
 ) {
+    internal suspend fun publicRead(tool: String, args: JsonObject): String {
+        val checked = MobileCore.validate(tool, args)
+        return when (tool) {
+            "public.search" -> publicWeb.search(checked["source"].asString, checked["query"].asString)
+            "web.read" -> publicWeb.page(checked["url"].asString)
+            else -> error("Unsupported public read")
+        }.also { require(it.isNotBlank() && it.length <= 8000) }
+    }
     // The host owns visibility, the original records and result budget, not the ranker.
     fun recall(items: List<MemoryItem>, character: String, query: String): List<MemoryItem> {
         if (query.isBlank()) return emptyList()
