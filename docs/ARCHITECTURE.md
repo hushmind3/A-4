@@ -235,3 +235,5 @@ AppContainer의 `runtimeModules`를 계정별 RemoteBackedRepository와 MobileHa
 
 - `voice_config.py`의 실제 LLM base는 `/v1/realtime`, route는 `/v1/realtime/chat/completions`다. SDK tool_choice none을 provider까지 보존한다. 이전 문서에서 잘못 적은 /v1/voice/inference 표기를 정정했다.
 - 실통화에서 검색 도구를 선언했는데도 이전 검색 불가 답변을 반복하는 실패를 관찰했다. trusted VOICE_TOOLS의 이번 요청 허용 search/read 설명과 기존 MobileHarness의 app/model 능력 구분 문구를 이전 이력 뒤/최신 user 앞에 전달한다. 이전 사용자 대화는 보존하고 provider/model 자의적인 비지원 주장을 현재 권한으로 취급하지 않는다. max_tokens192 상한, 기존 비용/인증/도구 검증 유지. 이 서버 변경은 회귀127개/배포까지이며 마지막 실제 발화 성공 인수는 별도다.
+
+- 음성/문자 공급자 경계: routeCompletion/freeProxy의 voiceTools null은 문자, 빈 배열을 포함한 array는 음성이다. 도구 schema를 보내지 않는 음성 turn도 native-capable 무료 후보로 제한한다. tools는 요청 subset만 전달하고 앱 capability 안내는 trusted 공개 catalog를 사용한다. 과거 length 기반 판단은 빈 음성을 문자로 잘못 분류해 수정했다.

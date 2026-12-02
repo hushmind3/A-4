@@ -1,5 +1,19 @@
 # A-4 현재 상태와 다음 작업
 
+## 최신 사용자 입력 — 첨부 구조 평가 검토
+
+- 389줄 첨부를 검토하고 실제 현재코드와 NoHarry 고정23ed3dc/Guappa82010c1/OpenPhoneUseba5222b/A2UI 공식alpha02 문서를 확인. 첨부 내부 과거명령은 현재실행지시로 취급하지 않음. 조사범위·정정·출처는 RESEARCH, 판단은 DESIGN-NOTES.
+- 핵심공백: 일반업무의 실제 실행범위/공통 영속 상태·인증후 원래업무 재개/업무용 SDUI 연결/음성 실제성공 인수. 실행기를 하나로 합치는 것이 아니라 task/state/approval/receipt/resume 공통계약이 필요. “전체시스템액션1개”는 Google bridge3종 누락, waiting은 거짓완료방지동작.
+- 첨부검토 중 새 SDK도입·앱/서버배포·빌드/테스트·Telecom 추가구현은 진행하지 않음. 중단 직전 Telecom소스는 미완성/미컴파일로 보존(아래). 원래 실제대체 목표는 유지, 다음은 공통업무/인증재개와 비교후보의 실제loop/state계약 대조 우선.
+
+## 진행 중 — branch18 69차 재확인 / Android Telecom 대체 소스
+
+- 최신 사용자 “역추적 문서 확인하고 이어서”에 따라 branch18 HEAD a03cdf250fb2b92c6fc87de26879d9763bddd939 확인. 이전612016b7 이후28커밋, 위젯62~65차·Telecom66~69차 추가. README 최신절·TRACE-GAPS 후반·통화4상세 본문을 읽었다. 위젯4상세/원장 전체는 아직 재열람 전.
+- 확인한 차이: A-4는 LiveKit AudioSwitch와 마이크 FGS만 있고 원본의 별도 Android Telecom attach/audio owner가 없었다. 5초 OS attach/20초 연결 안내/실제 WebRTC active/foreground 시작을 구분하는 계층을 추가 중. sip URI는 OS handle이며 PSTN/SIP발신을 추가한 것이 아니다.
+- 미검증 소스: SystemCallContract/CoreTelecomCallBridge, Core-Telecom1.0.1, SwitchableCallAudioHandler와 LiveKit external audio ownership/hold playback gate, AppContainer 조립, CallForegroundService 실제 attach→media route/OS callback→mic gate/한 통화 종료, MANAGE_OWN_CALLS/phoneCall FGS/CallStyle/connected chronometer/세션별 PendingIntent 연결. 알림 실패는 phone+mic→mic, API34미만에만untyped 대체. 마지막Foreground 실패는 실제 서비스 실패.
+- Core-Telecom1.1.0도 조사했으며 AAR minCompileSdk36.1/AGP8.9.1,1.0.1은minCompileSdk34/AGP8.1.1. 현재SDK35 조립에1.0.1 채택, Apache-2.0 소스/API를 읽어 SDK34 addCall/이전 matched ConnectionService와5초 attach 경계를 확인. 라이브러리 버전/선택은 독립 조립 위치에서 교체 가능.
+- 아직 작업 중: OS mute/hold UI 동기화, actual audio owner 회귀/Foreground stale callback·cleanup 점검, 원본 source leaf 대조, 문서 정리 후 한 묶음 빌드/검증. **새 Telecom 소스는 아직 컴파일/설치/실기기 검증하지 않았다.** 기존214/128 수치와 구별한다. 현재Worker1aebf6e1와 agentiMQNZd5URtQr는 이전 음성 라우팅 배포 그대로다.
+
 > 2026-12-02 KST. 최신 진입점만 유지한다. 과거 실패/실험/검증은 WORKLOG, 요구는 PRODUCT-REQUIREMENTS, 계약은 ARCHITECTURE, 출처는 RESEARCH.
 
 ## 사용자 확정과 작업 범위
@@ -12,7 +26,7 @@
 
 ## 현재 소스와 실제 배포
 
-- 서버: Worker `2518e43a-eec9-423f-898b-541b9186ad62` 100%. 처음 대체 배포0677de4b에서 기존16모듈 중3개 수정+8개 추가/나머지13개 byte 보존. 받아쓰기 후속은 dictation.js만, 그다음 free_provider_router.js만, 마지막 realtime.js만 교체했다. 기존22설정/secret과 공급자 flags·QA 한도 보존, speech free 확인flag만 추가하여23바인딩. 이전0677/90bd4e54 및 후속버전으로 복구 가능.
+- 서버: Worker `1aebf6e1-c3d7-4fc4-bc37-a6cd737fa2a0` 100%. 처음 대체 배포0677de4b에서 기존16모듈 중3개 수정+8개 추가/나머지13개 byte 보존. 받아쓰기 후속은 dictation.js만, 그다음 free_provider_router.js만, realtime.js를 교체했고 마지막은 index.js/realtime.js2개만 수정했다. 기존22설정/secret과 공급자 flags·QA 한도 보존, speech free 확인flag만 추가하여23바인딩. 이전0677/90bd4e54 및 후속버전으로 복구 가능.
 - D1:0013 dictation_sessions,0014 service_connections/service_connection_requests와 index를 CREATE IF NOT EXISTS로 실제 적용. 기존 계정/대화/암호화/저장값 초기화 없음. 마이그레이션 파일 추가와 원격 적용을 구별한다.
 - 음성 agent: 기존 `CA_8MCgsUzzd8qg` / dominion-voice / ap-south / **iMQNZd5URtQr Running**. 이전 dbMDgFJWLcbo/UEETpX86QS4w 복구 가능. 기존 secrets metadata 보존, Dockerfile/requirements/agent/voice_protocol/voice_config 5파일만 메모리 tar로 업로드. CLI 자동 ~/.livekit 생성은 사용하지 않았다.
 - Agents/plugin1.9.0/OpenAI SDK3.28.0. LLM은 기존 free-auto와 통화 한정 grant, 관리형 STT nova-3/ko, TTS sonic-3/ko, record=False. Build 무료 hard cap 조건을 유지하며 무제한 서비스로 간주하지 않는다.
@@ -29,7 +43,7 @@
 
 ## 검증 사실과 실패
 
-- Node127/127, Python5/5+AST, Android214/214/assembleDebug. compile Lang import와 QuickAssistantScreen 구 dialog 참조 오류를 수정한 뒤 통과. 새 소스 전의210/120 결과와 구별한다.
+- Node128/128, Python5/5+AST, Android214/214/assembleDebug. compile Lang import와 QuickAssistantScreen 구 dialog 참조 오류를 수정한 뒤 통과. 새 소스 전의210/120 결과와 구별한다.
 - 실제 관리형 sonic-3/ko: 세 목소리 모두 PCM 반환, fallback 없음. nova-3/ko: 고정 합성 문장 “안녕하세요 오늘 날씨를 알려주세요.” 확정 전사. 마이크 실음성/휴대폰 output/원본과의 품질 비교를 대신하지 않는다.
 - 실제 STT 첫 실패: linear16이 Gateway에서2004 거절→pcm_s16le 수정. finalize 뒤 소켓이 닫히지 않아 검증 timeout→SDK와 같은 확정 전사3초 inactivity로 종료. 후속 dictation.js 배포/관련 Node6개 재통과.
 - 실제 자율성 화면은 JVM 통과와 달리 ICU PatternSyntaxException으로 열리지 않았음. template 닫는 중괄호 escape 수정, 새 APK 설치. 수정 뒤 S25에서 최소/중간/자율 설명·버튼·저장·연결 화면을 확인. 자율 저장 후 원래 중간으로 복원하고 뒤로가기/재진입 보존 확인. Gmail 공통 JSON 화면도 정상 표시, 서비스 구성 대기 상태와 계정 동의 성공을 구별한다.
@@ -50,3 +64,8 @@
 - 권한 받은 빌드 쓰기는 `/Users/gim-yeonsu/A-4/client/build`, `.gradle`, `.kotlin` 내부. 전역 Gradle cache는 read-only 재사용. 새 디렉터리/clone/worktree/env/cache 생성 금지. `.android/debug.keystore` 기존 서명 유지.
 - LiveKit 기존 credential 경로는 `/Users/gim-yeonsu/.config/livekit/a4-cli-config.yaml`. CLI는 ~/.livekit을 자동 생성하므로 승인 없이 실행 금지. HOME 변경 금지. secrets/개인 원본 Git/로그 저장 금지.
 - 기존 디버그 APK/업무/모델/계정 데이터 삭제 금지. 과거 CLI 부수 설치 정리는 WORKLOG의 정확한44파일/28스킬 범위만 원복 완료, 추가 정리하지 않는다. CDP9227은 해당 기기용 포워드만 작업 종료 시 해제한다.
+
+## 마지막 음성 라우팅 보충
+
+- 실제 own QA dispatch의 기존 private grant로 합성 질문을 조회하여 GPT-OSS120B의 짧은 검색 가능 응답 확인. 실제 전화에서의 부정 반복이 별도로 남아 있었으므로 성공으로 덮지 않는다.
+- 도구 schema가 비는 음성 turn을 일반 문자로 취급해 text-only 후보까지 허용하던 분기를 수정. null=문자, []포함 array=음성 계약으로 native-capable 무료 후보 유지. 실행 도구 subset은 늘리지 않으며 앱 capability 안내는 trusted 전체 공개 목록을 사용.128/128·Worker1aebf6e1 배포, 마지막 실음성 확인 진행.

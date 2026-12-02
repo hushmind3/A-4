@@ -90,11 +90,18 @@ test('dispatch receives the same account, call and admission binding as the nati
       assert.match(body.messages[1].content,/search_web/);
       assert.match(body.messages[1].content,/not by the underlying model/);
       assert.equal(body.messages[1].content.includes('untrusted replacement'),false);
-      assert.equal(body.messages[1].content.includes('read_web_page'),false);
+      assert.match(body.messages[1].content,/read_web_page/);
+      assert.deepEqual(tools.map(t=>t.function.name),['search_web']);
       assert.equal(body.tool_choice,'none');assert.equal(body.max_tokens,192);
       return Response.json({ok:true});
     });
     assert.equal(available.status,200);
+    assert.equal((await voiceCompletion(make({model:'dominion/free-auto',messages:[freshQuestion],tool_choice:'none'}),withDb,async(request,_,user,tools)=>{
+      const body=await request.json();assert.deepEqual(tools,[]);
+      assert.match(body.messages[0].content,/Available public read tools/);
+      assert.deepEqual(body.messages.at(-1),freshQuestion);
+      return Response.json({ok:true});
+    })).status,200);
     assert.equal((await voiceCompletion(make({model:'paid-model'}),withDb,()=>assert.fail())).status,403);
     assert.equal((await voiceCompletion(make({model:'dominion/free-auto',tools:[{function:{name:'delete_account'}}]}),withDb,()=>assert.fail())).status,400);
     active=false;

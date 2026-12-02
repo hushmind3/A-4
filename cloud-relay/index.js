@@ -496,7 +496,8 @@ export function normalizeFreeCompletion(data,model){
     object:'chat.completion',model,choices:[{index:0,message:{role:'assistant',content},
     finish_reason:data.choices[0].finish_reason||'stop'}],usage:data.usage};
 }
-async function freeProxy(request, env, user, firstTimeout=20000, voiceTools=[]) {
+// null is typed inference; an array (including empty) is the voice protocol.
+async function freeProxy(request, env, user, firstTimeout=20000, voiceTools=null) {
   const body = await maxBody(request);
   const model = (await availableModels(env)).find(x => x.id === body.model);
   if (!model || model.backend !== 'free-provider') return err('Free model not available', 503);
@@ -542,7 +543,7 @@ async function freeProxy(request, env, user, firstTimeout=20000, voiceTools=[]) 
     let result;
     try {
       const messages=nativeTools.length?(model.nativeTools?nativeFunctionHistory(body.messages,body.native_tools):externalToolMessages(body.messages,body.native_tools)):body.messages;
-      result=await callFreeProvider(env,model,{...body,messages,tools:model.nativeTools?(voiceTools.length?voiceTools:nativeTools):undefined},{firstTimeout});
+      result=await callFreeProvider(env,model,{...body,messages,tools:model.nativeTools?(voiceTools??nativeTools):undefined},{firstTimeout});
       if(result.ok&&model.nativeTools&&nativeTools.length&&!result.stream){
         const proposal=nativeFunctionReply(result.data,body.native_tools);
         if(proposal)result.data={...result.data,choices:[{...result.data.choices[0],message:{role:'assistant',content:proposal},finish_reason:'stop'}]};
@@ -565,7 +566,7 @@ async function freeProxy(request, env, user, firstTimeout=20000, voiceTools=[]) 
         {headers:{'content-type':'text/event-stream; charset=utf-8','cache-control':'no-store',...h}});
     }
     try{
-      if(voiceTools.length&&Array.isArray(data?.choices?.[0]?.message?.tool_calls))return json(data,200,h);
+      if(voiceTools?.length&&Array.isArray(data?.choices?.[0]?.message?.tool_calls))return json(data,200,h);
       return json(normalizeFreeCompletion(data,model.id),200,h)
     }
     catch(e){markModelResult(model.id,false);await refundQuota();return err('Invalid free provider response',502)}
@@ -680,7 +681,7 @@ async function conversationKey(user,body){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed));
   return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
 }
-export async function routeCompletion(request, env, user, voiceTools=[]) {
+export async function routeCompletion(request, env, user, voiceTools=null) {
   const raw = await request.clone().text();
   let body;
   try { body = JSON.parse(raw); } catch { return err('Invalid JSON'); }
@@ -694,7 +695,7 @@ export async function routeCompletion(request, env, user, voiceTools=[]) {
     // provider's quota pool. Shared quota/cooldown is checked atomically for
     // every attempt, so a failed large model cannot mask a working small one.
     const candidates=ranked.filter(x=>x.backend==='free-provider'&&modelAvailable(x.id)&&
-      (!voiceTools.length||x.nativeTools===true)).slice(0,8);
+      (voiceTools===null||x.nativeTools===true)).slice(0,8);
     const deadline=Date.now()+45000;
     if (!candidates.length) return err('No healthy free models available', 503);
     let lastUnavailable = null;

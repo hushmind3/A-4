@@ -84,6 +84,21 @@ test('voice greeting preserves disabled tools through the actual free route',asy
   assert.equal((await response.json()).choices[0].message.content,'응, 듣고 있어요.');
  }finally{globalThis.fetch=original;sql.close()}
 });
+test('a voice turn without schemas remains on the native voice route without granting tools',async()=>{
+ const {env,sql}=envFor({...groqConfig,KILO_FREE_ENABLED:'1'}),original=globalThis.fetch;
+ try{
+  let calls=0;
+  globalThis.fetch=async(url,opts)=>{
+   calls++;assert.match(url,/\/groq\/chat\/completions$/);
+   const body=JSON.parse(opts.body);assert.equal(body.tools,undefined);assert.equal(body.tool_choice,undefined);
+   return Response.json({model:body.model,choices:[{message:{content:'안녕하세요.'},finish_reason:'stop'}]});
+  };
+  const request=new Request('https://test/v1/realtime/chat/completions',{method:'POST',body:JSON.stringify({
+   model:'dominion/free-auto',messages:[{role:'user',content:'안녕'}],tool_choice:'none'})});
+  const response=await routeCompletion(request,env,{id:'voice-empty-registry',scope:'app'},[]);
+  assert.equal(response.status,200);assert.equal(calls,1);
+ }finally{globalThis.fetch=original;sql.close()}
+});
 test('provider cap is shared atomically across accounts and model IDs',async()=>{
   const {env,sql}=envFor();
   try{

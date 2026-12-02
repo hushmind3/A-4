@@ -130,7 +130,9 @@ export async function voiceCompletion(request,env,complete){
   const tools=names?VOICE_TOOLS.filter(t=>names.includes(t.function.name)):[];
   // Reuse the typed harness's app/model capability boundary after historical
   // chat. Prior assistant claims are not the current tool registry.
-  const publicTools=tools.filter(t=>['search_web','read_web_page'].includes(t.function.name));
+  // App capabilities remain available even on a turn with tools disabled.
+  // This catalog does not add any executable schema to the requested subset.
+  const publicTools=VOICE_TOOLS.filter(t=>['search_web','read_web_page'].includes(t.function.name));
   const messages=Array.isArray(body.messages)?body.messages.slice():body.messages;
   if(publicTools.length&&Array.isArray(messages)){
     const current={role:'system',content:'Available public read tools in this app: '+

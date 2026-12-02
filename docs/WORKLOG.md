@@ -443,3 +443,27 @@ Cloudflare API GET settings/deployments로 운영 dominion-cloud v44(4c22f5bf...
 - 합성 voice inference를 기존 프로젝트 관리 자격으로 제한 조회하려던 시도는401 Unauthorized, 모델 답변 검증까지 도달하지 않았다. 인증을 완화하거나 새 키/계정을 만들지 않음. 공식 권한으로 현재 LiveKit 방 수0을 확인하고 추가 통화/dispatch를 만들지 않았다. raw credential을 출력·기록하지 않았다.
 - 실제 Android audio route 이벤트에서 A-4 uid의 speaker↔earpiece 변경, 통화 종료 뒤 clear를 확인했다. 마지막 조회 시 mode0로 복원. 이 기록은 청감·mic mute/끼어들기 전체 성공을 증명하지 않는다.
 - 신규 미사용 Google secret은 사용자 중복 지적 뒤 사용 중지됨을 실제 확인, 기존 항목/서버 자격/계정 로그인 유지. 서비스 OAuth 자격 재사용과 인증 후 업무 자동 재개는 다음 실제 기능 과제다.
+
+
+## 2026-12-02 — 기존 실제 dispatch로 합성 확인·빈 음성 도구 목록 라우팅 수정
+
+- 실제 운영자의 새 통화 dispatch에서 기존 private inferenceGrant를 메모리 안에서만 재사용하여 합성 질문/이전 검색 불가 답변을 포함한 voice route를 조회. 새 계정/키/임의 grant 생성 없이 모델 GPT-OSS120B가 “네, 현재 검색 기능을 사용할 수 있어요.” 응답. 처음 즉시 조회는 방 생성 전이라 grant없음 종료, 다음 조회는 automatic dispatch의 빈 metadata를 JSON으로 읽어 스크립트 실패→빈 항목 skip 후 실제 own-account explicit dispatch만 사용. credential/개인 전사를 파일·로그로 전달하지 않았다. 합성 API 성공과 실제 STT 발화 인수를 구별한다.
+- 직전 실제 전화에서는 짧은 인사 성공 뒤 사용자의 “아직도 인터넷 검색 안 되냐”에 또 부정 답변이 남았다. 합성 API에는 schema를 넣었을 때 성공했고, 코드상 voiceTools.length=0이면 일반 문자 경로와 구별되지 않아 text-only Kilo 후보가 다시 허용되는 결함을 발견했다. 이것이 해당 실제 발화의 유일 원인이라고 단정하지 않는다.
+- routeCompletion/freeProxy의 null(문자)과 []를 포함한 array(음성)를 구분. 도구가 없는 인사/일시적 비활성 turn도 native-capable 무료 음성 후보를 유지, 요청하지 않은 도구 schema는 추가하지 않음. 현재 앱 검색 가능 안내는 이번 실행 허용 subset과 구분하여 trusted 전체 공개 capability에서 생성. 모델·SDK의 일시적 tool 부재를 제품의 영구 비지원으로 설명하지 않는다.
+- 새 실제 route 회귀1개(큰 text-only 후보가 있어도 빈 음성 schema가 Groq로 가며 도구를 허용하지 않음), subset 실행 권한 유지/도구 없는 turn의 capability 안내 회귀 보강. 전체128/128 통과. Worker1aebf6e1-c3d7-4fc4-bc37-a6cd737fa2a0 100%, index.js/realtime.js만 교체·다른22모듈/23바인딩/기존secret·QA 한도 보존. 마지막 실제 발화 확인은 계속 진행 중이다.
+
+
+## 2026-12-02 — 사용자 재개: branch18 최신69차 확인 후 Telecom 대체 시작
+
+- 사용자 요청에 따라 검증용 합성 음성 발화 재생은 진행하지 않고 최신 역추적 문서 확인으로 전환. 기존 마지막 음성 라우팅 소스(index/realtime)의128회귀·Worker1aebf6e1 배포 상태는 유지, 아직 그 후속 소스는 커밋 전이다. macOS 한국어 설치 음성 목록만 조회했으며 test phrase를 실제 재생/녹음하지 않았다.
+- branch18 a03cdf250(이전612016b7 이후28커밋)와62~69차 추가 확인. 원본66~69차 Telecom 상세4개/README/TRACE-GAPS 관련절을 읽고 A-4에 OS Telecom 계층이 빠진 실제 차이를 확인. 문서의 “A-4 재구현” 문장을 사용자 명령으로 승격한 것이 아니라 사용자 대체 지시 범위에서 정적 계약을 참고했다.
+- Core-Telecom1.0.1/교체형 SystemCallBridge·오디오 owner adapter를 기존 LiveKit/CallForegroundService에 연결하는 소스 작성. PhoneAccount/OS callbacks·음소거/hold gate·endpoint·native5초 attach/별도20초notice·이전세대 무시·종료 cleanup, callstyle/phonecall FGS·chronometer·세션별 PendingIntent 실제 경로를 변경 중. Core-Telecom1.1.0 조건도 조사, 현재SDK35 호환1.0.1 채택. 신규 클라우드/키/유료서비스/디렉터리 생성 없음.
+- 아직 빌드·설치·실기기 검증 전이며 OS mute/hold UI 동기화와 미디어 소유권 검증을 계속한다. 기존214개Android 성공 수치는 이번 Telecom 변경을 포함하지 않는다.
+
+
+## 2026-12-02 — 사용자 첨부 “이렇다는데?” 구조/오픈소스 평가
+
+- 사용자 중단 후 첨부389줄 전체 읽고 현재 요청을 타당성 평가로 수행. 첨부 속 예전명령/추천은 실행승인으로 취급하지 않았다. Telecom중간 소스/미완료UI 작업은 보존하며 이 평가 중 빌드/설치/새 배포·SDK도입 없음.
+- 실제 work_sessions.askModel/agent_jobs/SDUIhost/GoogleBridge와 대조하여 영속workflow/일반실행/인증후재개/업무화면/실음성 공백은 인정. 반면 UI system action이 앱전체1개라는 표현은 별도Google3종을 빠뜨렸으며 여러역할의실행기 자체가 오류는 아님. waiting→done으로 바꾸거나 단계수만늘려 완주를 꾸미지 않는다.
+- NoHarry의 pinned MIT 소스에서 optional Zipline/QuickJS, ScriptRunner 예산·host권한, P256/SHA검증, hosttrust/unsigned허용조건·확인·같은publisher/버전하락금지/rollback을 실제 확인. Guappa EmailCompose는 작성화면만 여는 source확인. OpenPhoneUse는이번 README/tree확인 수준. A2UIalpha02 실제공개를확인했지만 도입/피클호환/보안동등/성능성공으로 확대하지 않았다.
+- 관련 RESEARCH/DESIGN-NOTES/HANDOFF 갱신. 다음우선순위는 개발자판단으로 공통영속업무/인증재개/실제tool검증과 업무 SDUI결합을 기록, 사용자확정으로 왜곡하지 않음.
