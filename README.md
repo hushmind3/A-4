@@ -1,5 +1,10 @@
 # A-4 — 독립 모바일 AI 비서
 
+![A-4 · Android AI 비서 — 소스 구성도](docs/media/source-map.svg)
+
+> **소스 구성도:** [확인한 원본 코드](https://github.com/hushmind3/A-4/blob/8e288230f73c11ab6464e6ecd657aa595e4295cf/client/src/main/java/com/dominion/mobile/MainActivity.kt)를 기반으로 작성했습니다. 실제 실행 화면이나 기능 동작을 검증한 스크린샷이 아닙니다.
+
+
 Kotlin·Jetpack Compose 기반 Android 네이티브 개인 비서·메신저. Google 계정으로 Cloudflare 기반 서버를 이용한다. PC용 DOMINION은 참고·선별 이식 대상이며 실행 의존성이 아니다.
 
 ## 개발 문서
