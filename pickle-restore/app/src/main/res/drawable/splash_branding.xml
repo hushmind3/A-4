@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:height="80.0dp" android:width="200.0dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item android:gravity="center" android:height="24.0dp" android:width="71.540985dp" android:drawable="@drawable/onboarding_splash_wordmark" />
+</layer-list>

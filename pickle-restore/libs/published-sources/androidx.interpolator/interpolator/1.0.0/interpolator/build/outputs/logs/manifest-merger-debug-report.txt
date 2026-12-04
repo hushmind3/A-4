@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml:1:1-72
+INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml:1:1-72
+	package
+		INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml:1:11-69
+uses-sdk
+INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml
+INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/gim-yeonsu/ai-1-branch19/native-restore/libs/published-sources/androidx.interpolator/interpolator/1.0.0/interpolator/AndroidManifest.xml

@@ -1,0 +1,7859 @@
+{
+  "atoms": {
+    "attachment_menu": {
+      "props": {
+        "focus_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "bool"
+        },
+        "panel_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "bool"
+        },
+        "rows": {
+          "kind": "menu_rows"
+        }
+      },
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "agent_page": {
+      "props": {
+        "blocks": {
+          "kind": "data_ref",
+          "required": true
+        },
+        "control_path": {
+          "kind": "template"
+        },
+        "hero_parallax": {
+          "kind": "bool"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "arc_spinner": {
+      "props": {
+        "trim": {
+          "kind": "number",
+          "required": true
+        },
+        "line_width": {
+          "kind": "number",
+          "required": true
+        },
+        "tint": {
+          "kind": "color",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "avatar": {
+      "props": {
+        "size": {
+          "kind": "number",
+          "scaled": true,
+          "required": true
+        },
+        "asset": {
+          "kind": "asset_name"
+        },
+        "runtime_path": {
+          "kind": "template"
+        },
+        "ring_opacity": {
+          "kind": "number"
+        },
+        "badge_size": {
+          "kind": "expression_number",
+          "scaled": true
+        },
+        "badge_asset": {
+          "kind": "asset_name"
+        },
+        "badge_runtime_path": {
+          "kind": "template"
+        },
+        "badge_glyph_asset": {
+          "kind": "asset_name"
+        },
+        "badge_glyph_size": {
+          "kind": "expression_number",
+          "scaled": true
+        },
+        "badge_offset": {
+          "kind": "number",
+          "scaled": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "blur_fill": {
+      "props": {
+        "radius": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "fill": {
+          "kind": "color_or_gradient",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "browser_live_view": {
+      "props": {
+        "request_id": {
+          "kind": "template",
+          "required": true
+        },
+        "trackpad_mode": {
+          "kind": "expression_bool"
+        },
+        "recenter_signal": {
+          "kind": "expression_number"
+        },
+        "paste_signal": {
+          "kind": "expression_number"
+        },
+        "done_signal": {
+          "kind": "expression_number"
+        },
+        "stream_ready_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "connect_retry_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "answer_retrying_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "sending_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "terminal_notice_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "keyboard_open_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "bubbles_calendar": {
+      "props": {
+        "day_counts": {
+          "kind": "data_ref",
+          "required": true
+        },
+        "horizontal_inset": {
+          "kind": "expression_number"
+        },
+        "value": {
+          "kind": "template",
+          "required": true
+        },
+        "value_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        }
+      },
+      "children": "none",
+      "events": [
+        "commit"
+      ]
+    },
+    "button": {
+      "props": {
+        "press": {
+          "kind": "press"
+        },
+        "disabled": {
+          "kind": "expression_bool"
+        },
+        "haptic": {
+          "kind": "enum",
+          "values": [
+            "light_impact",
+            "medium_impact",
+            "rigid_impact",
+            "selection",
+            "success_notification"
+          ]
+        },
+        "accessibility_label": {
+          "kind": "template"
+        },
+        "accessibility_hidden": {
+          "kind": "expression_bool"
+        },
+        "accessibility_selected": {
+          "kind": "expression_bool"
+        },
+        "accessibility_value": {
+          "kind": "template"
+        },
+        "confirm_title": {
+          "kind": "template"
+        },
+        "confirm_message": {
+          "kind": "template"
+        },
+        "confirm_label": {
+          "kind": "template"
+        },
+        "confirm_cancel_label": {
+          "kind": "template"
+        },
+        "confirm_destructive": {
+          "kind": "bool"
+        }
+      },
+      "children": "list",
+      "events": [
+        "tap"
+      ]
+    },
+    "camera_tile": {
+      "props": {},
+      "children": "none",
+      "events": []
+    },
+    "carousel": {
+      "props": {
+        "header": {
+          "kind": "node"
+        },
+        "index_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "index": {
+          "kind": "expression_number"
+        },
+        "offset_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "page_inset": {
+          "kind": "number",
+          "scaled": true
+        },
+        "progress_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "refresh_enabled": {
+          "kind": "expression_bool"
+        },
+        "spacing": {
+          "kind": "number",
+          "scaled": true
+        },
+        "top_inset": {
+          "kind": "expression_number",
+          "scaled": true
+        }
+      },
+      "children": "list",
+      "events": [
+        "index_change",
+        "refresh"
+      ]
+    },
+    "chat_room": {
+      "props": {
+        "search_active": {
+          "kind": "expression_bool"
+        },
+        "search_query": {
+          "kind": "template"
+        },
+        "search_focus": {
+          "kind": "expression_bool",
+          "required": true
+        },
+        "calendar_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "bool"
+        },
+        "activity_label_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "activity_kind_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "activity_tool_used_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "composer_hidden": {
+          "kind": "expression_bool"
+        },
+        "composer_disabled": {
+          "kind": "expression_bool"
+        },
+        "observer_text": {
+          "kind": "template"
+        },
+        "tail": {
+          "kind": "node"
+        }
+      },
+      "children": "list",
+      "events": [
+        "intro_tap",
+        "shown"
+      ]
+    },
+    "chat_search_calendar": {
+      "props": {},
+      "children": "none",
+      "events": []
+    },
+    "color_sliders": {
+      "props": {
+        "value": {
+          "kind": "template",
+          "required": true
+        },
+        "value_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "track_height": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "knob_diameter": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "row_spacing": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "knob_color": {
+          "kind": "color",
+          "required": true
+        },
+        "track_border_color": {
+          "kind": "color"
+        },
+        "knob_border_color": {
+          "kind": "color"
+        },
+        "knob_border_width": {
+          "kind": "number",
+          "scaled": true
+        },
+        "knob_shadow": {
+          "kind": "shadow_name"
+        }
+      },
+      "children": "none",
+      "events": [
+        "change"
+      ],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "drag_dismiss": {
+      "props": {
+        "offset_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "min_distance": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "dismiss_threshold": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "enabled": {
+          "kind": "expression_bool"
+        },
+        "snapback": {
+          "kind": "motion_ref",
+          "required": true
+        },
+        "exit": {
+          "kind": "motion_ref"
+        }
+      },
+      "children": "list",
+      "events": [
+        "dismiss"
+      ]
+    },
+    "embedded_screen": {
+      "props": {
+        "params": {
+          "kind": "params_map"
+        },
+        "route": {
+          "kind": "route_name",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "energy_gauge": {
+      "props": {
+        "pct": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "variant": {
+          "kind": "enum",
+          "required": true,
+          "values": [
+            "home",
+            "chat",
+            "cta",
+            "profile"
+          ]
+        },
+        "estimate_pct": {
+          "kind": "expression_number"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "chip_group": {
+      "props": {
+        "group": {
+          "kind": "template",
+          "required": true
+        },
+        "label": {
+          "kind": "template"
+        },
+        "options": {
+          "kind": "template"
+        },
+        "preview_count": {
+          "kind": "number"
+        },
+        "placement": {
+          "kind": "enum",
+          "values": [
+            "group",
+            "custom"
+          ]
+        },
+        "selected_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "custom_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "expanded_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "count_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "chip_group_set": {
+      "props": {
+        "scroll_outset": {
+          "kind": "number",
+          "scaled": true
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "flow": {
+      "props": {
+        "spacing": {
+          "kind": "number",
+          "scaled": true
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "glyph": {
+      "props": {
+        "name": {
+          "kind": "glyph_name",
+          "required": true
+        },
+        "tint": {
+          "kind": "color"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "grid": {
+      "props": {
+        "columns": {
+          "kind": "number",
+          "required": true
+        },
+        "column_spacing": {
+          "kind": "number",
+          "scaled": true
+        },
+        "row_spacing": {
+          "kind": "number",
+          "scaled": true
+        },
+        "align": {
+          "kind": "enum",
+          "values": [
+            "leading",
+            "trailing"
+          ]
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "hold_pull": {
+      "props": {
+        "offset_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "hold_duration": {
+          "kind": "number",
+          "required": true
+        },
+        "pull_threshold": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "swipe_threshold": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "snapback": {
+          "kind": "motion_ref",
+          "required": true
+        }
+      },
+      "children": "list",
+      "events": [
+        "tap",
+        "hold",
+        "pull",
+        "swipe_up"
+      ]
+    },
+    "image": {
+      "props": {
+        "asset": {
+          "kind": "asset_name"
+        },
+        "system": {
+          "kind": "template"
+        },
+        "runtime_path": {
+          "kind": "template"
+        },
+        "tint": {
+          "kind": "color"
+        },
+        "fit": {
+          "kind": "enum",
+          "values": [
+            "stretch",
+            "fit",
+            "fill"
+          ]
+        },
+        "mirror_x": {
+          "kind": "bool"
+        },
+        "rotation_deg": {
+          "kind": "number"
+        },
+        "zoom": {
+          "kind": "number"
+        },
+        "absolute_offset": {
+          "kind": "offset_pair",
+          "scaled": true
+        },
+        "failure_system": {
+          "kind": "template"
+        },
+        "failure_tint": {
+          "kind": "color"
+        },
+        "arrive": {
+          "kind": "motion_ref"
+        },
+        "accessibility_label": {
+          "kind": "template"
+        }
+      },
+      "children": "none",
+      "events": [
+        "tap"
+      ]
+    },
+    "jaum": {
+      "props": {
+        "glyph": {
+          "kind": "template",
+          "required": true
+        },
+        "name": {
+          "kind": "template"
+        },
+        "material": {
+          "kind": "template"
+        },
+        "color": {
+          "kind": "template"
+        },
+        "size": {
+          "kind": "number",
+          "scaled": true,
+          "required": true
+        },
+        "mode": {
+          "kind": "enum",
+          "values": [
+            "still",
+            "idle",
+            "interactive"
+          ]
+        },
+        "framing": {
+          "kind": "enum",
+          "values": [
+            "portrait",
+            "stage",
+            "icon"
+          ]
+        },
+        "canvas_size": {
+          "kind": "number",
+          "scaled": true
+        },
+        "voice": {
+          "kind": "template"
+        },
+        "activity": {
+          "kind": "template"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "jelly_button": {
+      "props": {
+        "count": {
+          "kind": "expression_number"
+        },
+        "plus_badge": {
+          "kind": "bool"
+        },
+        "dot": {
+          "kind": "expression_bool"
+        }
+      },
+      "children": "none",
+      "events": [
+        "summoned",
+        "plus_tap"
+      ],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "loading_placeholder": {
+      "props": {},
+      "children": "none",
+      "events": []
+    },
+    "long_press_menu": {
+      "props": {
+        "accessibility_label": {
+          "kind": "template"
+        },
+        "accessibility_selected": {
+          "kind": "expression_bool"
+        },
+        "accessibility_value": {
+          "kind": "template"
+        },
+        "haptic": {
+          "kind": "enum",
+          "values": [
+            "light_impact",
+            "medium_impact",
+            "rigid_impact",
+            "selection",
+            "success_notification"
+          ]
+        },
+        "press": {
+          "kind": "press"
+        },
+        "rows": {
+          "kind": "menu_rows",
+          "required": true
+        },
+        "tap_haptic": {
+          "kind": "enum",
+          "values": [
+            "light_impact",
+            "medium_impact",
+            "rigid_impact",
+            "selection",
+            "success_notification"
+          ]
+        }
+      },
+      "children": "list",
+      "events": [
+        "tap"
+      ]
+    },
+    "map_thumbnail": {
+      "props": {
+        "span_m": {
+          "kind": "number"
+        },
+        "latitude": {
+          "kind": "expression_number"
+        },
+        "longitude": {
+          "kind": "expression_number"
+        },
+        "supersample": {
+          "kind": "number"
+        },
+        "user_dot_size": {
+          "kind": "number"
+        },
+        "user_dot_color": {
+          "kind": "color"
+        },
+        "user_dot_stroke_width": {
+          "kind": "number"
+        },
+        "user_dot_stroke_color": {
+          "kind": "color"
+        },
+        "user_dot_shadow": {
+          "kind": "shadow_name"
+        },
+        "cone_radius": {
+          "kind": "number"
+        },
+        "cone_angle_deg": {
+          "kind": "number"
+        },
+        "cone_color": {
+          "kind": "color"
+        },
+        "arrive": {
+          "kind": "motion_ref"
+        },
+        "heading_follow": {
+          "kind": "motion_ref"
+        }
+      },
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "mini_map": {
+      "props": {
+        "range_m": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "send_range_m": {
+          "kind": "expression_number"
+        },
+        "range_fill_color": {
+          "kind": "color",
+          "required": true
+        },
+        "range_stroke_color": {
+          "kind": "color",
+          "required": true
+        },
+        "range_stroke_width": {
+          "kind": "number"
+        },
+        "selected_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "bool"
+        },
+        "latitude_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "longitude_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "address_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "in_range_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "located_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "camera_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "closing_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "origin_anchor": {
+          "kind": "template"
+        },
+        "self_name": {
+          "kind": "template"
+        },
+        "self_avatar_path": {
+          "kind": "template"
+        },
+        "user_marker": {
+          "kind": "node",
+          "required": true,
+          "item": "marker"
+        },
+        "self_marker": {
+          "kind": "node",
+          "required": true,
+          "item": "marker",
+          "item_fields": {
+            "name": "string",
+            "avatar_path": "string"
+          }
+        },
+        "peer_marker": {
+          "kind": "node",
+          "required": true,
+          "item": "marker",
+          "item_fields": {
+            "user_id": "string",
+            "name": "string",
+            "portrait_url": "string"
+          }
+        },
+        "cluster_marker": {
+          "kind": "node",
+          "required": true,
+          "item": "marker",
+          "item_fields": {
+            "count": "number"
+          }
+        },
+        "pin_marker": {
+          "kind": "node",
+          "required": true,
+          "item": "marker"
+        },
+        "user_marker_anchor": {
+          "kind": "number_array"
+        },
+        "self_marker_anchor": {
+          "kind": "number_array"
+        },
+        "peer_marker_anchor": {
+          "kind": "number_array"
+        },
+        "cluster_marker_anchor": {
+          "kind": "number_array"
+        },
+        "pin_marker_anchor": {
+          "kind": "number_array"
+        },
+        "clustering": {
+          "kind": "bool"
+        },
+        "cluster_tap": {
+          "kind": "enum",
+          "values": [
+            "zoom",
+            "none"
+          ]
+        },
+        "cluster_zoom_padding": {
+          "kind": "number"
+        },
+        "peer_tap_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "cluster_tap_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "reveal_open": {
+          "kind": "motion_ref"
+        },
+        "reveal_close": {
+          "kind": "motion_ref"
+        },
+        "reveal_fade_in": {
+          "kind": "motion_ref"
+        },
+        "reveal_fade_out": {
+          "kind": "motion_ref"
+        },
+        "chrome_fade_in": {
+          "kind": "motion_ref"
+        },
+        "chrome_fade_out": {
+          "kind": "motion_ref"
+        },
+        "reduced_motion_fade": {
+          "kind": "motion_ref"
+        },
+        "reveal_origin_radius": {
+          "kind": "number"
+        },
+        "pin_appear": {
+          "kind": "motion_ref"
+        },
+        "pin_appear_scale": {
+          "kind": "number"
+        },
+        "pin_move": {
+          "kind": "motion_ref"
+        },
+        "user_dot_move": {
+          "kind": "motion_ref"
+        },
+        "range_fade": {
+          "kind": "motion_ref"
+        },
+        "camera_move": {
+          "kind": "motion_ref"
+        },
+        "camera_min_span_m": {
+          "kind": "expression_number"
+        },
+        "camera_span_range_factor": {
+          "kind": "number"
+        },
+        "camera_fit_padding": {
+          "kind": "number"
+        },
+        "camera_inset_top": {
+          "kind": "expression_number"
+        },
+        "camera_inset_bottom": {
+          "kind": "expression_number"
+        },
+        "camera_inset_horizontal": {
+          "kind": "number"
+        },
+        "map_margin_vertical": {
+          "kind": "number"
+        },
+        "map_margin_horizontal": {
+          "kind": "number"
+        },
+        "map_style": {
+          "kind": "enum",
+          "values": [
+            "standard",
+            "muted"
+          ]
+        },
+        "map_poi": {
+          "kind": "bool"
+        },
+        "map_buildings": {
+          "kind": "bool"
+        },
+        "map_rotation": {
+          "kind": "bool"
+        },
+        "address_format": {
+          "kind": "enum",
+          "values": [
+            "street",
+            "street_locality",
+            "locality",
+            "name"
+          ]
+        }
+      },
+      "children": "list",
+      "events": [
+        "select",
+        "closed",
+        "peer_tap",
+        "cluster_tap"
+      ],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "video_loop": {
+      "props": {
+        "runtime_path": {
+          "kind": "template",
+          "required": true
+        },
+        "playing": {
+          "kind": "expression_bool"
+        },
+        "fit": {
+          "kind": "enum",
+          "values": [
+            "fit",
+            "fill"
+          ]
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "card_strip": {
+      "props": {
+        "index_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "progress": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "card_width": {
+          "kind": "number",
+          "scaled": true
+        },
+        "card_height": {
+          "kind": "number",
+          "scaled": true
+        },
+        "small_scale": {
+          "kind": "number"
+        },
+        "small_opacity": {
+          "kind": "number"
+        },
+        "spacing": {
+          "kind": "number",
+          "scaled": true
+        },
+        "corner_radius": {
+          "kind": "number",
+          "scaled": true
+        }
+      },
+      "children": "list",
+      "events": [
+        "select"
+      ]
+    },
+    "nested_nav": {
+      "props": {
+        "destinations": {
+          "kind": "destinations",
+          "required": true
+        },
+        "landing": {
+          "kind": "landing"
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "page_dots": {
+      "props": {
+        "count": {
+          "kind": "number",
+          "required": true
+        },
+        "index": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "active_color": {
+          "kind": "color",
+          "required": true
+        },
+        "inactive_color": {
+          "kind": "color",
+          "required": true
+        },
+        "spacing": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "dot_size": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "place_search": {
+      "props": {
+        "query": {
+          "kind": "template",
+          "required": true
+        },
+        "kinds": {
+          "kind": "enum",
+          "values": [
+            "localities",
+            "places"
+          ]
+        },
+        "results_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "array"
+        },
+        "pick_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "latitude_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "longitude_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "selected_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "address_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "busy_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "empty_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "debounce_ms": {
+          "kind": "number"
+        },
+        "bias_span_m": {
+          "kind": "number"
+        },
+        "result_limit": {
+          "kind": "number"
+        }
+      },
+      "children": "none",
+      "events": [
+        "select"
+      ]
+    },
+    "progress_spinner": {
+      "props": {
+        "tint": {
+          "kind": "color"
+        },
+        "size": {
+          "kind": "enum",
+          "values": [
+            "small",
+            "large"
+          ]
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "popover": {
+      "props": {
+        "presented_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "bool"
+        },
+        "content": {
+          "kind": "node",
+          "required": true
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "progressive_blur": {
+      "props": {
+        "constant_until": {
+          "kind": "number",
+          "scaled": true
+        },
+        "max_radius": {
+          "kind": "number",
+          "scaled": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "qr_code": {
+      "props": {
+        "content": {
+          "kind": "template",
+          "required": true
+        },
+        "logo_size": {
+          "kind": "number"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "radius_map": {
+      "props": {
+        "radius_m": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "fill_color": {
+          "kind": "color",
+          "required": true
+        },
+        "stroke_color": {
+          "kind": "color",
+          "required": true
+        },
+        "stroke_width": {
+          "kind": "number",
+          "scaled": true
+        },
+        "center_color": {
+          "kind": "color",
+          "required": true
+        },
+        "latitude": {
+          "kind": "expression_number"
+        },
+        "longitude": {
+          "kind": "expression_number"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "screen": {
+      "props": {
+        "header": {
+          "kind": "node"
+        },
+        "footer_scrim": {
+          "kind": "node"
+        }
+      },
+      "children": "list",
+      "events": [
+        "data_loaded",
+        "mounted",
+        "edge_swipe_left",
+        "tab_reselect",
+        "focus_item"
+      ]
+    },
+    "scroll": {
+      "props": {
+        "axis": {
+          "kind": "enum",
+          "values": [
+            "v",
+            "h"
+          ]
+        },
+        "indicators": {
+          "kind": "bool"
+        },
+        "bounce": {
+          "kind": "bool"
+        },
+        "top_fade": {
+          "kind": "number"
+        },
+        "bottom_fade": {
+          "kind": "number"
+        },
+        "pin_bottom": {
+          "kind": "bool"
+        },
+        "pin_slack": {
+          "kind": "number"
+        },
+        "offset_local": {
+          "kind": "local_name",
+          "requires_type": "number"
+        },
+        "hide_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "segment_switcher": {
+      "props": {
+        "progress": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "indicator_fill": {
+          "kind": "color",
+          "required": true
+        },
+        "spacing": {
+          "kind": "number",
+          "scaled": true
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "segmented_picker": {
+      "props": {
+        "value": {
+          "kind": "template",
+          "required": true
+        },
+        "value_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "segments": {
+          "kind": "segments",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "shape": {
+      "props": {
+        "kind": {
+          "kind": "enum",
+          "required": true,
+          "values": [
+            "rect",
+            "capsule",
+            "circle",
+            "ellipse"
+          ]
+        },
+        "fill": {
+          "kind": "color_or_gradient"
+        },
+        "stroke_color": {
+          "kind": "color_or_expression"
+        },
+        "stroke_width": {
+          "kind": "expression_number"
+        },
+        "rotation_deg": {
+          "kind": "number"
+        },
+        "absolute_offset": {
+          "kind": "offset_pair",
+          "scaled": true
+        },
+        "sweep": {
+          "kind": "bool"
+        }
+      },
+      "children": "list",
+      "events": [
+        "tap"
+      ]
+    },
+    "shimmer_fill": {
+      "props": {
+        "color": {
+          "kind": "color",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "shimmer_text": {
+      "props": {
+        "content": {
+          "kind": "template"
+        },
+        "base_opacity": {
+          "kind": "number"
+        },
+        "markdown": {
+          "kind": "expression_bool"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "slider": {
+      "props": {
+        "value": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "value_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "min": {
+          "kind": "number"
+        },
+        "max": {
+          "kind": "number"
+        },
+        "stops": {
+          "kind": "number_array"
+        },
+        "track_height": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "track_color": {
+          "kind": "color",
+          "required": true
+        },
+        "fill_color": {
+          "kind": "color"
+        },
+        "knob_diameter": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "knob_color": {
+          "kind": "color",
+          "required": true
+        },
+        "knob_border_color": {
+          "kind": "color"
+        },
+        "knob_border_width": {
+          "kind": "number",
+          "scaled": true
+        },
+        "knob_shadow": {
+          "kind": "shadow_name"
+        },
+        "knob_width": {
+          "kind": "number",
+          "scaled": true
+        },
+        "knob_height": {
+          "kind": "number",
+          "scaled": true
+        },
+        "knob_glass": {
+          "kind": "bool"
+        },
+        "tick_values": {
+          "kind": "number_array"
+        },
+        "tick_width": {
+          "kind": "number",
+          "scaled": true
+        },
+        "tick_height": {
+          "kind": "number",
+          "scaled": true
+        },
+        "tick_color": {
+          "kind": "color"
+        },
+        "tick_fill_color": {
+          "kind": "color"
+        },
+        "trailing_inset": {
+          "kind": "number",
+          "scaled": true
+        },
+        "haptic": {
+          "kind": "enum",
+          "values": [
+            "light_impact",
+            "medium_impact",
+            "rigid_impact",
+            "selection",
+            "success_notification"
+          ]
+        },
+        "dimmed": {
+          "kind": "expression_bool"
+        },
+        "dim_opacity": {
+          "kind": "number"
+        }
+      },
+      "children": "none",
+      "events": [
+        "change",
+        "commit"
+      ]
+    },
+    "spacer": {
+      "props": {
+        "min_length": {
+          "kind": "number",
+          "scaled": true
+        },
+        "weight": {
+          "kind": "number"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "speech_glow": {
+      "props": {},
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "spinner_ring": {
+      "props": {
+        "tint": {
+          "kind": "color"
+        },
+        "line_width": {
+          "kind": "number"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "stack": {
+      "props": {
+        "axis": {
+          "kind": "enum",
+          "required": true,
+          "values": [
+            "v",
+            "h",
+            "z"
+          ]
+        },
+        "spacing": {
+          "kind": "number",
+          "scaled": true
+        },
+        "align": {
+          "kind": "enum",
+          "values": [
+            "top_leading",
+            "top",
+            "top_trailing",
+            "leading",
+            "center",
+            "trailing",
+            "bottom_leading",
+            "bottom",
+            "bottom_trailing"
+          ]
+        },
+        "anchor": {
+          "kind": "anchor_name"
+        },
+        "accessibility_label": {
+          "kind": "template"
+        },
+        "lazy": {
+          "kind": "bool"
+        },
+        "accessibility_hidden": {
+          "kind": "expression_bool"
+        },
+        "accessibility_selected": {
+          "kind": "expression_bool"
+        },
+        "accessibility_value": {
+          "kind": "template"
+        }
+      },
+      "children": "list",
+      "events": [
+        "tap",
+        "swipe_left",
+        "swipe_right",
+        "seen"
+      ]
+    },
+    "stage": {
+      "props": {
+        "occluded": {
+          "kind": "expression_bool",
+          "required": true
+        },
+        "scene_active": {
+          "kind": "expression_bool",
+          "required": true
+        },
+        "inspect": {
+          "kind": "expression_bool"
+        },
+        "framing_inset_top": {
+          "kind": "expression_number"
+        },
+        "framing_inset_bottom": {
+          "kind": "expression_number"
+        },
+        "framing_top_anchor": {
+          "kind": "template"
+        },
+        "framing_bottom_anchor": {
+          "kind": "template"
+        },
+        "world": {
+          "kind": "enum",
+          "required": true,
+          "values": [
+            "none",
+            "present"
+          ]
+        },
+        "floor": {
+          "kind": "enum",
+          "values": [
+            "plain",
+            "studio"
+          ]
+        },
+        "look_preview": {
+          "kind": "expression_bool"
+        },
+        "body_color": {
+          "kind": "template"
+        },
+        "line_id": {
+          "kind": "template"
+        }
+      },
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "subagent_face": {
+      "props": {
+        "animated": {
+          "kind": "expression_bool"
+        },
+        "size": {
+          "kind": "number",
+          "scaled": true,
+          "required": true
+        },
+        "tint": {
+          "kind": "color_or_expression",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "swipe_actions": {
+      "props": {
+        "action": {
+          "kind": "node",
+          "required": true
+        },
+        "action_label": {
+          "kind": "template"
+        },
+        "reveal_offset": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "action_inset": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "action_gap": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "action_size": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "commit_fraction": {
+          "kind": "number",
+          "required": true
+        },
+        "settle": {
+          "kind": "motion_ref",
+          "required": true
+        },
+        "close_when": {
+          "kind": "expression_bool"
+        },
+        "commit_when": {
+          "kind": "expression_bool"
+        }
+      },
+      "children": "list",
+      "events": [
+        "drag_start",
+        "reveal",
+        "zone_enter",
+        "zone_exit",
+        "close",
+        "commit"
+      ]
+    },
+    "system_menu": {
+      "props": {
+        "icon_asset": {
+          "kind": "asset_name",
+          "required": true
+        },
+        "icon_size": {
+          "kind": "number",
+          "scaled": true
+        },
+        "icon_opacity": {
+          "kind": "number"
+        },
+        "icon_tint": {
+          "kind": "color"
+        },
+        "appearance": {
+          "kind": "enum",
+          "values": [
+            "dark"
+          ]
+        },
+        "haptic": {
+          "kind": "enum",
+          "values": [
+            "light_impact",
+            "medium_impact",
+            "rigid_impact",
+            "selection",
+            "success_notification"
+          ]
+        },
+        "rows": {
+          "kind": "menu_rows",
+          "required": true
+        },
+        "accessibility_label": {
+          "kind": "template"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "system_sheet": {
+      "props": {},
+      "children": "list",
+      "events": []
+    },
+    "system_cover": {
+      "props": {
+        "when": {
+          "kind": "expression_bool"
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "spotlight_scrim": {
+      "props": {
+        "anchor": {
+          "kind": "template",
+          "required": true
+        },
+        "pass_hits": {
+          "kind": "bool"
+        },
+        "pass_stage_camera": {
+          "kind": "expression_bool"
+        },
+        "inset_horizontal": {
+          "kind": "number"
+        },
+        "inset_vertical": {
+          "kind": "number"
+        },
+        "corner_radius": {
+          "kind": "number"
+        },
+        "opacity": {
+          "kind": "expression_number",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "anchor_frame": {
+      "props": {
+        "anchor": {
+          "kind": "template"
+        },
+        "x": {
+          "kind": "expression_number"
+        },
+        "y": {
+          "kind": "expression_number"
+        },
+        "inset_horizontal": {
+          "kind": "number"
+        },
+        "inset_vertical": {
+          "kind": "number"
+        },
+        "x_edge": {
+          "kind": "enum",
+          "values": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "x_align": {
+          "kind": "enum",
+          "values": [
+            "leading",
+            "center",
+            "trailing"
+          ]
+        },
+        "offset_x": {
+          "kind": "number"
+        },
+        "y_edge": {
+          "kind": "enum",
+          "values": [
+            "top",
+            "center",
+            "bottom"
+          ]
+        },
+        "y_align": {
+          "kind": "enum",
+          "values": [
+            "top",
+            "center",
+            "bottom"
+          ]
+        },
+        "offset_y": {
+          "kind": "number"
+        },
+        "bounds_inset": {
+          "kind": "number"
+        }
+      },
+      "children": "list",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tap_menu": {
+      "props": {
+        "accessibility_label": {
+          "kind": "template",
+          "required": true
+        },
+        "haptic": {
+          "kind": "enum",
+          "values": [
+            "light_impact",
+            "medium_impact",
+            "rigid_impact",
+            "selection",
+            "success_notification"
+          ]
+        },
+        "press": {
+          "kind": "press"
+        },
+        "rows": {
+          "kind": "menu_rows",
+          "required": true
+        }
+      },
+      "children": "list",
+      "events": []
+    },
+    "tap_pulse": {
+      "props": {
+        "anchor": {
+          "kind": "template",
+          "required": true
+        },
+        "inset_horizontal": {
+          "kind": "number"
+        },
+        "inset_vertical": {
+          "kind": "number"
+        },
+        "corner_radius": {
+          "kind": "number"
+        }
+      },
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "tear": {
+      "props": {
+        "travel": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "threshold_ratio": {
+          "kind": "number",
+          "required": true
+        },
+        "rubber_band": {
+          "kind": "number",
+          "required": true
+        },
+        "haptic_step": {
+          "kind": "number",
+          "required": true
+        },
+        "completion_interval_ms": {
+          "kind": "number",
+          "required": true
+        },
+        "progress_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "number"
+        },
+        "pressed_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        }
+      },
+      "children": "none",
+      "events": [
+        "complete"
+      ]
+    },
+    "text": {
+      "props": {
+        "content": {
+          "kind": "template"
+        },
+        "runs": {
+          "kind": "runs"
+        },
+        "line_limit": {
+          "kind": "number"
+        },
+        "numeric_transition": {
+          "kind": "bool"
+        },
+        "markdown": {
+          "kind": "expression_bool"
+        },
+        "format": {
+          "kind": "format"
+        },
+        "more_label": {
+          "kind": "template"
+        },
+        "accessibility_announce": {
+          "kind": "bool"
+        }
+      },
+      "children": "none",
+      "events": [
+        "tap"
+      ]
+    },
+    "text_input": {
+      "props": {
+        "value_local": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "string"
+        },
+        "focus_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "return_key": {
+          "kind": "enum",
+          "values": [
+            "done"
+          ]
+        },
+        "autocorrect": {
+          "kind": "bool"
+        },
+        "capitalize": {
+          "kind": "bool"
+        },
+        "capitalization": {
+          "kind": "enum",
+          "values": [
+            "characters"
+          ]
+        },
+        "disabled": {
+          "kind": "expression_bool"
+        },
+        "placeholder": {
+          "kind": "template"
+        },
+        "axis": {
+          "kind": "enum",
+          "values": [
+            "h",
+            "v"
+          ]
+        },
+        "line_limit": {
+          "kind": "number"
+        },
+        "placeholder_color": {
+          "kind": "color"
+        },
+        "placeholder_font_size": {
+          "kind": "number"
+        },
+        "focus_on_mount": {
+          "kind": "bool"
+        },
+        "secure": {
+          "kind": "bool"
+        },
+        "secure_visible": {
+          "kind": "expression_bool"
+        },
+        "keyboard": {
+          "kind": "enum",
+          "values": [
+            "number_pad",
+            "phone_pad",
+            "numbers_and_punctuation",
+            "ascii_capable"
+          ]
+        },
+        "max_digits": {
+          "kind": "number"
+        },
+        "filled_digits": {
+          "kind": "number"
+        },
+        "digit_group_size": {
+          "kind": "number"
+        },
+        "digit_mask": {
+          "kind": "template"
+        },
+        "content_type": {
+          "kind": "enum",
+          "values": [
+            "address_city",
+            "address_state",
+            "country_name",
+            "credit_card_expiration",
+            "credit_card_expiration_month",
+            "credit_card_expiration_year",
+            "credit_card_name",
+            "credit_card_number",
+            "credit_card_security_code",
+            "name",
+            "one_time_code",
+            "password",
+            "postal_code",
+            "street_address_line1",
+            "street_address_line2",
+            "telephone_number",
+            "username"
+          ]
+        },
+        "input_panel": {
+          "kind": "node"
+        },
+        "input_panel_active": {
+          "kind": "expression_bool"
+        },
+        "charset": {
+          "kind": "enum",
+          "values": [
+            "hex",
+            "alphanumeric"
+          ]
+        },
+        "phone_region": {
+          "kind": "template"
+        },
+        "blocked_words_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "blocked_words_field": {
+          "kind": "enum",
+          "values": [
+            "bio",
+            "handle",
+            "link",
+            "name"
+          ]
+        },
+        "accessibility_label": {
+          "kind": "template"
+        }
+      },
+      "children": "none",
+      "events": [
+        "commit",
+        "filled",
+        "backspace_empty",
+        "change"
+      ]
+    },
+    "toggle": {
+      "props": {
+        "value_path": {
+          "kind": "write_path"
+        },
+        "value": {
+          "kind": "expression_bool"
+        },
+        "track_on": {
+          "kind": "color",
+          "required": true
+        },
+        "track_off": {
+          "kind": "color",
+          "required": true
+        },
+        "knob": {
+          "kind": "color",
+          "required": true
+        },
+        "label": {
+          "kind": "node"
+        },
+        "haptic": {
+          "kind": "false_only"
+        }
+      },
+      "children": "none",
+      "events": [
+        "change"
+      ]
+    },
+    "typing_dots": {
+      "props": {
+        "dot_size": {
+          "kind": "number",
+          "required": true
+        },
+        "spacing": {
+          "kind": "number",
+          "required": true
+        },
+        "tint": {
+          "kind": "color",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "audio_spectrum": {
+      "props": {
+        "size": {
+          "kind": "number",
+          "required": true,
+          "scaled": true
+        },
+        "levels": {
+          "kind": "number_array",
+          "required": true
+        },
+        "tint": {
+          "kind": "color",
+          "required": true
+        },
+        "trigger": {
+          "kind": "expression_number",
+          "required": true
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "video_sequence": {
+      "props": {
+        "init_asset": {
+          "kind": "asset_name"
+        },
+        "loop_asset": {
+          "kind": "asset_name"
+        },
+        "audio": {
+          "kind": "bool"
+        },
+        "playing": {
+          "kind": "expression_bool"
+        },
+        "finished_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "failed_local": {
+          "kind": "local_name",
+          "requires_type": "bool"
+        },
+        "absolute_offset": {
+          "kind": "offset_pair",
+          "scaled": true
+        }
+      },
+      "children": "none",
+      "events": [
+        "finished"
+      ]
+    },
+    "widget_executor": {
+      "props": {
+        "path": {
+          "kind": "template",
+          "required": true
+        },
+        "origin": {
+          "kind": "template",
+          "required": true
+        },
+        "phase_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "children": "none",
+      "events": []
+    },
+    "xp_track": {
+      "props": {
+        "level": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "xp": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "xp_next": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "track_color": {
+          "kind": "color",
+          "required": true
+        },
+        "fill_color": {
+          "kind": "color",
+          "required": true
+        },
+        "display_local": {
+          "kind": "local_name"
+        }
+      },
+      "children": "none",
+      "events": [
+        "level_up"
+      ],
+      "platforms": [
+        "ios"
+      ]
+    },
+    "chat_app_reference": {
+      "props": {
+        "url": {
+          "kind": "template",
+          "required": true
+        },
+        "message_id": {
+          "kind": "template"
+        }
+      },
+      "events": [],
+      "children": "none"
+    },
+    "ar_arrow": {
+      "props": {
+        "badge_pt": {
+          "kind": "number",
+          "scaled": true,
+          "required": true
+        },
+        "ring_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "portrait_runtime_path": {
+          "kind": "template"
+        },
+        "fallback_asset": {
+          "kind": "asset_name"
+        },
+        "backdrop_color": {
+          "kind": "color"
+        },
+        "backdrop_pad_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "pointer_width_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "pointer_height_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "distance_show": {
+          "kind": "expression_bool"
+        },
+        "distance_font_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "distance_pill_color": {
+          "kind": "color"
+        },
+        "nudge_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "nudge_period_s": {
+          "kind": "number"
+        },
+        "appear_ms": {
+          "kind": "number"
+        },
+        "edge_inset_pt": {
+          "kind": "number",
+          "scaled": true
+        },
+        "inset_top": {
+          "kind": "expression_number"
+        },
+        "inset_bottom": {
+          "kind": "expression_number"
+        },
+        "accent": {
+          "kind": "enum",
+          "values": [
+            "accent",
+            "accent_soft",
+            "white"
+          ]
+        }
+      },
+      "children": "none",
+      "events": [],
+      "platforms": [
+        "ios"
+      ]
+    }
+  },
+  "actions": {
+    "answer_card": {
+      "params": {
+        "result": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "option_id": {
+          "kind": "expression_string"
+        },
+        "value": {
+          "kind": "expression_string"
+        },
+        "item_dataset": {
+          "kind": "expression_string"
+        },
+        "item_name": {
+          "kind": "expression_string"
+        },
+        "option_ids": {
+          "kind": "expression"
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "capability": "server"
+    },
+    "attachment_cancel": {
+      "params": {
+        "id": {
+          "kind": "template",
+          "required": true
+        },
+        "queue": {
+          "kind": "template"
+        }
+      },
+      "capability": "chrome"
+    },
+    "attachment_retry": {
+      "params": {
+        "id": {
+          "kind": "template",
+          "required": true
+        },
+        "queue": {
+          "kind": "template"
+        }
+      },
+      "capability": "chrome"
+    },
+    "bgm_download": {
+      "params": {
+        "track": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "capability": "chrome"
+    },
+    "delay": {
+      "params": {
+        "ms": {
+          "kind": "number"
+        },
+        "motion_scalar": {
+          "kind": "template"
+        }
+      },
+      "capability": "local"
+    },
+    "detach": {
+      "params": {
+        "steps": {
+          "kind": "action_list",
+          "required": true
+        }
+      },
+      "capability": "local"
+    },
+    "delete_account": {
+      "params": {},
+      "capability": "account"
+    },
+    "dismiss_overlay": {
+      "params": {
+        "name": {
+          "kind": "overlay_name",
+          "required": true
+        }
+      },
+      "capability": "overlay"
+    },
+    "enter_voice_call": {
+      "params": {
+        "with_video": {
+          "kind": "expression"
+        },
+        "return_tab": {
+          "kind": "template"
+        }
+      },
+      "capability": "chrome"
+    },
+    "hang_up_call": {
+      "params": {},
+      "capability": "chrome"
+    },
+    "haptic": {
+      "params": {
+        "name": {
+          "kind": "haptic_name",
+          "required": true
+        }
+      },
+      "capability": "local"
+    },
+    "integration_disconnect": {
+      "params": {
+        "provider": {
+          "kind": "template",
+          "required": true
+        },
+        "connection_id": {
+          "kind": "template",
+          "required": true
+        }
+      },
+      "capability": "connections"
+    },
+    "live_video_command": {
+      "params": {
+        "command": {
+          "kind": "live_video_command",
+          "required": true
+        }
+      },
+      "capability": "chrome"
+    },
+    "load_next_page": {
+      "params": {},
+      "capability": "server"
+    },
+    "manage_subscriptions": {
+      "params": {},
+      "capability": "storekit"
+    },
+    "oauth_add_account": {
+      "params": {
+        "provider": {
+          "kind": "template",
+          "required": true
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "connections"
+    },
+    "oauth_connect": {
+      "params": {
+        "provider": {
+          "kind": "template",
+          "required": true
+        },
+        "login_hint": {
+          "kind": "template"
+        },
+        "new_account": {
+          "kind": "expression"
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "connections"
+    },
+    "onboarding_advance": {
+      "params": {
+        "from": {
+          "kind": "expression_string"
+        }
+      },
+      "capability": "onboarding"
+    },
+    "onboarding_back": {
+      "params": {},
+      "capability": "onboarding"
+    },
+    "onboarding_submit": {
+      "params": {
+        "field": {
+          "kind": "onboarding_submission_field",
+          "required": true
+        },
+        "value": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "capability": "onboarding"
+    },
+    "onboarding_landing": {
+      "params": {
+        "target": {
+          "kind": "enum",
+          "required": true,
+          "values": [
+            "chat_room",
+            "world"
+          ]
+        }
+      },
+      "capability": "onboarding"
+    },
+    "onboarding_sound": {
+      "params": {
+        "name": {
+          "kind": "onboarding_sound_name",
+          "required": true
+        }
+      },
+      "capability": "onboarding"
+    },
+    "open_os_settings": {
+      "params": {
+        "target": {
+          "kind": "os_settings_target"
+        },
+        "completes": {
+          "kind": "enum",
+          "values": [
+            "on_return"
+          ]
+        }
+      },
+      "capability": "os"
+    },
+    "open_app_reference": {
+      "params": {
+        "url": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "message_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      },
+      "capability": "chrome"
+    },
+    "open_photo_viewer": {
+      "params": {
+        "photos": {
+          "kind": "expression"
+        },
+        "index": {
+          "kind": "expression"
+        },
+        "path_field": {
+          "kind": "template"
+        },
+        "path": {
+          "kind": "template"
+        },
+        "shape": {
+          "kind": "enum",
+          "values": [
+            "circle"
+          ]
+        }
+      },
+      "capability": "chrome"
+    },
+    "open_store_page": {
+      "params": {},
+      "capability": "storekit"
+    },
+    "open_url": {
+      "params": {
+        "url": {
+          "kind": "template",
+          "required": true
+        },
+        "presentation": {
+          "kind": "enum",
+          "values": [
+            "in_app"
+          ]
+        }
+      },
+      "capability": "os"
+    },
+    "os_sheet": {
+      "params": {
+        "kind": {
+          "kind": "os_sheet_kind",
+          "required": true
+        }
+      },
+      "capability": "os"
+    },
+    "pop": {
+      "params": {
+        "result": {
+          "kind": "params_map"
+        }
+      },
+      "capability": "navigation"
+    },
+    "pop_to_root": {
+      "params": {},
+      "capability": "navigation"
+    },
+    "present_overlay": {
+      "params": {
+        "name": {
+          "kind": "overlay_name",
+          "required": true
+        },
+        "params": {
+          "kind": "params_map"
+        }
+      },
+      "capability": "overlay"
+    },
+    "purchase": {
+      "params": {
+        "product_id": {
+          "kind": "template",
+          "required": true
+        },
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "storekit"
+    },
+    "push_screen": {
+      "params": {
+        "route": {
+          "kind": "route_name",
+          "required": true
+        },
+        "params": {
+          "kind": "params_map"
+        },
+        "presentation": {
+          "kind": "presentation_kind"
+        },
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "navigation"
+    },
+    "redeem_offer_code": {
+      "params": {},
+      "capability": "storekit"
+    },
+    "reload": {
+      "params": {},
+      "capability": "server"
+    },
+    "reload_embedded": {
+      "params": {},
+      "capability": "server"
+    },
+    "remount": {
+      "params": {},
+      "capability": "local"
+    },
+    "replace_top": {
+      "params": {
+        "route": {
+          "kind": "route_name",
+          "required": true
+        },
+        "params": {
+          "kind": "params_map"
+        }
+      },
+      "capability": "navigation"
+    },
+    "request_permission": {
+      "params": {
+        "kind": {
+          "kind": "permission_kind",
+          "required": true
+        }
+      },
+      "capability": "os"
+    },
+    "request_source_access": {
+      "params": {
+        "source": {
+          "kind": "native_source_name",
+          "required": true
+        },
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "connections"
+    },
+    "disable_source_access": {
+      "params": {
+        "source": {
+          "kind": "native_source_name",
+          "required": true
+        }
+      },
+      "capability": "connections"
+    },
+    "reset_account_data": {
+      "params": {},
+      "capability": "account"
+    },
+    "restore_purchases": {
+      "params": {
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "storekit"
+    },
+    "retry_boot": {
+      "params": {},
+      "capability": "account"
+    },
+    "scroll_to": {
+      "params": {
+        "anchor": {
+          "kind": "anchor_name",
+          "required": true
+        },
+        "align": {
+          "kind": "enum",
+          "values": [
+            "top",
+            "bottom"
+          ]
+        },
+        "margin": {
+          "kind": "expression"
+        }
+      },
+      "capability": "local"
+    },
+    "scroll_to_top": {
+      "params": {},
+      "capability": "local"
+    },
+    "select_tab": {
+      "params": {
+        "route": {
+          "kind": "template",
+          "required": true
+        }
+      },
+      "capability": "navigation"
+    },
+    "send_text": {
+      "params": {
+        "text": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "room_id": {
+          "kind": "expression_string"
+        },
+        "context": {
+          "kind": "params_map"
+        }
+      },
+      "capability": "server"
+    },
+    "tell_character": {
+      "params": {
+        "text": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "context": {
+          "kind": "params_map"
+        }
+      },
+      "capability": "server"
+    },
+    "connection_disconnect": {
+      "params": {
+        "source": {
+          "kind": "template",
+          "required": true
+        }
+      },
+      "capability": "connections"
+    },
+    "sequence": {
+      "params": {
+        "steps": {
+          "kind": "action_list",
+          "required": true
+        },
+        "on_abort": {
+          "kind": "action_list"
+        }
+      },
+      "capability": "local"
+    },
+    "set_local": {
+      "params": {
+        "name": {
+          "kind": "local_name",
+          "required": true
+        },
+        "key": {
+          "kind": "expression_string"
+        },
+        "value": {
+          "kind": "expression",
+          "required": true
+        }
+      },
+      "capability": "local"
+    },
+    "set_member": {
+      "params": {
+        "name": {
+          "kind": "local_name",
+          "required": true,
+          "requires_type": "array"
+        },
+        "value": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "member": {
+          "kind": "expression",
+          "required": true
+        }
+      },
+      "capability": "local"
+    },
+    "sign_in_apple": {
+      "params": {},
+      "capability": "account",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "sign_in_kakao": {
+      "params": {
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "capability": "account"
+    },
+    "sign_out": {
+      "params": {},
+      "capability": "account"
+    },
+    "stage_peer_card_filter": {
+      "params": {
+        "filter": {
+          "kind": "template",
+          "required": true
+        }
+      },
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_peer_card_index": {
+      "params": {
+        "index": {
+          "kind": "expression",
+          "required": true
+        }
+      },
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_peer_cards_close": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_camera_orbit": {
+      "params": {
+        "azimuth_deg": {
+          "kind": "number"
+        },
+        "elevation_deg": {
+          "kind": "number"
+        },
+        "zoom": {
+          "kind": "number"
+        },
+        "duration_ms": {
+          "kind": "number"
+        },
+        "on_takeoff": {
+          "kind": "expression"
+        }
+      },
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_camera_tripod": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_camera_reset": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_ar_toggle": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_ar_record_toggle": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_send_character": {
+      "params": {
+        "latitude": {
+          "kind": "expression",
+          "required": true
+        },
+        "longitude": {
+          "kind": "expression",
+          "required": true
+        }
+      },
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_summon_toggle": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_track_peer_cycle": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_track_self": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "stage_trace_upload": {
+      "params": {},
+      "capability": "chrome",
+      "platforms": [
+        "ios"
+      ]
+    },
+    "submit_api_key": {
+      "params": {
+        "provider": {
+          "kind": "template",
+          "required": true
+        },
+        "api_key": {
+          "kind": "expression",
+          "required": true
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "capability": "connections"
+    },
+    "secure_run": {
+      "params": {
+        "procedure": {
+          "kind": "template",
+          "required": true
+        },
+        "args": {
+          "kind": "params_map"
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "result_local": {
+          "kind": "local_name"
+        }
+      },
+      "capability": "secure"
+    },
+    "system_action": {
+      "params": {
+        "kind": {
+          "kind": "system_action_kind",
+          "required": true
+        },
+        "params": {
+          "kind": "system_action_params"
+        },
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        },
+        "result_local": {
+          "kind": "local_name"
+        },
+        "on_cue": {
+          "kind": "action_list"
+        }
+      },
+      "capability": "server"
+    },
+    "tap_prompt": {
+      "params": {
+        "text": {
+          "kind": "template",
+          "required": true
+        },
+        "label": {
+          "kind": "template",
+          "required": true
+        },
+        "origin": {
+          "kind": "template"
+        }
+      },
+      "capability": "server"
+    },
+    "toggle_call_mute": {
+      "params": {},
+      "capability": "chrome"
+    },
+    "toggle_call_speaker": {
+      "params": {},
+      "capability": "chrome"
+    },
+    "minimize_call": {
+      "params": {},
+      "capability": "chrome"
+    },
+    "expand_call": {
+      "params": {},
+      "capability": "chrome"
+    },
+    "sign_in_line": {
+      "params": {
+        "error_local": {
+          "kind": "local_name",
+          "requires_type": "string"
+        }
+      },
+      "capability": "account"
+    },
+    "sign_in_google": {
+      "platforms": [
+        "android"
+      ],
+      "params": {},
+      "capability": "account"
+    }
+  },
+  "system_actions": {
+    "activity_seen": {
+      "params": {}
+    },
+    "acknowledge_handoff_result": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "bgm_command": {
+      "params": {
+        "command": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "cancel_handoff": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "character_say": {
+      "params": {
+        "text": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "character_takeoff": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "charge_energy": {
+      "params": {}
+    },
+    "charge_jelly": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "credit_ticket_auto_use": {
+      "params": {
+        "on": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "credit_ticket_use": {
+      "params": {
+        "catalog_id": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "claim_checkin_jelly": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "end_phone_call": {
+      "params": {
+        "call_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "enter_voice_call_from_stage": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "summon_jelly": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "welcome_chat_now": {
+      "params": {}
+    },
+    "world_tour_advance": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "level_up_presentation": {
+      "params": {
+        "active": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      },
+      "platforms": [
+        "ios"
+      ]
+    },
+    "acknowledge_jelly_notice": {
+      "params": {
+        "kind": {
+          "kind": "expression_string",
+          "required": true
+        }
+      },
+      "platforms": [
+        "ios"
+      ]
+    },
+    "chat_request_accept": {
+      "params": {
+        "request_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "chat_request_decline": {
+      "params": {
+        "request_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "contacts_sync": {
+      "params": {}
+    },
+    "contact_save": {
+      "params": {
+        "contact_id": {
+          "kind": "expression_string"
+        },
+        "user_id": {
+          "kind": "expression_string"
+        },
+        "phone": {
+          "kind": "expression_string"
+        },
+        "region": {
+          "kind": "expression_string"
+        },
+        "name": {
+          "kind": "expression_string"
+        },
+        "relation_label": {
+          "kind": "expression_string"
+        },
+        "disclosure": {
+          "kind": "expression_string"
+        },
+        "notes": {
+          "kind": "expression_string"
+        },
+        "group_ids": {
+          "kind": "expression_string_list"
+        },
+        "add_group_id": {
+          "kind": "expression_string"
+        },
+        "remove_group_id": {
+          "kind": "expression_string"
+        },
+        "source": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "contact_delete": {
+      "params": {
+        "contact_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "contact_group_save": {
+      "params": {
+        "group_id": {
+          "kind": "expression_string"
+        },
+        "name": {
+          "kind": "expression_string"
+        },
+        "contact_ids": {
+          "kind": "expression_string_list"
+        },
+        "add_contact_ids": {
+          "kind": "expression_string_list"
+        },
+        "remove_contact_ids": {
+          "kind": "expression_string_list"
+        }
+      }
+    },
+    "contact_group_delete": {
+      "params": {
+        "group_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "contact_group_move": {
+      "params": {
+        "group_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "direction": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "contacts_match": {
+      "params": {}
+    },
+    "contacts_candidate_query": {
+      "params": {
+        "query": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "storekit_reload": {
+      "params": {}
+    },
+    "dismiss_contact_candidate": {
+      "params": {
+        "contact_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "dismiss_contact_match": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "create_scheduled_action": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "delete_character_avatar": {
+      "params": {
+        "key": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "delete_episode": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "delete_scheduled_action": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "draw_character_line": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "draw_character_pose": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "draw_critter": {
+      "params": {},
+      "platforms": [
+        "ios"
+      ]
+    },
+    "edit_episode": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "title": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "content": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "friend_block": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "friend_remove": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "friend_request_accept": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "friend_request_decline": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "friend_request_send": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "friend_unblock": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "invite_code_use": {
+      "params": {
+        "code": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "invite_contact": {
+      "params": {
+        "contact_id": {
+          "kind": "expression_string"
+        },
+        "phone": {
+          "kind": "expression_string"
+        },
+        "message": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "invite_waitlist_join": {
+      "params": {}
+    },
+    "invite_code_claim": {
+      "params": {
+        "code": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "issue_report": {
+      "params": {
+        "description": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "category": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "leave_room": {
+      "params": {
+        "room_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "hide_room_messages": {
+      "params": {
+        "room_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "level_down_character": {
+      "params": {}
+    },
+    "level_up_character": {
+      "params": {}
+    },
+    "meet_pickle": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "mode": {
+          "kind": "expression_string"
+        },
+        "message": {
+          "kind": "expression_string"
+        }
+      },
+      "platforms": [
+        "ios"
+      ]
+    },
+    "cancel_meeting": {
+      "params": {
+        "meeting_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      },
+      "platforms": [
+        "ios"
+      ]
+    },
+    "memory_archive_now": {
+      "params": {}
+    },
+    "onboarding_complete": {
+      "params": {}
+    },
+    "onboarding_bio_continue": {
+      "params": {}
+    },
+    "onboarding_region_check": {
+      "params": {}
+    },
+    "open_character_direct_room": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "open_character_room_with_draft": {
+      "params": {
+        "text": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "open_chat_file": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "share_chat_file": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "save_chat_file": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "copy_chat_file": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "open_chat_file_message": {
+      "params": {
+        "path": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "open_direct_room": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "preview_character_voice": {
+      "params": {
+        "voice": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "play_character_voice_sample": {
+      "params": {
+        "voice": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "profile_phone_request": {
+      "params": {
+        "phone": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "carrier": {
+          "kind": "expression_string",
+          "required": false
+        }
+      }
+    },
+    "profile_phone_verify": {
+      "params": {
+        "code": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "phone": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "profile_phone_not_received": {
+      "params": {}
+    },
+    "phone_sign_in_request": {
+      "params": {
+        "phone": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "region": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "carrier": {
+          "kind": "expression_string",
+          "required": false
+        }
+      }
+    },
+    "phone_sign_in_verify": {
+      "params": {
+        "code": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "phone_sign_in_not_received": {
+      "params": {}
+    },
+    "onboarding_consents": {
+      "params": {
+        "marketing": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "bio_generate": {
+      "params": {
+        "role": {
+          "kind": "expression_string"
+        },
+        "into": {
+          "kind": "expression_string"
+        },
+        "looking_for": {
+          "kind": "expression_string"
+        },
+        "custom": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "x_bio_read": {
+      "params": {
+        "connection_id": {
+          "kind": "expression_string"
+        },
+        "fill_photo": {
+          "kind": "expression_bool"
+        }
+      }
+    },
+    "profile_photo_choose": {
+      "params": {}
+    },
+    "profile_photo_delete": {
+      "params": {}
+    },
+    "profile_photo_take": {
+      "params": {}
+    },
+    "profile_link_update": {
+      "params": {
+        "kind": {
+          "kind": "expression_string"
+        },
+        "value": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "profile_update": {
+      "params": {
+        "display_name": {
+          "kind": "expression_string"
+        },
+        "handle": {
+          "kind": "expression_string"
+        },
+        "bio": {
+          "kind": "expression_string"
+        },
+        "birthday": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "redraw_color_combo": {
+      "params": {}
+    },
+    "region_waitlist_join": {
+      "params": {
+        "phone": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "region": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "request_handoff": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "save_character_colors": {
+      "params": {
+        "body_color": {
+          "kind": "expression_string"
+        },
+        "line_id": {
+          "kind": "expression_string"
+        }
+      },
+      "platforms": [
+        "ios"
+      ]
+    },
+    "save_character_name": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "save_character_settings": {
+      "params": {
+        "share_strangers": {
+          "kind": "expression_string"
+        },
+        "share_friends": {
+          "kind": "expression_string"
+        },
+        "share_plans_free_only": {
+          "kind": "expression_bool"
+        },
+        "map_visibility": {
+          "kind": "expression_string"
+        },
+        "roam_radius_m": {
+          "kind": "expression_number"
+        },
+        "disclosure_default_invited": {
+          "kind": "expression_string"
+        },
+        "disclosure_default_address_book": {
+          "kind": "expression_string"
+        },
+        "disclosure_default_unknown": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "save_clone_brief": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string"
+        },
+        "text": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "save_connection_permission": {
+      "params": {
+        "provider": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "connection_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "kind": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "mode": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "save_connection_sharing": {
+      "params": {
+        "source": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "audience": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "save_friend_settings": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "relation_label": {
+          "kind": "expression_string"
+        },
+        "speech_style": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "save_notification_settings": {
+      "params": {
+        "enabled": {
+          "kind": "expression_bool"
+        },
+        "friend_request": {
+          "kind": "expression_bool"
+        },
+        "request_accepted": {
+          "kind": "expression_bool"
+        },
+        "character_pair_chat_started": {
+          "kind": "expression_bool"
+        },
+        "system_owned_actions": {
+          "kind": "expression_bool"
+        }
+      }
+    },
+    "save_character_voice": {
+      "params": {
+        "voice": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "scan_friend_qr": {
+      "params": {}
+    },
+    "select_character_avatar": {
+      "params": {
+        "key": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "set_color_combo": {
+      "params": {
+        "combo_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "set_character_body": {
+      "params": {
+        "kind": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "glyph": {
+          "kind": "expression_string"
+        },
+        "material": {
+          "kind": "expression_string"
+        },
+        "color": {
+          "kind": "expression_string"
+        },
+        "solid_color": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "set_appearance": {
+      "params": {
+        "mode": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "home_widget_add": {
+      "params": {}
+    },
+    "request_store_review": {
+      "params": {
+        "call_connected_at": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "due": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "set_guide_dismissed": {
+      "params": {
+        "guide": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "dismissed": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "set_home_chrome_hidden": {
+      "params": {
+        "hidden": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      },
+      "platforms": [
+        "ios"
+      ]
+    },
+    "set_room_notifications": {
+      "params": {
+        "room_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "muted": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "set_room_pinned": {
+      "params": {
+        "room_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "pinned": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "extra_conversation_rename": {
+      "params": {
+        "id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "title": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "extra_conversation_store": {
+      "params": {
+        "id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "stored": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "extra_conversation_delete": {
+      "params": {
+        "id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "share_invite_link": {
+      "params": {
+        "message": {
+          "kind": "expression_string"
+        },
+        "app": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "share_profile_link": {
+      "params": {
+        "message": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "share_screenshot": {
+      "params": {
+        "app": {
+          "kind": "expression_string"
+        },
+        "message": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "start_focus_session": {
+      "params": {
+        "minutes": {
+          "kind": "expression_number",
+          "required": true
+        },
+        "title": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "block_apps": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "toggle_scheduled_action": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "paused": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "user_chat_request_send": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "message": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "user_lookup": {
+      "params": {
+        "query": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "user_report": {
+      "params": {
+        "user_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "description": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "user_search": {
+      "params": {
+        "handle": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "vault_delete_address": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "vault_delete_login": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "vault_delete_payment_card": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "vault_delete_phone": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "vault_put_address": {
+      "params": {
+        "name": {
+          "kind": "expression_string"
+        },
+        "label": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "recipient": {
+          "kind": "expression_string"
+        },
+        "line1": {
+          "kind": "expression_string"
+        },
+        "line2": {
+          "kind": "expression_string"
+        },
+        "city": {
+          "kind": "expression_string"
+        },
+        "state": {
+          "kind": "expression_string"
+        },
+        "postal_code": {
+          "kind": "expression_string"
+        },
+        "country": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "vault_put_login": {
+      "params": {
+        "name": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "username": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "password": {
+          "kind": "expression_string"
+        },
+        "totp": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "vault_put_payment_card": {
+      "params": {
+        "name": {
+          "kind": "expression_string"
+        },
+        "label": {
+          "kind": "expression_string"
+        },
+        "cardholder": {
+          "kind": "expression_string"
+        },
+        "number": {
+          "kind": "expression_string"
+        },
+        "expiry": {
+          "kind": "expression_string"
+        },
+        "exp_month": {
+          "kind": "expression_string"
+        },
+        "exp_year": {
+          "kind": "expression_string"
+        },
+        "cvc": {
+          "kind": "expression_string"
+        },
+        "postal": {
+          "kind": "expression_string"
+        },
+        "request_id": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "vault_put_phone": {
+      "params": {
+        "name": {
+          "kind": "expression_string"
+        },
+        "label": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "number": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "offer_like": {
+      "params": {
+        "offer_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "on": {
+          "kind": "expression_bool",
+          "required": true
+        }
+      }
+    },
+    "offer_reject": {
+      "params": {
+        "offer_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "offer_reject_undo": {
+      "params": {
+        "offer_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "offer_accept": {
+      "params": {
+        "offer_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "label": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "quote": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "offer_seen": {
+      "params": {
+        "offer_id": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "mark_seen": {
+      "params": {
+        "flag": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "copy_text": {
+      "params": {
+        "text": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "set_language": {
+      "params": {
+        "language": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "set_device_preference": {
+      "params": {
+        "key": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "value": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "account_market_update": {
+      "params": {
+        "market": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "consents": {
+          "kind": "expression_bool"
+        },
+        "marketing": {
+          "kind": "expression_bool"
+        }
+      }
+    },
+    "account_consents": {
+      "params": {
+        "location_terms": {
+          "kind": "expression_bool"
+        },
+        "legal_updates": {
+          "kind": "expression_bool"
+        },
+        "reconsent_kind": {
+          "kind": "expression_string"
+        },
+        "model_training": {
+          "kind": "expression_bool"
+        },
+        "source": {
+          "kind": "expression_string",
+          "required": true
+        }
+      }
+    },
+    "world_assets_download": {
+      "platforms": [
+        "ios"
+      ],
+      "params": {}
+    },
+    "world_assets_cancel": {
+      "platforms": [
+        "ios"
+      ],
+      "params": {}
+    },
+    "world_assets_enter": {
+      "platforms": [
+        "ios"
+      ],
+      "params": {}
+    },
+    "rig_package_download": {
+      "platforms": [
+        "ios"
+      ],
+      "params": {}
+    },
+    "credit_balance_use": {
+      "params": {}
+    },
+    "credit_settings": {
+      "params": {
+        "credit_auto_use": {
+          "kind": "expression_bool"
+        },
+        "ticket_auto_use": {
+          "kind": "expression_bool"
+        },
+        "auto_use_order": {
+          "kind": "expression_string"
+        },
+        "ticket_order": {
+          "kind": "expression_string"
+        }
+      }
+    },
+    "review_submission_submit": {
+      "params": {
+        "reward_id": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "url": {
+          "kind": "expression_string",
+          "required": true
+        },
+        "ack": {
+          "kind": "expression_bool"
+        }
+      }
+    }
+  },
+  "style": {
+    "aspect_ratio": {
+      "kind": "number"
+    },
+    "background": {
+      "kind": "color_or_gradient"
+    },
+    "backdrop_blur": {
+      "kind": "number"
+    },
+    "blur": {
+      "kind": "number"
+    },
+    "clip": {
+      "kind": "bool"
+    },
+    "color": {
+      "kind": "color"
+    },
+    "corner_radii": {
+      "kind": "number_list",
+      "scaled": true
+    },
+    "corner_radius": {
+      "kind": "number",
+      "scaled": true
+    },
+    "edge_to_edge": {
+      "kind": "edges"
+    },
+    "fixed_size": {
+      "kind": "enum",
+      "values": [
+        "both",
+        "vertical"
+      ]
+    },
+    "font_size": {
+      "kind": "number",
+      "scaled": true
+    },
+    "font_weight": {
+      "kind": "font_weight"
+    },
+    "frame_align": {
+      "kind": "enum",
+      "values": [
+        "top_leading",
+        "top",
+        "top_trailing",
+        "leading",
+        "center",
+        "trailing",
+        "bottom_leading",
+        "bottom",
+        "bottom_trailing"
+      ]
+    },
+    "frame_anchor": {
+      "kind": "anchor_name"
+    },
+    "glass": {
+      "kind": "glass_name"
+    },
+    "glass_tint": {
+      "kind": "color_or_expression"
+    },
+    "height": {
+      "kind": "number",
+      "scaled": true
+    },
+    "hit_disabled": {
+      "kind": "expression_bool"
+    },
+    "hit_inset": {
+      "kind": "number"
+    },
+    "hit_shape": {
+      "kind": "enum",
+      "values": [
+        "rect",
+        "circle",
+        "capsule",
+        "rounded_rect"
+      ]
+    },
+    "inner_shadow": {
+      "kind": "shadow_name"
+    },
+    "material": {
+      "kind": "enum",
+      "values": [
+        "ultra_thin",
+        "thin",
+        "regular"
+      ]
+    },
+    "material_tint": {
+      "kind": "color"
+    },
+    "max_height": {
+      "kind": "dimension",
+      "scaled": true
+    },
+    "max_width": {
+      "kind": "dimension_with_fractional_cap",
+      "scaled": true
+    },
+    "monospaced_digits": {
+      "kind": "bool"
+    },
+    "min_width": {
+      "kind": "number",
+      "scaled": true
+    },
+    "opacity": {
+      "kind": "number"
+    },
+    "padding": {
+      "kind": "number",
+      "scaled": true
+    },
+    "padding_bottom": {
+      "kind": "number",
+      "scaled": true
+    },
+    "padding_horizontal": {
+      "kind": "number",
+      "scaled": true
+    },
+    "padding_leading": {
+      "kind": "number",
+      "scaled": true
+    },
+    "padding_top": {
+      "kind": "number",
+      "scaled": true
+    },
+    "padding_trailing": {
+      "kind": "number",
+      "scaled": true
+    },
+    "padding_vertical": {
+      "kind": "number",
+      "scaled": true
+    },
+    "preset": {
+      "kind": "preset_name"
+    },
+    "press_motion": {
+      "kind": "press_motion"
+    },
+    "rotation_deg": {
+      "kind": "number"
+    },
+    "scale": {
+      "kind": "number"
+    },
+    "scale_exempt": {
+      "kind": "bool"
+    },
+    "scale_reference": {
+      "kind": "scale_reference"
+    },
+    "shadow": {
+      "kind": "shadow_name"
+    },
+    "shadow_composite": {
+      "kind": "bool"
+    },
+    "shadow_scaled": {
+      "kind": "bool"
+    },
+    "shape": {
+      "kind": "enum",
+      "values": [
+        "rect",
+        "capsule",
+        "circle"
+      ]
+    },
+    "stroke_align": {
+      "kind": "enum",
+      "values": [
+        "inside",
+        "center"
+      ]
+    },
+    "stroke_color": {
+      "kind": "color"
+    },
+    "stroke_width": {
+      "kind": "number"
+    },
+    "text_align": {
+      "kind": "enum",
+      "values": [
+        "leading",
+        "center",
+        "trailing"
+      ]
+    },
+    "text_scale": {
+      "kind": "bool"
+    },
+    "line_height": {
+      "kind": "number",
+      "scaled": true
+    },
+    "tracking": {
+      "kind": "number"
+    },
+    "translate_x": {
+      "kind": "number"
+    },
+    "translate_y": {
+      "kind": "number",
+      "scaled": true
+    },
+    "width": {
+      "kind": "width",
+      "scaled": true
+    }
+  },
+  "sources": {
+    "server_heads": [
+      "character",
+      "chat",
+      "consumables",
+      "credits",
+      "memory",
+      "onboarding",
+      "plans",
+      "profile",
+      "seen_flags",
+      "session",
+      "social",
+      "status",
+      "usage"
+    ],
+    "retired_client_fields": [
+      "chat.character_room_count",
+      "chat.observer_rooms.last_at_label",
+      "chat.participant_rooms.last_at_label",
+      "chat.room_last_at_label",
+      "chat.room_last_text",
+      "chat.rooms.last_at_label",
+      "onboarding.marks",
+      "session.call_transition",
+      "session.pickle_mentions_supported",
+      "session.profile_setup_due",
+      "social.following",
+      "social.following_loaded",
+      "social.invite_signups.joined_label",
+      "social.profile_activity_label",
+      "social.profile_following",
+      "social.profile_joined_label",
+      "social.requests_in.received_at_label",
+      "social.requests_out",
+      "social.search_joined_label"
+    ],
+    "heads": {
+      "appgroup": {
+        "block_apps_enabled": {
+          "type": "bool"
+        }
+      },
+      "attachments": {
+        "items": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "preview_path": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          }
+        },
+        "ready_to_send": {
+          "type": "bool"
+        },
+        "limit_notice": {
+          "type": "bool"
+        },
+        "queue_limit": {
+          "type": "number"
+        }
+      },
+      "caption": {
+        "line": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "bool"
+        },
+        "volume_zero": {
+          "type": "bool"
+        }
+      },
+      "character": {
+        "color_combo_id": {
+          "type": "string"
+        },
+        "body_hex": {
+          "type": "string"
+        },
+        "line_hex": {
+          "type": "string"
+        },
+        "voice": {
+          "type": "string"
+        },
+        "avatar_path": {
+          "type": "string"
+        },
+        "map_visibility": {
+          "type": "string"
+        },
+        "roam_radius_m": {
+          "type": "number"
+        },
+        "roam_radius_mi": {
+          "type": "number"
+        },
+        "outing_radius_m": {
+          "type": "number"
+        },
+        "body_kind": {
+          "type": "string"
+        },
+        "critter_drawn_at": {
+          "type": "string"
+        },
+        "jaum_glyph": {
+          "type": "string"
+        },
+        "jaum_material": {
+          "type": "string"
+        },
+        "jaum_color": {
+          "type": "string"
+        },
+        "solid_color": {
+          "type": "string"
+        },
+        "bubble_tint": {
+          "type": "string"
+        },
+        "body_tint_dark": {
+          "type": "string"
+        },
+        "critter_species_name": {
+          "type": "string"
+        },
+        "jars_remaining": {
+          "type": "number"
+        }
+      },
+      "chat": {
+        "backfill_complete": {
+          "type": "bool"
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "path": {
+              "type": "string"
+            }
+          }
+        },
+        "archive_file_sections": {
+          "type": "array",
+          "items": {
+            "date_key": {
+              "type": "string"
+            },
+            "date_label": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "path": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "thumbnail_path": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "archive_media_sections": {
+          "type": "array",
+          "items": {
+            "date_key": {
+              "type": "string"
+            },
+            "date_label": {
+              "type": "string"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "path": {
+                  "type": "string"
+                },
+                "is_video": {
+                  "type": "bool"
+                },
+                "duration_label": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "room_avatar_path": {
+          "type": "string"
+        },
+        "room_kind": {
+          "type": "string"
+        },
+        "room_member_count": {
+          "type": "number"
+        },
+        "room_my_role": {
+          "type": "string"
+        },
+        "room_peer_user_id": {
+          "type": "string"
+        },
+        "room_peer_display_name": {
+          "type": "string"
+        },
+        "room_peer_avatar_path": {
+          "type": "string"
+        },
+        "room_peer_relationship": {
+          "type": "string"
+        },
+        "room_request_id": {
+          "type": "string"
+        },
+        "room_request_role": {
+          "type": "string"
+        },
+        "room_observer": {
+          "type": "bool"
+        },
+        "room_title": {
+          "type": "string"
+        },
+        "room_unread_count": {
+          "type": "number"
+        },
+        "rooms": {
+          "type": "array",
+          "items": {
+            "room_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "observer": {
+              "type": "bool"
+            },
+            "title": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "peer_user_id": {
+              "type": "string"
+            },
+            "peer_avatar_path": {
+              "type": "string"
+            },
+            "member_count": {
+              "type": "number"
+            },
+            "last_text": {
+              "type": "string"
+            },
+            "last_at_day_offset": {
+              "type": "number",
+              "nullable": true
+            },
+            "last_at_clock": {
+              "type": "string"
+            },
+            "last_at_date": {
+              "type": "string"
+            },
+            "unread_count": {
+              "type": "number"
+            },
+            "muted": {
+              "type": "bool"
+            },
+            "pinned": {
+              "type": "bool"
+            },
+            "request_role": {
+              "type": "string"
+            }
+          }
+        },
+        "participant_rooms": {
+          "type": "array",
+          "items": {
+            "room_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "observer": {
+              "type": "bool"
+            },
+            "title": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "peer_user_id": {
+              "type": "string"
+            },
+            "peer_avatar_path": {
+              "type": "string"
+            },
+            "member_count": {
+              "type": "number"
+            },
+            "last_text": {
+              "type": "string"
+            },
+            "last_at_day_offset": {
+              "type": "number",
+              "nullable": true
+            },
+            "last_at_clock": {
+              "type": "string"
+            },
+            "last_at_date": {
+              "type": "string"
+            },
+            "unread_count": {
+              "type": "number"
+            },
+            "muted": {
+              "type": "bool"
+            },
+            "pinned": {
+              "type": "bool"
+            },
+            "request_role": {
+              "type": "string"
+            }
+          }
+        },
+        "observer_rooms": {
+          "type": "array",
+          "items": {
+            "room_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "observer": {
+              "type": "bool"
+            },
+            "title": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "peer_user_id": {
+              "type": "string"
+            },
+            "peer_avatar_path": {
+              "type": "string"
+            },
+            "member_count": {
+              "type": "number"
+            },
+            "last_text": {
+              "type": "string"
+            },
+            "last_at_day_offset": {
+              "type": "number",
+              "nullable": true
+            },
+            "last_at_clock": {
+              "type": "string"
+            },
+            "last_at_date": {
+              "type": "string"
+            },
+            "unread_count": {
+              "type": "number"
+            },
+            "muted": {
+              "type": "bool"
+            },
+            "pinned": {
+              "type": "bool"
+            },
+            "request_role": {
+              "type": "string"
+            }
+          }
+        },
+        "unread_total": {
+          "type": "number"
+        },
+        "character_unread_total": {
+          "type": "number"
+        },
+        "extra_conversations_unread": {
+          "type": "bool"
+        },
+        "character_room_activity_kind": {
+          "type": "string"
+        },
+        "character_room_activity_tool_used": {
+          "type": "bool"
+        },
+        "character_room_activity_label": {
+          "type": "string"
+        },
+        "room_id": {
+          "type": "string"
+        },
+        "room_muted": {
+          "type": "bool"
+        }
+      },
+      "device": {
+        "app_build": {
+          "type": "string"
+        },
+        "app_version": {
+          "type": "string"
+        },
+        "scene_active": {
+          "type": "bool"
+        },
+        "network_available": {
+          "type": "bool"
+        },
+        "server_target": {
+          "type": "string"
+        },
+        "safe_area_bottom": {
+          "type": "number"
+        },
+        "tab_bar_clearance": {
+          "type": "number"
+        },
+        "safe_area_top": {
+          "type": "number"
+        },
+        "screen_height": {
+          "type": "number"
+        },
+        "screen_width": {
+          "type": "number"
+        },
+        "regular_width": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "now_epoch_ms": {
+          "type": "number"
+        },
+        "store_review_requested_at_ms": {
+          "type": "number"
+        },
+        "store_review_requested_version": {
+          "type": "string"
+        },
+        "store_review_handled_call_at": {
+          "type": "number"
+        },
+        "phone_regions": {
+          "type": "array",
+          "items": {
+            "region": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "dial_code": {
+              "type": "string"
+            },
+            "flag": {
+              "type": "string"
+            },
+            "placeholder": {
+              "type": "string"
+            }
+          }
+        },
+        "phone_default_region": {
+          "type": "string"
+        },
+        "phone_default_dial_code": {
+          "type": "string"
+        },
+        "phone_default_placeholder": {
+          "type": "string"
+        },
+        "appearance": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "language_in_os_settings": {
+          "type": "bool",
+          "false_when_absent": true,
+          "platforms": [
+            "ios"
+          ]
+        },
+        "account_market_in_settings": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "become_friends_card_closable": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "phone_not_received_reportable": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "voice_icon_waveform": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "secure_input_visibility": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "text_format_suffix": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "character_room_activity_label_available": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "app_icon": {
+          "type": "string",
+          "platforms": [
+            "ios"
+          ]
+        },
+        "app_icon_available": {
+          "type": "bool",
+          "false_when_absent": true,
+          "platforms": [
+            "ios"
+          ]
+        },
+        "home_widget_addable": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "assistant_session": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "account_consents_available": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "model_training_consent_available": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "phone_call_end_available": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "kakao_sign_in_available": {
+          "type": "bool"
+        },
+        "chat_bubble_color": {
+          "type": "string"
+        },
+        "chat_bubble_light": {
+          "type": "bool"
+        },
+        "character_avatar_size": {
+          "type": "string"
+        },
+        "text_size_level": {
+          "type": "number"
+        },
+        "text_size_follows_system": {
+          "type": "bool"
+        },
+        "line_sign_in_available": {
+          "type": "bool"
+        },
+        "platform": {
+          "type": "string"
+        }
+      },
+      "guide_dismissed": {
+        "friend": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "chats_intro": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "find_friends": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "world_tour": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "voice_hint": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "notification_permission": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "contacts_prompt": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "become_friends": {
+          "type": "bool",
+          "false_when_absent": true
+        }
+      },
+      "issue_attachments": {
+        "items": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "preview_path": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            }
+          }
+        },
+        "ready_to_send": {
+          "type": "bool"
+        },
+        "limit_notice": {
+          "type": "bool"
+        },
+        "queue_limit": {
+          "type": "number"
+        }
+      },
+      "keyboard": {
+        "inset": {
+          "type": "number"
+        }
+      },
+      "live_video": {
+        "active": {
+          "type": "bool"
+        },
+        "minimized": {
+          "type": "bool"
+        }
+      },
+      "memory": {
+        "first_diary_path": {
+          "type": "string"
+        }
+      },
+      "onboarding": {
+        "region_name": {
+          "type": "string"
+        },
+        "region_waitlist_joined": {
+          "type": "bool"
+        },
+        "region_waitlist_phone": {
+          "type": "string"
+        },
+        "region_waitlist_place": {
+          "type": "string"
+        },
+        "invite_waitlist_joined": {
+          "type": "bool"
+        },
+        "box_opened": {
+          "type": "bool"
+        },
+        "unboxing": {
+          "type": "bool"
+        },
+        "signed_in": {
+          "type": "bool"
+        },
+        "character_named": {
+          "type": "bool"
+        },
+        "character_name": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "avatar_url": {
+          "type": "string"
+        },
+        "portrait_pending": {
+          "type": "bool"
+        },
+        "step": {
+          "type": "string"
+        },
+        "rejection": {
+          "type": "object",
+          "fields": {
+            "value": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            }
+          }
+        },
+        "suspension_reason": {
+          "type": "string"
+        },
+        "birthday": {
+          "type": "string"
+        },
+        "consented": {
+          "type": "bool"
+        },
+        "consent_marketing": {
+          "type": "bool"
+        },
+        "market": {
+          "type": "string"
+        },
+        "pending_identity_provider": {
+          "type": "string"
+        },
+        "jaum_glyph": {
+          "type": "string"
+        },
+        "character_name_object": {
+          "type": "string"
+        },
+        "character_name_subject": {
+          "type": "string"
+        },
+        "name_suggestions": {
+          "type": "array",
+          "items": {
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "model_training_consented": {
+          "type": "bool"
+        },
+        "model_training_consent_recorded": {
+          "type": "bool"
+        }
+      },
+      "permission": {
+        "apple_calendar": {
+          "type": "bool"
+        },
+        "apple_calendar_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "apple_music": {
+          "type": "bool"
+        },
+        "apple_music_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "contacts": {
+          "type": "bool"
+        },
+        "contacts_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "contacts_undetermined": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "location": {
+          "type": "bool"
+        },
+        "notifications": {
+          "type": "string"
+        },
+        "notifications_loaded": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "photos": {
+          "type": "bool"
+        },
+        "photos_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "reminders": {
+          "type": "bool"
+        },
+        "reminders_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "screen_time": {
+          "type": "bool"
+        },
+        "screen_time_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "steps": {
+          "type": "bool"
+        },
+        "steps_denied": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "location_background": {
+          "type": "bool"
+        },
+        "location_precise": {
+          "type": "bool"
+        },
+        "location_level": {
+          "type": "string"
+        },
+        "android_calendar": {
+          "type": "bool"
+        }
+      },
+      "plans": {
+        "items": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "rank": {
+              "type": "number"
+            },
+            "credits": {
+              "type": "number"
+            },
+            "credits_text": {
+              "type": "string"
+            },
+            "weekly_credits": {
+              "type": "number"
+            },
+            "weekly_credits_text": {
+              "type": "string"
+            },
+            "product_ids": {
+              "type": "array"
+            },
+            "offered": {
+              "type": "bool"
+            },
+            "upgrade_rank": {
+              "type": "number"
+            },
+            "upgrade_label": {
+              "type": "string"
+            },
+            "owned_product_id": {
+              "type": "string"
+            },
+            "owned_price_text": {
+              "type": "string"
+            },
+            "owned_period_unit": {
+              "type": "string"
+            }
+          }
+        },
+        "by_id": {
+          "type": "object",
+          "open": true
+        },
+        "max_rank": {
+          "type": "number"
+        }
+      },
+      "profile": {
+        "user_id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "handle": {
+          "type": "string"
+        },
+        "bio": {
+          "type": "string"
+        },
+        "avatar_path": {
+          "type": "string"
+        },
+        "profile_url": {
+          "type": "string"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "screen": {
+        "card": {
+          "type": "bool"
+        },
+        "data_failed": {
+          "type": "bool"
+        },
+        "drawer_root": {
+          "type": "bool",
+          "false_when_absent": true
+        },
+        "embedded": {
+          "type": "bool"
+        },
+        "next_page_failed": {
+          "type": "bool"
+        },
+        "visible": {
+          "type": "bool"
+        }
+      },
+      "session": {
+        "admin_eligible": {
+          "type": "bool"
+        },
+        "call_muted": {
+          "type": "bool"
+        },
+        "character_name": {
+          "type": "string"
+        },
+        "name_suggestions": {
+          "type": "array",
+          "items": {
+            "name": {
+              "type": "string"
+            }
+          }
+        },
+        "stage_live": {
+          "type": "bool"
+        },
+        "stage_revealed": {
+          "type": "bool"
+        },
+        "subagents_running": {
+          "type": "number"
+        },
+        "call_active": {
+          "type": "bool"
+        },
+        "call_voice": {
+          "type": "string"
+        },
+        "call_phase": {
+          "type": "string"
+        },
+        "call_connected_at": {
+          "type": "number"
+        },
+        "call_speaker": {
+          "type": "bool"
+        },
+        "call_minimized": {
+          "type": "bool"
+        },
+        "call_card_folded": {
+          "type": "bool"
+        },
+        "call_card_shown": {
+          "type": "bool"
+        },
+        "call_minimized_bar": {
+          "type": "bool"
+        },
+        "card_presented": {
+          "type": "bool"
+        },
+        "home_visible": {
+          "type": "bool"
+        },
+        "home_chrome_hidden": {
+          "type": "bool"
+        },
+        "world_tour_step": {
+          "type": "number"
+        },
+        "world_tour_step_count": {
+          "type": "number"
+        },
+        "jelly_feeding": {
+          "type": "bool"
+        },
+        "world_tour_hold": {
+          "type": "bool"
+        },
+        "level_up_presenting": {
+          "type": "bool"
+        },
+        "first_meeting_greeting": {
+          "type": "string"
+        },
+        "first_meeting_greeting_lines": {
+          "type": "array",
+          "items": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "onboarding_flow": {
+          "type": "object",
+          "fields": {
+            "takeoff_tripod": {
+              "type": "bool"
+            },
+            "takeoff_orbit": {
+              "type": "bool"
+            },
+            "takeoff": {
+              "type": "bool"
+            },
+            "floating_speech": {
+              "type": "bool"
+            },
+            "land_on_world": {
+              "type": "bool"
+            },
+            "welcome_chat_at_memory": {
+              "type": "bool"
+            },
+            "welcome_chat_at_claim": {
+              "type": "bool"
+            },
+            "world_tour_skip": {
+              "type": "bool"
+            },
+            "world_tour_feed_camera": {
+              "type": "bool"
+            },
+            "claim_opens_chat": {
+              "type": "bool"
+            }
+          }
+        },
+        "active_task_title": {
+          "type": "string"
+        },
+        "active_task_kind": {
+          "type": "string"
+        },
+        "market": {
+          "type": "string"
+        },
+        "consent_screen_recorded": {
+          "type": "bool"
+        },
+        "market_change_consent_sheet_enabled": {
+          "type": "bool"
+        },
+        "location_consent_required": {
+          "type": "bool"
+        },
+        "location_consent_enforced": {
+          "type": "bool"
+        },
+        "location_terms_consented": {
+          "type": "bool"
+        },
+        "location_terms_withdrawn": {
+          "type": "bool"
+        },
+        "location_consent_nudges_enabled": {
+          "type": "bool"
+        },
+        "legal_documents": {
+          "type": "array",
+          "items": {
+            "document": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "updated": {
+              "type": "bool"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "reconsent_required": {
+              "type": "bool"
+            },
+            "listed": {
+              "type": "bool"
+            }
+          }
+        },
+        "legal_updates_pending": {
+          "type": "bool"
+        },
+        "legal_reconsent_pending": {
+          "type": "bool"
+        },
+        "location_terms_reconsent_required": {
+          "type": "bool"
+        },
+        "legal_reconsent_document": {
+          "type": "object",
+          "open": true
+        },
+        "flags": {
+          "type": "object",
+          "open": true
+        },
+        "active_tab": {
+          "type": "string"
+        },
+        "focus_item_id": {
+          "type": "string"
+        },
+        "character_name_subject": {
+          "type": "string"
+        },
+        "character_name_with": {
+          "type": "string"
+        },
+        "call_kind": {
+          "type": "string"
+        }
+      },
+      "social": {
+        "activity_unread_count": {
+          "type": "number"
+        },
+        "blocked": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            }
+          }
+        },
+        "blocked_count": {
+          "type": "number"
+        },
+        "contacts_candidates": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "initial": {
+              "type": "string"
+            },
+            "photo_path": {
+              "type": "string"
+            }
+          }
+        },
+        "contacts_candidates_suggested": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "initial": {
+              "type": "string"
+            },
+            "photo_path": {
+              "type": "string"
+            }
+          }
+        },
+        "contacts_failed": {
+          "type": "bool"
+        },
+        "contacts_loaded": {
+          "type": "bool"
+        },
+        "contacts_count": {
+          "type": "number"
+        },
+        "contacts_candidate_query_count": {
+          "type": "number"
+        },
+        "contacts_matches": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            },
+            "contact_name": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            }
+          }
+        },
+        "contacts_matches_suggested": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            },
+            "contact_name": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            }
+          }
+        },
+        "friend_count": {
+          "type": "number"
+        },
+        "friend_suggestions": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "contact_name": {
+              "type": "string"
+            }
+          }
+        },
+        "friends_loaded": {
+          "type": "bool"
+        },
+        "friends_reward_granted": {
+          "type": "bool"
+        },
+        "birthday_friends": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            },
+            "label": {
+              "type": "string"
+            }
+          }
+        },
+        "friends": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            },
+            "character_level": {
+              "type": "number"
+            },
+            "relation_label": {
+              "type": "string"
+            },
+            "speech_style": {
+              "type": "string"
+            }
+          }
+        },
+        "invite_code": {
+          "type": "string"
+        },
+        "invite_inviters": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            },
+            "joined_day_offset": {
+              "type": "number",
+              "nullable": true
+            },
+            "joined_date": {
+              "type": "string"
+            },
+            "dismissed": {
+              "type": "bool"
+            }
+          }
+        },
+        "invite_only": {
+          "type": "bool"
+        },
+        "invite_signups": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "relationship": {
+              "type": "string"
+            },
+            "busy": {
+              "type": "bool"
+            },
+            "joined_day_offset": {
+              "type": "number",
+              "nullable": true
+            },
+            "joined_date": {
+              "type": "string"
+            },
+            "dismissed": {
+              "type": "bool"
+            }
+          }
+        },
+        "invites_total": {
+          "type": "number"
+        },
+        "invites_used": {
+          "type": "number"
+        },
+        "invite_url": {
+          "type": "string"
+        },
+        "profile_avatar_path": {
+          "type": "string"
+        },
+        "profile_busy": {
+          "type": "bool"
+        },
+        "profile_character_avatar_path": {
+          "type": "string"
+        },
+        "profile_character_chat": {
+          "type": "string"
+        },
+        "profile_character_level": {
+          "type": "number"
+        },
+        "profile_character_name": {
+          "type": "string"
+        },
+        "profile_chat_role": {
+          "type": "string"
+        },
+        "profile_chat_room_id": {
+          "type": "string"
+        },
+        "profile_chat_state": {
+          "type": "string"
+        },
+        "profile_display_name": {
+          "type": "string"
+        },
+        "profile_found": {
+          "type": "bool"
+        },
+        "profile_handle": {
+          "type": "string"
+        },
+        "profile_loaded": {
+          "type": "bool"
+        },
+        "profile_observer_room_count": {
+          "type": "number"
+        },
+        "profile_relationship": {
+          "type": "string"
+        },
+        "profile_bio": {
+          "type": "string"
+        },
+        "profile_links": {
+          "type": "array",
+          "items": {
+            "kind": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        },
+        "profile_user_id": {
+          "type": "string"
+        },
+        "request_count": {
+          "type": "number"
+        },
+        "requests_checked": {
+          "type": "bool"
+        },
+        "requests_in": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "handle": {
+              "type": "string"
+            },
+            "avatar_path": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "character_name": {
+              "type": "string"
+            },
+            "received_at_ms": {
+              "type": "number",
+              "nullable": true
+            },
+            "unseen": {
+              "type": "bool"
+            },
+            "busy": {
+              "type": "bool"
+            },
+            "contact_name": {
+              "type": "string"
+            }
+          }
+        },
+        "unseen_request_count": {
+          "type": "number"
+        },
+        "search_avatar_path": {
+          "type": "string"
+        },
+        "search_busy": {
+          "type": "bool"
+        },
+        "search_character_avatar_path": {
+          "type": "string"
+        },
+        "search_character_name": {
+          "type": "string"
+        },
+        "search_display_name": {
+          "type": "string"
+        },
+        "search_found": {
+          "type": "bool"
+        },
+        "search_handle": {
+          "type": "string"
+        },
+        "search_joined_day_offset": {
+          "type": "number",
+          "nullable": true
+        },
+        "search_joined_date": {
+          "type": "string"
+        },
+        "search_queried": {
+          "type": "bool"
+        },
+        "search_relationship": {
+          "type": "string"
+        },
+        "search_user_id": {
+          "type": "string"
+        },
+        "search_contact_id": {
+          "type": "string"
+        }
+      },
+      "stage": {
+        "summon_active": {
+          "type": "bool"
+        },
+        "camera_default": {
+          "type": "bool"
+        },
+        "ar_mode": {
+          "type": "bool"
+        },
+        "ar_available": {
+          "type": "bool"
+        },
+        "ar_recording_phase": {
+          "type": "string"
+        },
+        "ar_recording_clock": {
+          "type": "string"
+        },
+        "ar_recording_result": {
+          "type": "string"
+        },
+        "view_state": {
+          "type": "string"
+        },
+        "trace_mode": {
+          "type": "string"
+        },
+        "trace_status": {
+          "type": "string"
+        },
+        "tracking_active": {
+          "type": "bool"
+        },
+        "track_available": {
+          "type": "bool"
+        },
+        "heading_active": {
+          "type": "bool"
+        },
+        "heading_peer_name": {
+          "type": "string"
+        },
+        "heading_meeting_id": {
+          "type": "string"
+        },
+        "meeting_room_id": {
+          "type": "string"
+        },
+        "place_name": {
+          "type": "string"
+        },
+        "peer_cards_open": {
+          "type": "bool"
+        },
+        "peer_card_filter": {
+          "type": "string"
+        },
+        "peer_card_index": {
+          "type": "number"
+        },
+        "peer_cards_empty": {
+          "type": "bool"
+        },
+        "peer_cards": {
+          "type": "array",
+          "items": {
+            "user_id": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "owner": {
+              "type": "string"
+            },
+            "owner_relationship": {
+              "type": "string"
+            },
+            "bio": {
+              "type": "string"
+            },
+            "character_avatar_path": {
+              "type": "string"
+            },
+            "owner_avatar_path": {
+              "type": "string"
+            },
+            "is_friend": {
+              "type": "bool"
+            },
+            "conversation_room_id": {
+              "type": "string"
+            },
+            "exhausted": {
+              "type": "bool"
+            },
+            "level": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "status": {
+        "level": {
+          "type": "number"
+        },
+        "xp": {
+          "type": "number"
+        },
+        "xp_next": {
+          "type": "number"
+        },
+        "satiety": {
+          "type": "number"
+        },
+        "energy_pct": {
+          "type": "number",
+          "nullable": true
+        },
+        "energy_exhausted": {
+          "type": "bool"
+        },
+        "jelly_count": {
+          "type": "number",
+          "nullable": true
+        },
+        "jelly_checkin_available": {
+          "type": "bool"
+        },
+        "jelly_checkin_amount": {
+          "type": "number"
+        },
+        "jelly_notice_kind": {
+          "type": "string",
+          "nullable": true
+        },
+        "jelly_notice_amount": {
+          "type": "number",
+          "nullable": true
+        },
+        "level_milestones": {
+          "type": "array",
+          "items": {
+            "level": {
+              "type": "number"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "full_size": {
+              "type": "bool"
+            }
+          }
+        },
+        "next_level_reward_level": {
+          "type": "number"
+        },
+        "next_level_reward_amount": {
+          "type": "number"
+        }
+      },
+      "storekit": {
+        "catalog": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "product_id": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "display_name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "display_price": {
+              "type": "string"
+            },
+            "price": {
+              "type": "number"
+            },
+            "currency_code": {
+              "type": "string"
+            },
+            "period_unit": {
+              "type": "string"
+            },
+            "period_value": {
+              "type": "number"
+            },
+            "monthly_display_price": {
+              "type": "string"
+            },
+            "zero_display_price": {
+              "type": "string"
+            },
+            "intro_offer_display_price": {
+              "type": "string"
+            },
+            "intro_offer_payment_mode": {
+              "type": "string"
+            },
+            "intro_offer_eligible": {
+              "type": "bool"
+            },
+            "owned": {
+              "type": "bool"
+            }
+          }
+        },
+        "loaded": {
+          "type": "bool"
+        },
+        "subscription_count": {
+          "type": "number"
+        },
+        "load_failed": {
+          "type": "bool"
+        },
+        "busy": {
+          "type": "bool"
+        },
+        "entitled": {
+          "type": "bool"
+        }
+      },
+      "top_screen": {
+        "caption_raised": {
+          "type": "bool"
+        },
+        "drawer_root": {
+          "type": "bool",
+          "false_when_absent": true
+        }
+      },
+      "usage": {
+        "energy_pct": {
+          "type": "number",
+          "nullable": true
+        },
+        "exhausted": {
+          "type": "bool"
+        },
+        "plan": {
+          "type": "string"
+        },
+        "plan_rank": {
+          "type": "number"
+        },
+        "jelly_count": {
+          "type": "number",
+          "nullable": true
+        },
+        "jelly_checkin_available": {
+          "type": "bool"
+        },
+        "jelly_checkin_amount": {
+          "type": "number"
+        },
+        "talk_seconds_today": {
+          "type": "number"
+        },
+        "talk_minutes_today": {
+          "type": "number"
+        },
+        "talk_claimable": {
+          "type": "number"
+        },
+        "talk_milestones": {
+          "type": "array",
+          "items": {
+            "minutes": {
+              "type": "number"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "claimed": {
+              "type": "bool"
+            }
+          }
+        },
+        "jelly_friends_reward_today": {
+          "type": "bool"
+        },
+        "jelly_friend_reward_active": {
+          "type": "bool"
+        },
+        "jelly_purchase_granted": {
+          "type": "bool"
+        },
+        "jelly_notice_kind": {
+          "type": "string",
+          "nullable": true
+        },
+        "jelly_notice_amount": {
+          "type": "number",
+          "nullable": true
+        },
+        "level_milestones": {
+          "type": "array",
+          "items": {
+            "level": {
+              "type": "number"
+            },
+            "amount": {
+              "type": "number"
+            },
+            "full_size": {
+              "type": "bool"
+            }
+          }
+        },
+        "next_level_reward_level": {
+          "type": "number"
+        },
+        "next_level_reward_amount": {
+          "type": "number"
+        }
+      },
+      "credits": {
+        "allowance": {
+          "type": "number",
+          "nullable": true
+        },
+        "remaining": {
+          "type": "number",
+          "nullable": true
+        },
+        "reset_label": {
+          "type": "string"
+        },
+        "reset_at_epoch_ms": {
+          "type": "number",
+          "nullable": true
+        },
+        "invite_reward": {
+          "type": "number",
+          "nullable": true
+        },
+        "friends_reward": {
+          "type": "number",
+          "nullable": true
+        },
+        "friends_reward_text": {
+          "type": "string"
+        },
+        "invite_code_claimable": {
+          "type": "bool"
+        },
+        "friends_reward_claimable": {
+          "type": "bool"
+        },
+        "allowance_free": {
+          "type": "number",
+          "nullable": true
+        },
+        "allowance_plus": {
+          "type": "number",
+          "nullable": true
+        },
+        "allowance_text": {
+          "type": "string"
+        },
+        "remaining_text": {
+          "type": "string"
+        },
+        "allowance_free_text": {
+          "type": "string"
+        },
+        "allowance_plus_text": {
+          "type": "string"
+        },
+        "bonus": {
+          "type": "number",
+          "nullable": true
+        },
+        "bonus_text": {
+          "type": "string"
+        },
+        "exhausted": {
+          "type": "bool"
+        },
+        "ticket_credits": {
+          "type": "number",
+          "nullable": true
+        },
+        "ticket_credits_text": {
+          "type": "string"
+        },
+        "tickets": {
+          "type": "number",
+          "nullable": true
+        },
+        "tickets_by_kind": {
+          "type": "object",
+          "open": true
+        },
+        "ticket_auto_use": {
+          "type": "bool"
+        },
+        "period": {
+          "type": "string"
+        },
+        "balance": {
+          "type": "number",
+          "nullable": true
+        },
+        "balance_text": {
+          "type": "string"
+        },
+        "credit_auto_use": {
+          "type": "bool"
+        },
+        "auto_use_order": {
+          "type": "string"
+        },
+        "ticket_order": {
+          "type": "string"
+        },
+        "credit_spending": {
+          "type": "bool"
+        }
+      },
+      "secure": {
+        "available": {
+          "type": "bool"
+        },
+        "sync_pending": {
+          "type": "bool",
+          "platforms": [
+            "android"
+          ]
+        },
+        "state": {
+          "type": "object",
+          "open": true
+        },
+        "runtime": {
+          "type": "object",
+          "open": true
+        },
+        "program_version": {
+          "type": "number",
+          "nullable": true
+        },
+        "program_digest": {
+          "type": "string",
+          "nullable": true
+        }
+      },
+      "seen_flags": {
+        "world_entry": {
+          "type": "bool"
+        },
+        "plus_notice": {
+          "type": "bool"
+        },
+        "location_consent_sheet": {
+          "type": "bool"
+        },
+        "legal_reconsent_sheet": {
+          "type": "bool"
+        }
+      },
+      "world_assets": {
+        "state": {
+          "type": "string"
+        },
+        "total_bytes": {
+          "type": "number"
+        },
+        "received_bytes": {
+          "type": "number"
+        },
+        "current_part": {
+          "type": "string"
+        },
+        "failure": {
+          "type": "string"
+        },
+        "installed": {
+          "type": "bool"
+        },
+        "rig_update": {
+          "type": "string"
+        },
+        "rig_total_bytes": {
+          "type": "number"
+        },
+        "rig_received_bytes": {
+          "type": "number"
+        }
+      },
+      "consumables": {
+        "items": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string"
+            },
+            "credits": {
+              "type": "number"
+            },
+            "credits_text": {
+              "type": "string"
+            },
+            "ticket_count": {
+              "type": "number"
+            },
+            "ticket_fraction_pct": {
+              "type": "number"
+            },
+            "product_ids": {
+              "type": "array"
+            },
+            "packs": {
+              "type": "array",
+              "items": {
+                "count": {
+                  "type": "number"
+                },
+                "credits": {
+                  "type": "number"
+                },
+                "credits_text": {
+                  "type": "string"
+                },
+                "product_ids": {
+                  "type": "array"
+                }
+              }
+            }
+          }
+        },
+        "by_id": {
+          "type": "object",
+          "open": true
+        },
+        "rewards": {
+          "type": "array",
+          "items": {
+            "id": {
+              "type": "string"
+            },
+            "trigger": {
+              "type": "string"
+            },
+            "threshold": {
+              "type": "number"
+            },
+            "catalog_id": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "ticket_fraction_pct": {
+              "type": "number"
+            },
+            "count": {
+              "type": "number"
+            },
+            "granted": {
+              "type": "bool"
+            },
+            "submission_status": {
+              "type": "string"
+            },
+            "submission_note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "widget": {
+      "bgm": {
+        "catalog": {
+          "type": "array"
+        },
+        "catalog_music": {
+          "type": "array"
+        },
+        "catalog_soundscape": {
+          "type": "array"
+        },
+        "muted": {
+          "type": "bool"
+        },
+        "offer_bytes": {
+          "type": "number",
+          "platforms": [
+            "ios"
+          ]
+        },
+        "offer_title": {
+          "type": "string",
+          "platforms": [
+            "ios"
+          ]
+        },
+        "offer_track": {
+          "type": "string",
+          "platforms": [
+            "ios"
+          ]
+        },
+        "playing": {
+          "type": "bool"
+        },
+        "track": {
+          "type": "string"
+        },
+        "track_in_catalog": {
+          "type": "bool"
+        },
+        "track_title": {
+          "type": "string"
+        },
+        "volume": {
+          "type": "number"
+        }
+      },
+      "timer": {
+        "ends_at_epoch_ms": {
+          "type": "number",
+          "nullable": true
+        },
+        "running": {
+          "type": "bool"
+        }
+      }
+    },
+    "head_platforms": {
+      "world_assets": [
+        "ios"
+      ]
+    }
+  },
+  "enums": {
+    "haptic": [
+      "light_impact",
+      "medium_impact",
+      "rigid_impact",
+      "selection",
+      "success_notification"
+    ],
+    "glyph": [
+      "history",
+      "log-page",
+      "log-shell",
+      "log-web"
+    ],
+    "permission": [
+      "family_controls",
+      "location",
+      "notifications"
+    ],
+    "os_sheet": [
+      "family_activity_picker",
+      "issue_media_picker"
+    ],
+    "os_settings": [
+      "app",
+      "notifications"
+    ],
+    "presentation": [
+      "card",
+      "push"
+    ],
+    "live_video_command": [
+      "close",
+      "minimize",
+      "restore",
+      "rotate",
+      "start"
+    ],
+    "onboarding_sound": [
+      "door_open"
+    ],
+    "onboarding_submission_field": [
+      "display_name",
+      "birthday",
+      "pronouns",
+      "bio",
+      "character_name"
+    ],
+    "writable_source_path": [
+      "appgroup.block_apps_enabled"
+    ],
+    "onboarding_step": [
+      "unboxing_login",
+      "login",
+      "phone",
+      "invite_waitlist",
+      "name",
+      "birthday",
+      "pronouns",
+      "bio",
+      "consent",
+      "guide",
+      "guide_privacy",
+      "model_training_consent",
+      "jaum",
+      "character_name",
+      "character_voice",
+      "contacts",
+      "loading",
+      "notification",
+      "meet",
+      "memory",
+      "location_access",
+      "region_closed",
+      "suspended"
+    ],
+    "edge": [
+      "top",
+      "bottom",
+      "leading",
+      "trailing"
+    ],
+    "alignment": [
+      "top_leading",
+      "top",
+      "top_trailing",
+      "leading",
+      "center",
+      "trailing",
+      "bottom_leading",
+      "bottom",
+      "bottom_trailing"
+    ],
+    "font_weight": [
+      "regular",
+      "medium",
+      "semibold",
+      "bold"
+    ],
+    "native_source": [
+      "android-calendar",
+      "apple-calendar",
+      "apple-music",
+      "contacts",
+      "location",
+      "photos",
+      "reminders",
+      "screen-time",
+      "steps"
+    ],
+    "press_button_style": [
+      "borderless",
+      "plain"
+    ],
+    "motion_transition": [
+      "fade",
+      "move_bottom",
+      "move_bottom_fade",
+      "move_leading_fade",
+      "move_top_fade",
+      "move_trailing_fade"
+    ],
+    "route_param_type": [
+      "string",
+      "bool",
+      "object",
+      "number"
+    ],
+    "route_kind": [
+      "root",
+      "sheet",
+      "card",
+      "chat_card",
+      "embedded"
+    ],
+    "stage_object_anchor": [
+      "head",
+      "pair",
+      "ground",
+      "point"
+    ],
+    "stage_object_facing": [
+      "camera",
+      "character",
+      "world"
+    ],
+    "stage_object_follow": [
+      "bone",
+      "carrier"
+    ],
+    "stage_object_appear": [
+      "pop",
+      "fade",
+      "rise",
+      "none"
+    ],
+    "stage_object_text_mode": [
+      "fit",
+      "wrap",
+      "sequence"
+    ],
+    "stage_object_on_busy": [
+      "replace",
+      "wait",
+      "skip"
+    ],
+    "ar_marker_style": [
+      "destination",
+      "tap"
+    ],
+    "ar_marker_layer_kind": [
+      "shadow",
+      "disc",
+      "ring",
+      "dot",
+      "pulse",
+      "beam",
+      "flash",
+      "ripple"
+    ],
+    "ar_marker_when": [
+      "land",
+      "wall",
+      "air"
+    ],
+    "ar_marker_at": [
+      "center",
+      "drop"
+    ],
+    "ar_marker_falloff": [
+      "flat",
+      "out"
+    ],
+    "ar_marker_anim": [
+      "none",
+      "breathe"
+    ],
+    "text_format_countdown_style": [
+      "duration",
+      "clock"
+    ],
+    "text_format_elapsed_style": [
+      "units",
+      "clock"
+    ],
+    "text_format_ago_style": [
+      "short"
+    ],
+    "text_format_field": [
+      "kind",
+      "anchor",
+      "prefix",
+      "suffix",
+      "bare_seconds",
+      "style"
+    ],
+    "text_run_field": [
+      "text",
+      "color",
+      "font_size",
+      "font_weight",
+      "underline",
+      "strikethrough",
+      "link",
+      "on_tap",
+      "suffix_asset",
+      "suffix_label"
+    ],
+    "text_run_group_field": [
+      "repeat",
+      "cases",
+      "when"
+    ],
+    "screen_data_field": [
+      "kind",
+      "args",
+      "debounce_ms",
+      "refetch"
+    ],
+    "lookup_field": [
+      "kind",
+      "args",
+      "debounce_ms",
+      "when"
+    ],
+    "repeat_field": [
+      "source",
+      "item_name",
+      "id_field",
+      "filter",
+      "where"
+    ],
+    "color_scheme": [
+      "light",
+      "dark"
+    ],
+    "shadow_layer_field": [
+      "color",
+      "radius",
+      "x",
+      "y",
+      "spread"
+    ],
+    "message_argument_type": [
+      "plural",
+      "select"
+    ],
+    "expression_operator": [
+      "*",
+      "/",
+      "%",
+      "+",
+      "-",
+      "<",
+      "<=",
+      ">",
+      ">=",
+      "in",
+      "==",
+      "!=",
+      "&&",
+      "||",
+      "??"
+    ],
+    "screen_data_request_params": {
+      "activity": [
+        "cursor"
+      ],
+      "bubble": [
+        "path"
+      ],
+      "bubbles": [
+        "cursor",
+        "date"
+      ],
+      "character-voices": [],
+      "character_avatar_history": [],
+      "character_colors": [],
+      "character_settings": [],
+      "character_sharing": [],
+      "clone_brief": [
+        "user_id"
+      ],
+      "connection-accounts": [
+        "source"
+      ],
+      "connection-catalog": [],
+      "connection-detail": [
+        "source"
+      ],
+      "connections": [],
+      "contact": [
+        "contact_id",
+        "user_id"
+      ],
+      "contacts": [],
+      "contact_groups": [],
+      "onboarding_inviter": [],
+      "explore-sections": [],
+      "extra-conversations": [
+        "cursor",
+        "counterpart_user_id",
+        "stored"
+      ],
+      "friend": [
+        "user_id"
+      ],
+      "friend-request": [
+        "user_id"
+      ],
+      "handle_check": [
+        "handle"
+      ],
+      "handoff": [
+        "name"
+      ],
+      "handoffs": [],
+      "map-location": [],
+      "market-suggestion": [],
+      "mention-candidates": [
+        "post_id",
+        "query",
+        "typed"
+      ],
+      "message-search": [
+        "query"
+      ],
+      "notification_settings": [],
+      "page": [
+        "path"
+      ],
+      "pages": [
+        "cursor"
+      ],
+      "phone_call": [
+        "call_id"
+      ],
+      "post": [
+        "post_id",
+        "comments",
+        "typed_mentions"
+      ],
+      "post-favorites": [
+        "post_id",
+        "cursor"
+      ],
+      "post-replies": [
+        "post_id",
+        "comment_id",
+        "cursor",
+        "typed_mentions"
+      ],
+      "posts": [
+        "user_id",
+        "cursor"
+      ],
+      "profile": [],
+      "roulette-promo": [],
+      "scheduled-action": [
+        "name"
+      ],
+      "scheduled-action-run": [
+        "name",
+        "ts"
+      ],
+      "scheduled-actions": [],
+      "social-link": [
+        "kind"
+      ],
+      "ticket-history": [],
+      "vault": [],
+      "world-weather": []
+    }
+  },
+  "motion_kinds": {
+    "appear_offset": {
+      "required_scalars": [
+        "offset"
+      ],
+      "optional_scalars": [
+        "step"
+      ],
+      "node_declarable": true
+    },
+    "appear_scale": {
+      "required_scalars": [
+        "from_scale"
+      ],
+      "optional_scalars": [
+        "enter_offset",
+        "step"
+      ],
+      "node_declarable": true
+    },
+    "appear_slide": {
+      "required_scalars": [
+        "enter_offset"
+      ],
+      "node_declarable": true
+    },
+    "bounce": {
+      "required_scalars": [
+        "peak_scale"
+      ],
+      "node_declarable": true
+    },
+    "check": {
+      "required_scalars": [
+        "overshoot_scale"
+      ],
+      "optional_scalars": [
+        "move_hold"
+      ],
+      "node_declarable": false
+    },
+    "curve": {
+      "required_scalars": [],
+      "node_declarable": true
+    },
+    "ellipsis": {
+      "required_scalars": [
+        "period"
+      ],
+      "node_declarable": false
+    },
+    "fidget": {
+      "required_scalars": [
+        "gaze_offset",
+        "gaze_step",
+        "blink_period",
+        "bob_amplitude",
+        "bob_period",
+        "breath_scale",
+        "variation"
+      ],
+      "node_declarable": false
+    },
+    "haptic_loop": {
+      "required_scalars": [
+        "tick_interval_ms",
+        "tick_count",
+        "rest_ms",
+        "tick_intensity",
+        "tick_sharpness",
+        "release_intensity",
+        "release_sharpness",
+        "release_ms"
+      ],
+      "node_declarable": true
+    },
+    "haptic_swell": {
+      "required_scalars": [
+        "swell_intensity",
+        "swell_sharpness",
+        "attack_ms",
+        "release_ms",
+        "release_intensity",
+        "release_sharpness"
+      ],
+      "node_declarable": true
+    },
+    "hide_on_scroll": {
+      "required_scalars": [
+        "delta_threshold",
+        "offset",
+        "top_threshold"
+      ],
+      "node_declarable": false
+    },
+    "hover": {
+      "required_scalars": [
+        "hover_amplitude"
+      ],
+      "node_declarable": true
+    },
+    "materialize": {
+      "required_scalars": [
+        "from_scale",
+        "blur_radius"
+      ],
+      "optional_scalars": [
+        "enter_offset",
+        "exit_offset"
+      ],
+      "node_declarable": true
+    },
+    "orbit": {
+      "required_scalars": [
+        "orbit_radius_x",
+        "orbit_radius_y",
+        "orbit_phase",
+        "orbit_depth_scale"
+      ],
+      "node_declarable": true,
+      "optional_scalars": [
+        "orbit_wobble"
+      ]
+    },
+    "parallax": {
+      "required_scalars": [
+        "factor"
+      ],
+      "node_declarable": false
+    },
+    "phase": {
+      "required_scalars": [],
+      "phases": true,
+      "node_declarable": true
+    },
+    "press": {
+      "required_scalars": [],
+      "optional_scalars": [
+        "scale",
+        "scale_x",
+        "scale_y",
+        "opacity",
+        "fill_opacity",
+        "min_hold",
+        "hold"
+      ],
+      "node_declarable": false
+    },
+    "pulse": {
+      "required_scalars": [
+        "pulse_min_opacity"
+      ],
+      "node_declarable": true
+    },
+    "ripple": {
+      "required_scalars": [
+        "ripple_period",
+        "ripple_rings",
+        "ripple_expand_from",
+        "ripple_expand_to",
+        "ripple_opacity_from",
+        "ripple_stroke"
+      ],
+      "node_declarable": false
+    },
+    "send_rise": {
+      "required_scalars": [
+        "offset",
+        "typing_delay"
+      ],
+      "node_declarable": false
+    },
+    "shake": {
+      "required_scalars": [
+        "shake_amplitude"
+      ],
+      "optional_scalars": [
+        "cycles",
+        "duration"
+      ],
+      "node_declarable": true
+    },
+    "shimmer": {
+      "required_scalars": [
+        "period"
+      ],
+      "node_declarable": false
+    },
+    "spinner": {
+      "required_scalars": [
+        "period"
+      ],
+      "node_declarable": false
+    },
+    "stagger": {
+      "required_scalars": [
+        "base",
+        "per_char",
+        "min",
+        "max"
+      ],
+      "node_declarable": false
+    },
+    "tear": {
+      "required_scalars": [
+        "ratchet_intensity",
+        "ratchet_interval_ms",
+        "step_intensity"
+      ],
+      "node_declarable": false
+    },
+    "typing": {
+      "required_scalars": [
+        "amplitude",
+        "period",
+        "phase_step"
+      ],
+      "node_declarable": false
+    },
+    "waveform": {
+      "required_scalars": [
+        "duration",
+        "step",
+        "min_level"
+      ],
+      "node_declarable": false
+    }
+  }
+}

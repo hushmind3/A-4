@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+local.properties
+pickle-restore/build/
+pickle-restore/app/build/
+pickle-restore/.gradle/
+pickle-restore/.kotlin/

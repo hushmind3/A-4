@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/home_screen_widget_root" android:clipChildren="false" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/home_screen_widget_backdrop" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/home_screen_widget_background" android:scaleType="fitXY" android:importantForAccessibility="no" />
+    <LinearLayout android:gravity="center_vertical" android:layout_gravity="center" android:orientation="horizontal" android:clipChildren="false" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <FrameLayout android:clipChildren="false" android:layout_width="@dimen/home_screen_widget_2x1_compact_circle" android:layout_height="@dimen/home_screen_widget_2x1_compact_circle">
+            <ImageView android:id="@id/home_screen_widget_circle" android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/home_screen_widget_circle_neutral" android:importantForAccessibility="no" />
+            <ImageView android:layout_gravity="center" android:id="@id/home_screen_widget_portrait" android:visibility="gone" android:layout_width="@dimen/home_screen_widget_2x1_compact_portrait_canvas" android:layout_height="@dimen/home_screen_widget_2x1_compact_portrait_canvas" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <LinearLayout android:orientation="vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/home_screen_widget_2x1_compact_column_gap">
+            <TextView android:textSize="@dimen/home_screen_widget_name_text" android:textColor="@color/home_screen_widget_foreground" android:ellipsize="end" android:id="@id/home_screen_widget_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_screen_widget_default_name" android:maxLines="1" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" />
+            <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_screen_widget_2x1_name_gap">
+                <FrameLayout android:id="@id/home_screen_widget_chat" android:layout_width="@dimen/home_screen_widget_2x1_compact_button" android:layout_height="@dimen/home_screen_widget_2x1_compact_button">
+                    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/home_screen_widget_circle_neutral" android:importantForAccessibility="no" />
+                    <ImageView android:layout_gravity="center" android:layout_width="@dimen/home_screen_widget_2x1_compact_chat_glyph" android:layout_height="@dimen/home_screen_widget_2x1_compact_chat_glyph" android:src="@drawable/home_screen_widget_icon_chat" android:tint="@color/home_screen_widget_foreground" android:importantForAccessibility="no" />
+                </FrameLayout>
+                <FrameLayout android:id="@id/home_screen_widget_call" android:layout_width="@dimen/home_screen_widget_2x1_compact_button" android:layout_height="@dimen/home_screen_widget_2x1_compact_button" android:layout_marginStart="@dimen/home_screen_widget_2x1_compact_button_gap">
+                    <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/home_screen_widget_circle_neutral" android:importantForAccessibility="no" />
+                    <ImageView android:layout_gravity="center" android:layout_width="@dimen/home_screen_widget_2x1_compact_call_glyph" android:layout_height="@dimen/home_screen_widget_2x1_compact_call_glyph" android:src="@drawable/home_screen_widget_icon_call" android:tint="@color/home_screen_widget_foreground" android:importantForAccessibility="no" />
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

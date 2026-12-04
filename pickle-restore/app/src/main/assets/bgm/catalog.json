@@ -1,0 +1,16 @@
+{
+  "tracks": [
+    {"name": "default", "title": "Default", "emoji": "🎵"},
+    {"name": "epic", "title": "Epic", "emoji": "⚔️", "group": "music"},
+    {"name": "game", "title": "Game", "emoji": "🎮", "group": "music"},
+    {"name": "lofi", "title": "Lofi", "emoji": "🎧", "group": "music"},
+    {"name": "retrojazz", "title": "Retro Jazz", "emoji": "🎷", "group": "music"},
+    {"name": "softpiano", "title": "Soft Piano", "emoji": "🎹", "group": "music"},
+    {"name": "cafe", "title": "Cafe", "emoji": "☕", "group": "soundscape"},
+    {"name": "fireplace", "title": "Fireplace", "emoji": "🔥", "group": "soundscape"},
+    {"name": "office", "title": "Office", "emoji": "🏢", "group": "soundscape"},
+    {"name": "plane", "title": "Plane", "emoji": "✈️", "group": "soundscape"},
+    {"name": "rain", "title": "Rain", "emoji": "🌧️", "group": "soundscape"},
+    {"name": "train", "title": "Train", "emoji": "🚆", "group": "soundscape"}
+  ]
+}

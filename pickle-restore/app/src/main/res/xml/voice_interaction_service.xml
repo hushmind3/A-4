@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service android:sessionService="com.pickle.client.app.AssistantSessionService" android:recognitionService="com.pickle.client.platform.assistant.AssistantRecognitionService" android:supportsAssist="true"
+  xmlns:android="http://schemas.android.com/apk/res/android" />

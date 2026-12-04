@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="secure-items" />
+    <exclude domain="file" path="login_session.bin" />
+    <exclude domain="file" path="login_session.local.bin" />
+    <exclude domain="file" path="login_session.dev.bin" />
+    <exclude domain="file" path="login_session.alpha.bin" />
+    <exclude domain="file" path="login_session.prod.bin" />
+    <exclude domain="file" path="login_session.dev.bin.tmp" />
+    <exclude domain="file" path="login_session.alpha.bin.tmp" />
+    <exclude domain="file" path="login_session.prod.bin.tmp" />
+    <exclude domain="file" path="app_attestation.dev.bin" />
+    <exclude domain="file" path="app_attestation.alpha.bin" />
+    <exclude domain="file" path="app_attestation.prod.bin" />
+    <exclude domain="file" path="app_attestation.dev.bin.tmp" />
+    <exclude domain="file" path="app_attestation.alpha.bin.tmp" />
+    <exclude domain="file" path="app_attestation.prod.bin.tmp" />
+    <exclude domain="file" path="loading-splash" />
+    <exclude domain="file" path="accounts" />
+    <exclude domain="file" path="attachment-outbox" />
+    <exclude domain="file" path="ui_seed_key.bin" />
+    <exclude domain="file" path="ui_seed_key.bin.tmp" />
+    <exclude domain="file" path="ui-definitions" />
+</full-backup-content>

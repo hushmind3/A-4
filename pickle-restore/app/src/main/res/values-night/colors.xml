@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="background">#111111</color>
+    <color name="gray070a">#1affffff</color>
+    <color name="gray500s">#828282</color>
+    <color name="gray900s">#f2f2f2</color>
+    <color name="home_screen_widget_backdrop">#ff1b1d22</color>
+    <color name="home_screen_widget_fill">#14ffffff</color>
+    <color name="home_screen_widget_foreground">#fff4f5f7</color>
+    <color name="launch_screen_background">#101114</color>
+    <color name="openchat_background">#111111</color>
+    <color name="openchat_divider">#1e1e1e</color>
+    <color name="places_color_disabled_surface">@color/gmp_sys_color_dark_disabled_surface</color>
+    <color name="places_color_neutral_container">@color/gmp_sys_color_dark_neutral_container</color>
+    <color name="places_color_on_neutral_container">@color/gmp_sys_color_dark_on_neutral_container</color>
+    <color name="places_color_on_neutral_container_variant">@color/gmp_sys_color_dark_on_neutral_container_variant</color>
+    <color name="places_color_on_positive_container">@color/gmp_sys_color_dark_on_positive_container</color>
+    <color name="places_color_on_secondary_container">@color/gmp_sys_color_dark_on_secondary_container</color>
+    <color name="places_color_on_surface">@color/gmp_sys_color_dark_on_surface</color>
+    <color name="places_color_on_surface_variant">@color/gmp_sys_color_dark_on_surface_variant</color>
+    <color name="places_color_outline_decorative">@color/gmp_sys_color_dark_outline_decorative</color>
+    <color name="places_color_positive_container">@color/gmp_sys_color_dark_positive_container</color>
+    <color name="places_color_primary">@color/gmp_sys_color_dark_primary</color>
+    <color name="places_color_secondary_container">@color/gmp_sys_color_dark_secondary_container</color>
+    <color name="places_color_star_rating">@color/gmp_sys_color_dark_star_rating</color>
+    <color name="places_color_surface_container_lowest">@color/gmp_sys_color_dark_surface_container_lowest</color>
+    <color name="places_negative_color">@color/gmp_sys_color_dark_negative</color>
+    <color name="places_positive_color">@color/gmp_sys_color_dark_positive</color>
+    <color name="places_rating_info_color">@color/gmp_sys_color_dark_info</color>
+    <color name="splash_wordmark">#f4f5f7</color>
+    <color name="target_item_text">#ffffff</color>
+    <color name="white001s">#202020</color>
+</resources>

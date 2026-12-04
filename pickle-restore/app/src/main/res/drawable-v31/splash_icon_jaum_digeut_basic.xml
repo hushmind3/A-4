@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<inset android:insetLeft="36.0dp" android:insetRight="36.0dp" android:insetTop="28.129974dp" android:insetBottom="43.869995dp"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <layer-list>
+        <item>
+            <bitmap android:src="@drawable/splash_body_jaum_digeut_basic" android:tint="?pickleSplashBodyColor" android:tintMode="multiply" />
+        </item>
+        <item>
+            <bitmap android:src="@drawable/splash_body_jaum_digeut_basic_overlay" />
+        </item>
+    </layer-list>
+</inset>
